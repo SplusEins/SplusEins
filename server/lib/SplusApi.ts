@@ -3,7 +3,7 @@ import { config } from '../config';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs';
 import { cached } from './cache';
-import type { Event, Lecture, Slot } from '../model/api';
+import type { Event, Lecture, PlanEvents, Slot } from '../model/api';
 import type { TimetableRequest } from '../model/SplusEinsModel';
 import { createEvent } from '../model/SplusEinsModel';
 import {
@@ -254,11 +254,7 @@ function firstLectureDays(events: Event[]): string[] {
 export async function getEvents(
   sources: Source[],
   weeks: number[],
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
+): Promise<PlanEvents> {
   const weekSet = new Set(weeks);
   const results = await Promise.all(
     sources.map(({ timetable }) => parseTimetable(timetable)),

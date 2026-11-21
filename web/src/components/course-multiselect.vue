@@ -75,14 +75,14 @@ import { mdiDeleteOutline } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { overlappingCourses } from '../lib/overlaps';
 import { timetableDisplayName, uniq } from '../lib/util';
-import type { Lecture, Schedule } from '../types';
+import type { Lecture, TimetableEntry } from '../types';
 
 const { schedules = [], lectures = {} } = defineProps<{
-  schedules?: Schedule[];
+  schedules?: TimetableEntry[];
   /* { timetable id: [lecture] }, sorted by title, each course once */
   lectures?: Partial<Record<string, Lecture[]>>;
 }>();
-const emit = defineEmits<{ remove: [schedule: Schedule] }>();
+const emit = defineEmits<{ remove: [schedule: TimetableEntry] }>();
 /* v-model: ids of the selected courses */
 const selected = defineModel<string[]>({ default: () => [] });
 /* v-model:opened: ids of the timetables whose courses are shown */
@@ -113,7 +113,7 @@ function toggle(course: Lecture) {
     : [...selected.value, course.id];
 }
 
-function toggleAll(schedule: Schedule, select: boolean | null) {
+function toggleAll(schedule: TimetableEntry, select: boolean | null) {
   const ids = coursesOf(schedule.id).map(({ id }) => id);
   selected.value = select
     ? uniq([...selected.value, ...ids])
