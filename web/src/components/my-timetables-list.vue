@@ -3,19 +3,27 @@
     <v-list-subheader>Deine Pläne</v-list-subheader>
     <v-expand-transition group>
       <v-list-item
-        v-for="schedule in splus.customSchedules"
-        :key="schedule.label"
-        :to="customTimetableToRoute(schedule)"
-        :active="schedule.label === $route.query.name"
-        :title="schedule.label"
-        :subtitle="`Eigener Plan · ${courseCount(schedule.whitelist.length)}`"
-      />
-      <timetable-list-item
-        v-for="schedule in splus.favoriteSchedules"
-        :key="schedule.id"
-        :timetable="schedule"
-        subtitle
-      />
+        v-for="plan in splus.plans"
+        :key="planKey(plan)"
+        :to="planRoute(plan)"
+        :active="$route.name === 'plan' && splus.savedSchedule === plan"
+        :subtitle="planSubtitle(plan)"
+      >
+        <template #title>
+          <span class="text-wrap">{{ planTitle(plan) }}</span>
+        </template>
+        <template v-if="!plan.name" #append>
+          <v-btn
+            :icon="mdiHeart"
+            color="primary"
+            :aria-label="`${planDisplayName(plan)} merken`"
+            aria-pressed="true"
+            variant="text"
+            size="small"
+            @click.prevent.stop="splus.deletePlan(planKey(plan))"
+          />
+        </template>
+      </v-list-item>
     </v-expand-transition>
     <div class="px-4 py-2">
       <v-btn
@@ -34,10 +42,15 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { mdiPlus } from '@mdi/js';
+import { mdiHeart, mdiPlus } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
-import { courseCount, customTimetableToRoute } from '../lib/util';
-import TimetableListItem from './timetable-list-item.vue';
+import {
+  planDisplayName,
+  planKey,
+  planRoute,
+  planSubtitle,
+  planTitle,
+} from '../lib/plans';
 import CustomTimetableDialog from './custom-timetable-dialog.vue';
 
 const splus = useSplusStore();
