@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import date
 from time import sleep
 
 from sked_parser import scraper
@@ -68,6 +69,8 @@ def is_valid_item(table, blacklist):
 
 
 def main(config, secrets, out_files):
+    term = config.get("current_sem") or scraper.current_term(date.today())
+    log.info(f"Semester: {term}")
     tables = []
     for plan in config["plans"]:
         tuples = scraper.get_links(plan["url"], secrets, plan["faculty"])
@@ -75,6 +78,10 @@ def main(config, secrets, out_files):
             log.warning(f"No plans detected at URL {plan['url']}")
         for label, absolute_path in tuples:
             label = label.replace("\n", " ").replace("\r", " ")  # for logging purposes
+            plan_term = scraper.detect_term(label, absolute_path)
+            if plan_term and not term.startswith(plan_term):
+                log.info(f"Skipping timetable of {plan_term}: {absolute_path}")
+                continue
             if "Informatik" in plan["faculty"]:
                 sked_path = ""
                 faculty_short = "i"
@@ -83,7 +90,7 @@ def main(config, secrets, out_files):
                 faculty_short = scraper.get_faculty_shortcode(label, sked_path)
             degree = scraper.guess_degree(label, sked_path)
             semester = scraper.extract_semester(label, sked_path) or "Sonstige"
-            sked_id = scraper.create_id(sked_path, faculty_short, config["current_sem"], semester, label)
+            sked_id = scraper.create_id(sked_path, faculty_short, term, semester, label)
             label = scraper.optimize_label(label, plan.get("shorthand_syntax", False), semester)
             plan_type = plan.get("type", "graphical")
             if "alt" in sked_path:
@@ -103,7 +110,7 @@ def main(config, secrets, out_files):
                 )
             )
         sleep(1)
-    tables = [table for table in tables if is_valid_item(table, set(config["timetable_blacklist"]))]
+    tables = [table for table in tables if is_valid_item(table, set(config.get("timetable_blacklist", [])))]
     # Sort first by faculty, then by master/bachelor, then by semester and last by alphabetical label
     tables = sorted(
         tables,

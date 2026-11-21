@@ -27,12 +27,18 @@ plans:
   - url: https://stundenplan.ostfalia.de/v/stundenplan/bee/
     faculty: Versorgungstechnik
     shorthand_syntax: True # Optional, defaults to false. See section shorthand syntax further below.
-current_sem: "ss21" # Current semester string that will be appended to the IDs (to have unique IDs for each semester)
-timetable_blacklist:
-  - "blacklisted timetable name or URL"
+current_sem: "ss21" # Optional, see section semester below
+timetable_blacklist: # Optional, timetables whose URL or label contains one of these strings are skipped
+  - "klausur"
 ```
 
 Refer to the [SplusEins Documentation](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane) for details on the resulting JSON format.
+
+## Semester
+
+The current semester is `ss{yy}` from February to July and `ws{yy}` from August to January, e.g. `ws26` from August 2026 to January 2027. `current_sem` in the config overrides it. It is logged at the start and appended to every ID.
+
+Timetables whose URL or label names another semester (`ws25`, `WS2526`, `SoSe 27`, `/ss/`, `nur im Sommersemester`, ...) are skipped, so plans of past semesters need no blacklist entries.
 
 ## Command line options
 

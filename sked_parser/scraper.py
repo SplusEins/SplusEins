@@ -157,6 +157,26 @@ def extract_semester(desc, url):
     return None
 
 
+def current_term(today):
+    """`ss27` from February to July, `ws26` from August to January"""
+    if 2 <= today.month <= 7:
+        return f"ss{today:%y}"
+    return f"ws{today.year % 100 - (today.month == 1):02d}"
+
+
+TERM_RE = re.compile(r"(?<![a-z])(?:ws|ss|wise|sose)(?![a-z])[\s_-]*(\d{2,})?|(?:winter|sommer)sem", re.IGNORECASE)
+
+
+def detect_term(desc, url):
+    """e.g. `ws26` for ws26, WS2627, WS202627 or WiSe2026, just `ws` without a year, or None"""
+    m = TERM_RE.search(f"{unquote(url)} {desc}")
+    if not m:
+        return None
+    season = "ws" if m.group(0)[0] in "wW" else "ss"
+    digits = m.group(1) or ""
+    return season + (digits[2:4] if digits.startswith("20") and len(digits) >= 4 else digits[:2])
+
+
 def get_faculty_shortcode(desc, sked_path):
     """Extract the faculty one letter shortcode from the link description or the provided sked path"""
     shortcode = sked_path.split("/")[0]
