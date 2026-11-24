@@ -113,6 +113,7 @@ export function persistStores(pinia: Pinia) {
     },
     mensa: {
       location: mensa.location,
+      diet: mensa.diet,
     },
   });
   watch(
