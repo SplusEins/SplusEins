@@ -1,5 +1,7 @@
+import type { Lecture, Slot } from '../types';
+
 // times like '08:00' compare correctly as text
-const sameTime = (x, y) =>
+const sameTime = (x: Slot, y: Slot) =>
   x.day === y.day && x.start < y.end && y.start < x.end;
 
 /**
@@ -7,7 +9,10 @@ const sameTime = (x, y) =>
  * @param b another lecture
  * @returns true if the two lectures take place at the same time of the week
  */
-export function overlaps(a, b) {
+export function overlaps(
+  a: { slots?: Slot[] },
+  b: { slots?: Slot[] },
+): boolean {
   return (a.slots ?? []).some((x) =>
     (b.slots ?? []).some((y) => sameTime(x, y)),
   );
@@ -19,10 +24,13 @@ export function overlaps(a, b) {
  * @returns for each selected course which takes place at the same time as
  * another selected course, the title of that other course: { id: title }
  */
-export function overlappingCourses(lectures, selectedIds) {
+export function overlappingCourses(
+  lectures: Lecture[],
+  selectedIds: string[],
+): Map<string, string> {
   const selected = new Set(selectedIds);
   const chosen = lectures.filter((lecture) => selected.has(lecture.id));
-  const result = new Map();
+  const result = new Map<string, string>();
   chosen.forEach((lecture) => {
     // a course in two timetables is not compared with itself
     const other = chosen.find(
