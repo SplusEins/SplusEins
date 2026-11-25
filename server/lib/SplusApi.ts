@@ -3,7 +3,8 @@ import { config } from '../config';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs';
 import { cached } from './cache';
-import { createEvent, Event, TimetableRequest } from '../model/SplusEinsModel';
+import type { Event, Lecture, Slot } from '../model/api';
+import { createEvent, TimetableRequest } from '../model/SplusEinsModel';
 import {
   parseSkedCSV,
   parseSkedGraphical,
@@ -157,8 +158,6 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
   });
 }
 
-/* a weekly time: ISO weekday (1 is monday) and times like '08:00' */
-export type Slot = { day: number; start: string; end: string };
 type Times = { start: string; end: string };
 
 const inGermany = (date: string) => dayjs(date).tz('Europe/Berlin');
@@ -191,7 +190,7 @@ export function weeklySlots(events: Times[]): Slot[] {
  */
 export async function getUniqueEvents(
   timetable: TimetableRequest,
-): Promise<(Event & { slots: Slot[] })[]> {
+): Promise<Lecture[]> {
   const allEvents = await parseTimetable(timetable);
   const eventsById = Map.groupBy(allEvents, ({ id }) => id);
   const uniqueEvents = [...eventsById.values()].map((events) => ({
