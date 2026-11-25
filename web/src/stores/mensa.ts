@@ -3,6 +3,7 @@ import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
 import { relativeDay } from '../lib/mensa';
 import { useAppStore } from './app';
+import { useSplusStore } from './splus';
 import type { Mensa, MensaDayPlan, MensaMeal } from '../types';
 
 /* a day plan, or no meals if there is none */
@@ -15,9 +16,9 @@ export const useMensaStore = defineStore('mensa', {
      */
     plans: null as Mensa[] | null,
     /**
-     * key of the selected mensa, e.g. 'wf'
+     * key of the mensa chosen by the user, e.g. 'wf', or null to choose by faculty
      */
-    location: 'wf',
+    chosenLocation: null as string | null,
     /**
      * meals to show: 'all', 'vegetarian' or 'vegan'
      */
@@ -25,11 +26,18 @@ export const useMensaStore = defineStore('mensa', {
   }),
   getters: {
     /**
-     * The selected mensa, or the first one if it is not available.
+     * The chosen mensa, else the one of the first saved faculty, else the first one.
      */
-    selectedPlan: (state) =>
-      state.plans?.find((plan) => plan.key === state.location) ??
-      state.plans?.[0],
+    selectedPlan(state): Mensa | undefined {
+      const faculty = useSplusStore().savedFaculties[0];
+      return (
+        state.plans?.find((plan) => plan.key === state.chosenLocation) ??
+        state.plans?.find(
+          (plan) => faculty !== undefined && plan.faculties?.includes(faculty),
+        ) ??
+        state.plans?.[0]
+      );
+    },
     getNextAvailablePlan(): NextPlan {
       const plan = this.selectedPlan;
       if (!plan || plan.dayPlans.length === 0) {
@@ -69,7 +77,7 @@ export const useMensaStore = defineStore('mensa', {
   },
   actions: {
     setLocation(location: string) {
-      this.location = location;
+      this.chosenLocation = location;
     },
     async load() {
       try {
