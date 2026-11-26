@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
-import { relativeDay } from '../lib/mensa';
+import { relativeDay } from '../lib/util';
 import { useAppStore } from './app';
 import { useSplusStore } from './splus';
 import type { Mensa, MensaDayPlan, MensaMeal } from '../types';
@@ -72,7 +72,7 @@ export const useMensaStore = defineStore('mensa', {
      */
     nextPlanDay(): 'Heute' | 'Morgen' | undefined {
       const date = this.getNextAvailablePlan.date;
-      return date ? relativeDay(date) : undefined;
+      return date ? relativeDay(dayjs(date), Date.now()) : undefined;
     },
   },
   actions: {
