@@ -15,7 +15,7 @@
       />
     </v-card-title>
     <v-card-text class="pb-0">
-      <div class="text-body-large font-weight-bold">
+      <div class="text-body-large font-weight-semibold">
         {{ mensa.nextPlanDay }}
       </div>
       <div
@@ -35,19 +35,19 @@
           </div>
         </div>
       </template>
-      <div v-else>
-        <i>Kein Menü verfügbar.</i>
-      </div>
+      <empty-hint v-else :icon="mdiFoodOffOutline" class="py-2">
+        Kein Menü verfügbar.
+      </empty-hint>
     </v-card-text>
-    <v-card-actions class="px-4">
-      <v-chip
+    <v-card-actions>
+      <v-btn
         to="/mensa"
         :append-icon="mdiChevronRight"
-        variant="outlined"
-        label
+        variant="tonal"
+        color="primary"
       >
         Speiseplan
-      </v-chip>
+      </v-btn>
     </v-card-actions>
     <select-dialog
       v-model:open="dialogOpen"
@@ -62,11 +62,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { mdiChevronRight, mdiMenuDown } from '@mdi/js';
+import { mdiChevronRight, mdiFoodOffOutline, mdiMenuDown } from '@mdi/js';
 import { useMensaStore } from '../stores/mensa';
 import { isMainDish, matchesDiet, splitMealName } from '../lib/mensa';
 import type { Diet } from '../lib/mensa';
 import SelectDialog from './select-dialog.vue';
+import EmptyHint from './empty-hint.vue';
 
 const DIET_NOTES: Partial<Record<Diet, string>> = {
   vegetarian: 'Nur vegetarisch',
