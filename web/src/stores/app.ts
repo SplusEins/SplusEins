@@ -4,7 +4,7 @@ import { errorCode } from '../lib/api';
 export const useAppStore = defineStore('app', {
   state: () => ({
     /**
-     * Error messages which are shown to the user one after another.
+     * Error messages which are not shown yet, App.vue takes them out to show them.
      */
     errorQueue: [] as string[],
   }),
@@ -24,9 +24,6 @@ export const useAppStore = defineStore('app', {
         `could not load ${what}`,
         error instanceof Error ? error.message : error,
       );
-    },
-    dequeueError() {
-      this.errorQueue.shift();
     },
   },
 });

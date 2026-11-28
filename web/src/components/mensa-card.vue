@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { mdiChevronRight, mdiFoodOffOutline, mdiMenuDown } from '@mdi/js';
 import { useMensaStore } from '../stores/mensa';
 import { isMainDish, matchesDiet, splitMealName } from '../lib/mensa';
@@ -85,6 +85,4 @@ const mensaMenus = computed(() =>
     )
     .map((meal) => ({ lane: meal.lane, ...splitMealName(meal.name) })),
 );
-
-onMounted(() => mensa.load());
 </script>
