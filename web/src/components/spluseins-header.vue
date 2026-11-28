@@ -32,10 +32,10 @@
     <template #append>
       <v-btn
         v-show="isOffline"
+        v-tooltip:bottom="'Keine Internetverbindung'"
         color="warning"
         :icon="mdiWifiOff"
-        aria-label="Offline"
-        @click="app.enqueueError('Internetverbindung: Nicht verfügbar')"
+        aria-label="Keine Internetverbindung"
       />
       <v-btn
         v-if="!mobile"
@@ -78,7 +78,6 @@ import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
 import { mdiWifiOff, mdiThemeLightDark, mdiDotsVertical } from '@mdi/js';
-import { useAppStore } from '../stores/app';
 import { useUiStore } from '../stores/ui';
 import { useSplusStore } from '../stores/splus';
 import { pendingRequests } from '../lib/api';
@@ -91,7 +90,6 @@ const splus = useSplusStore();
 const ui = useUiStore();
 const { isDark } = storeToRefs(ui);
 const { mobile } = useDisplay();
-const app = useAppStore();
 
 const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 

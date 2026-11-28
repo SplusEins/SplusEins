@@ -245,6 +245,10 @@ export const useSplusStore = defineStore('splus', {
      * Events of all favorite and custom timetables for this and next week
      */
     agendaEvents: [] as AgendaEvent[],
+    /* whether a plan of the agenda could not be loaded */
+    agendaFailed: false,
+    /* whether the shown week could not be loaded */
+    weekFailed: false,
   }),
   getters: {
     /** Whether the week of today (or the next one on weekends) is shown */
@@ -478,13 +482,17 @@ export const useSplusStore = defineStore('splus', {
         );
         this.planHasLectures = weeksWithLectures.length > 0;
         this.skippedEntries = skippedEntries;
+        this.weekFailed = false;
       } catch (error) {
         if (signal.aborted) return;
         this.events = [];
         this.nextLectureDay = undefined;
         this.planHasLectures = undefined;
         this.skippedEntries = 0;
-        if (error instanceof ApiError && error.status === 404) {
+        const notFound = error instanceof ApiError && error.status === 404;
+        // a missing plan does not come back when loading again
+        this.weekFailed = !notFound;
+        if (notFound) {
           useAppStore().enqueueError('Dieser Plan existiert nicht (mehr).');
         } else {
           useAppStore().reportLoadError('Stundenplan', error);
@@ -521,6 +529,9 @@ export const useSplusStore = defineStore('splus', {
       // e.g. a timetable was removed before the response arrived
       if (signal.aborted) return;
       // a failing plan must not hide the events of the others
+      this.agendaFailed = perTimetable.some(
+        (result) => result.status === 'rejected',
+      );
       this.agendaEvents = perTimetable.flatMap((result) => {
         if (result.status === 'fulfilled') return result.value;
         console.error(
