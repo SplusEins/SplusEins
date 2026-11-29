@@ -39,14 +39,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { mdiMagnify } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
 import TimetableListItem from './timetable-list-item.vue';
 
 /* v-model: the search input */
-const query = defineModel({ type: String, default: '' });
+const query = defineModel<string>({ default: '' });
 
 const splus = useSplusStore();
 

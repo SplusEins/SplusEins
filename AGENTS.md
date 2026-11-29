@@ -7,7 +7,7 @@ Guidance for coding agents working in this repository.
 Three independent npm packages, each with its own `package.json`, `.nvmrc` (Node 24) and ESLint/Prettier config. There is no root `package.json`, so `cd` into one first.
 
 - `server/`: Express 5 API in TypeScript, served at `/api`
-- `web/`: Vue 3 SPA (Vite, Vuetify, Pinia, PWA); new code in TypeScript
+- `web/`: Vue 3 SPA in TypeScript (Vite, Vuetify, Pinia, PWA)
 - `docs/`: VitePress docs in German, served at `/docs`. `konfiguration.md` documents every env var, `server.md` the API, `deployment.md` the Dokku setup.
 - `app/`: generated Android TWA wrapper, not maintained by hand
 

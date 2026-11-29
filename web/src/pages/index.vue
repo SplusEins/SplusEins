@@ -19,7 +19,7 @@
   </v-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useMensaStore } from '../stores/mensa';
 import UpcomingLecturesCard from '../components/upcoming-lectures-card.vue';

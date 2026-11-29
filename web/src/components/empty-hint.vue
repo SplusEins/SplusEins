@@ -5,6 +5,6 @@
   </div>
 </template>
 
-<script setup>
-defineProps({ icon: { type: String, required: true } });
+<script setup lang="ts">
+defineProps<{ icon: string }>();
 </script>

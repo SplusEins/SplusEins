@@ -12,11 +12,8 @@
   </v-container>
 </template>
 
-<script setup>
-defineProps({
-  message: {
-    type: String,
-    default: 'Diese Seite gibt es leider nicht...',
-  },
-});
+<script setup lang="ts">
+const { message = 'Diese Seite gibt es leider nicht...' } = defineProps<{
+  message?: string;
+}>();
 </script>

@@ -19,13 +19,13 @@
 
     <v-list v-else class="agenda pt-0">
       <template v-for="(event, i) in events" :key="event.key">
-        <template v-if="i === 0 || event.day !== events[i - 1].day">
+        <template v-if="i === 0 || event.day !== events[i - 1]?.day">
           <v-divider v-if="i > 0" class="mx-4 my-3" />
           <div class="text-body-large font-weight-bold px-4 py-1">
             {{ event.day }}
           </div>
         </template>
-        <v-list-item @click="showEvent(event)">
+        <v-list-item @click="showEvent(event.agendaEvent)">
           <div class="d-flex align-start">
             <div class="d-flex flex-column mr-4 text-body-medium">
               <span class="font-weight-medium">
@@ -89,7 +89,7 @@
   </v-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import {
@@ -104,6 +104,7 @@ import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
+import type { AgendaEvent } from '../types';
 
 const MAX_EVENTS = 5;
 const MAX_DAYS = 2;
@@ -112,10 +113,10 @@ const CHIP_LABEL_LENGTH = 24;
 const splus = useSplusStore();
 const { mobile } = useDisplay();
 const loading = ref(false);
-const selected = ref(undefined);
+const selected = ref<AgendaEvent>();
 const selectedOpen = ref(false);
 
-function showEvent(event) {
+function showEvent(event: AgendaEvent) {
   selected.value = event;
   selectedOpen.value = true;
 }
@@ -137,6 +138,7 @@ const events = computed(() => {
       const end = dayjs(event.end);
       return {
         ...event,
+        agendaEvent: event,
         key: `${event.name}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,

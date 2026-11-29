@@ -22,7 +22,7 @@
       Keine passenden Gerichte.
     </empty-hint>
     <template v-for="(meal, idx) in meals" :key="idx">
-      <v-divider v-if="idx > 0 && !meals[idx - 1].side" />
+      <v-divider v-if="idx > 0 && !meals[idx - 1]?.side" />
       <div
         v-if="meal.side && !meals[idx - 1]?.side"
         class="px-4 pt-2 text-label-medium text-medium-emphasis"
@@ -52,10 +52,10 @@
           <template v-for="category in meal.icons" :key="category">
             <v-icon
               v-tooltip:bottom="category"
-              :icon="CATEGORY_ICONS[category].icon"
-              :color="CATEGORY_ICONS[category].color"
+              :icon="CATEGORY_ICONS[category]?.icon"
+              :color="CATEGORY_ICONS[category]?.color"
               :class="{
-                'text-medium-emphasis': !CATEGORY_ICONS[category].color,
+                'text-medium-emphasis': !CATEGORY_ICONS[category]?.color,
               }"
               :size="meal.side ? 'x-small' : 'small'"
             />
@@ -105,7 +105,7 @@
   </v-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import {
   mdiCow,
@@ -127,22 +127,22 @@ import {
   sortMeals,
   splitMealName,
 } from '../lib/mensa';
+import type { MensaDayPlan } from '../types';
 
-const props = defineProps({
+const props = defineProps<{
   /* meals of one day */
-  plan: {
-    type: Object,
-    required: true,
-  },
-});
+  plan: MensaDayPlan;
+}>();
 
-const CHIP_COLORS = {
+const CHIP_COLORS: Partial<Record<string, string>> = {
   'NEU bei uns': 'primary',
   Aktion: 'primary',
   StudiDeal: 'primary',
 };
 
-const CATEGORY_ICONS = {
+const CATEGORY_ICONS: Partial<
+  Record<string, { icon: string; color?: string }>
+> = {
   ...DIET_ICONS,
   Schwein: { icon: mdiPig },
   Rind: { icon: mdiCow },
@@ -167,7 +167,7 @@ const EURO = new Intl.NumberFormat('de-DE', {
   currency: 'EUR',
 });
 
-function labelClass(lane) {
+function labelClass(lane: string) {
   if (isSide(lane)) return 'text-body-medium';
   return 'text-label-medium text-medium-emphasis';
 }
@@ -191,8 +191,8 @@ const meals = computed(() =>
           !HIDDEN_CATEGORIES.includes(c) &&
           c !== meal.lane,
       ),
-      student: EURO.format(meal.price.student),
-      employee: EURO.format(meal.price.employee),
+      student: EURO.format(Number(meal.price.student)),
+      employee: EURO.format(Number(meal.price.employee)),
     };
   }),
 );

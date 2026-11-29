@@ -5,7 +5,7 @@
         {{ mensa.selectedPlan?.name }}
       </div>
       <v-btn
-        v-if="mensa.plans?.length > 1"
+        v-if="(mensa.plans?.length ?? 0) > 1"
         v-tooltip:end="'Mensa auswählen'"
         :icon="mdiMenuDown"
         variant="text"
@@ -55,19 +55,20 @@
       :items="mensa.plans ?? []"
       :item-title="(plan) => plan.name"
       title="Standort auswählen"
-      @update:selected="(plan) => mensa.setLocation(plan.key)"
+      @update:selected="(plan) => plan && mensa.setLocation(plan.key)"
     />
   </v-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { mdiChevronRight, mdiMenuDown } from '@mdi/js';
 import { useMensaStore } from '../stores/mensa';
 import { isMainDish, matchesDiet, splitMealName } from '../lib/mensa';
+import type { Diet } from '../lib/mensa';
 import SelectDialog from './select-dialog.vue';
 
-const DIET_NOTES = {
+const DIET_NOTES: Partial<Record<Diet, string>> = {
   vegetarian: 'Nur vegetarisch',
   vegan: 'Nur vegan',
 };

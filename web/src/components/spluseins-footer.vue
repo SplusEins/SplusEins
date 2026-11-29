@@ -10,7 +10,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useUiStore } from '../stores/ui';
 
 const ui = useUiStore();

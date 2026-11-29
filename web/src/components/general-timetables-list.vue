@@ -13,7 +13,7 @@
       <template v-if="opened.includes(path)">
         <template v-for="(schedules, semester) in semesters">
           <v-list-group
-            v-if="semesterLabel(schedules[0].semester)"
+            v-if="schedules[0] && semesterLabel(schedules[0].semester)"
             :key="path + semester"
             :value="path + semester"
           >
@@ -41,7 +41,7 @@
   </v-list>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useSplusStore } from '../stores/splus';
@@ -51,5 +51,5 @@ import TimetableListItem from './timetable-list-item.vue';
 const { getTimetablesAsTree: schedulesTree } = storeToRefs(useSplusStore());
 
 /* names of the opened groups */
-const opened = ref([]);
+const opened = ref<string[]>([]);
 </script>

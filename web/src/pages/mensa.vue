@@ -90,7 +90,7 @@
   </v-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import {
@@ -99,12 +99,16 @@ import {
   mdiMenuDown,
   mdiOpenInNew,
 } from '@mdi/js';
-import { DIET_ICONS } from '../lib/mensa';
+import { DIET_ICONS, type Diet } from '../lib/mensa';
 import { useMensaStore } from '../stores/mensa';
 import MensaDayplan from '../components/mensa-dayplan.vue';
 import EmptyHint from '../components/empty-hint.vue';
 
-const DIETS = [
+const DIETS: {
+  value: Diet;
+  title: string;
+  icon?: { icon: string; color: string };
+}[] = [
   { value: 'all', title: 'Alle' },
   { value: 'vegetarian', title: 'Vegetarisch', icon: DIET_ICONS.Vegetarisch },
   { value: 'vegan', title: 'Vegan', icon: DIET_ICONS.Vegan },
@@ -119,7 +123,7 @@ const { mdAndUp } = useDisplay();
 const dayPlans = computed(() => mensa.selectedPlan?.dayPlans ?? []);
 
 /* fade the edges of the row while there are more days to scroll to */
-const row = ref(null);
+const row = ref<HTMLElement | null>(null);
 const fade = ref({ left: false, right: false });
 function updateFade() {
   const el = row.value;

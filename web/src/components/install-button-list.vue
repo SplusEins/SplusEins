@@ -9,11 +9,11 @@
   </v-list>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { mdiDownload } from '@mdi/js';
 
-const deferredPrompt = ref(undefined);
+const deferredPrompt = ref<BeforeInstallPromptEvent>();
 const visible = computed(() => !!deferredPrompt.value);
 
 // See https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent
@@ -25,6 +25,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 async function install() {
+  if (!deferredPrompt.value) return;
   // Show the prompt
   deferredPrompt.value.prompt();
 

@@ -58,9 +58,9 @@
   </v-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { mdiGithub } from '@mdi/js';
 
 /* v-model: whether the dialog is open */
-const dialogOpen = defineModel({ type: Boolean, default: false });
+const dialogOpen = defineModel<boolean>({ default: false });
 </script>

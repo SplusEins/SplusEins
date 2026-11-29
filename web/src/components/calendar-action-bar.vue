@@ -1,14 +1,14 @@
 <template>
   <div class="d-flex align-center">
     <responsive-icon-button
-      v-if="!isCustomSchedule"
+      v-if="regularSchedule"
       :breakpoint="$vuetify.display.xlAndUp"
       :icon="isFavorite ? mdiHeart : mdiHeartOutline"
       :text="isFavorite ? 'Gemerkt' : 'Merken'"
       :color="isFavorite ? 'primary' : undefined"
       aria-label="Merken"
       :aria-pressed="isFavorite"
-      @click="splus.toggleFavoriteSchedule(currentSchedule)"
+      @click="splus.toggleFavoriteSchedule(regularSchedule)"
     />
 
     <!-- mobile action bar -->
@@ -65,8 +65,9 @@
     </template>
 
     <custom-timetable-delete-dialog
+      v-if="customSchedule"
       v-model="deleteTimetableDialogOpen"
-      :custom-schedule="currentSchedule"
+      :custom-schedule="customSchedule"
       @on-delete="routeToRoot()"
     />
     <custom-timetable-dialog
@@ -82,7 +83,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
@@ -97,6 +98,7 @@ import {
   mdiCalendar,
 } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
+import { isCustomTimetable } from '../lib/util';
 import CopyTextDialog from './copy-text-dialog.vue';
 import OpenCalendarDialog from './open-calendar-dialog.vue';
 import ResponsiveIconButton from './responsive-icon-button.vue';
@@ -107,6 +109,12 @@ const router = useRouter();
 const splus = useSplusStore();
 const { schedule: currentSchedule, isCustomTimetable: isCustomSchedule } =
   storeToRefs(splus);
+const customSchedule = computed(() =>
+  isCustomTimetable(currentSchedule.value) ? currentSchedule.value : undefined,
+);
+const regularSchedule = computed(() =>
+  isCustomTimetable(currentSchedule.value) ? undefined : currentSchedule.value,
+);
 const { mobile: isMobile } = useDisplay();
 
 const editTimetableDialogOpen = ref(false);
@@ -114,29 +122,26 @@ const openCalendarDialogOpen = ref(false);
 const deleteTimetableDialogOpen = ref(false);
 const shareDialogOpen = ref(false);
 
-const isFavorite = computed(() =>
-  splus.isFavoriteSchedule(currentSchedule.value),
+const isFavorite = computed(
+  () =>
+    !!regularSchedule.value && splus.isFavoriteSchedule(regularSchedule.value),
 );
-const timetableIds = computed(() =>
-  isCustomSchedule.value
-    ? currentSchedule.value.id
-    : [currentSchedule.value.id],
+const timetableIds = computed(
+  () =>
+    customSchedule.value?.id ??
+    (regularSchedule.value ? [regularSchedule.value.id] : []),
 );
-const titleIds = computed(() =>
-  isCustomSchedule.value ? currentSchedule.value.whitelist : [],
-);
-const currentAsCustomSchedule = computed(() => {
-  if (isCustomSchedule.value) {
-    return currentSchedule.value;
-  } else {
+const titleIds = computed(() => customSchedule.value?.whitelist ?? []);
+const currentAsCustomSchedule = computed(
+  () =>
+    customSchedule.value ??
     // new custom schedule with the regular as its base
-    return {
+    (regularSchedule.value && {
       label: '',
-      id: [currentSchedule.value.id],
+      id: [regularSchedule.value.id],
       whitelist: [],
-    };
-  }
-});
+    }),
+);
 
 function routeToRoot() {
   router.replace('/');
@@ -154,7 +159,7 @@ async function share() {
       });
     } catch (error) {
       // AbortError: the user closed the share dialog
-      if (error.name !== 'AbortError') throw error;
+      if (!(error instanceof Error && error.name === 'AbortError')) throw error;
     }
   } else {
     shareDialogOpen.value = true;

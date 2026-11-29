@@ -10,18 +10,14 @@
   </v-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useSplusStore } from '../stores/splus';
+import type { CustomTimetable } from '../types';
 
-const props = defineProps({
-  customSchedule: {
-    type: Object,
-    required: true,
-  },
-});
-const emit = defineEmits(['on-delete']);
+const props = defineProps<{ customSchedule: CustomTimetable }>();
+const emit = defineEmits<{ 'on-delete': [] }>();
 /* v-model: whether the dialog is open */
-const dialogOpen = defineModel({ type: Boolean, default: false });
+const dialogOpen = defineModel<boolean>({ default: false });
 
 function confirmDelete() {
   dialogOpen.value = false;
