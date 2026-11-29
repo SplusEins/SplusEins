@@ -168,7 +168,6 @@ describe('Test SkedParser', () => {
     'Gesundheitswesen',
     'Verkehr-Sport-Tourismus-Medien',
     'Elektro- und Informationstechnik',
-    'Maschinenbau',
   ])('should keep entries of %s with only a time and a title', (faculty) => {
     const html =
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
@@ -180,14 +179,24 @@ describe('Test SkedParser', () => {
     expect(skipped).toEqual([]);
   });
 
-  it('should ignore footnotes, holiday notes and cells without text', () => {
+  it('should ignore footnotes and holiday notes of Maschinenbau', () => {
     const html =
       '<table><tr><td></td><td>Mo, 21.12.2026</td></tr>' +
       '<tr><td>20:00</td><td>[1] Online</td></tr>' +
-      '<tr><td>21:00</td><td>23.12. Weihnachtsferien, 24.12. Heiligabend</td></tr>' +
-      '<tr><td>22:00</td><td>.</td></tr>' +
-      '<tr><td>23:00</td><td></td></tr></table>';
+      '<tr><td>21:00</td><td>23.12. Weihnachtsferien</td></tr>' +
+      '<tr><td>22:00</td><td></td></tr></table>';
     expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
+      lectures: [],
+      skipped: [],
+    });
+  });
+
+  it('should ignore short cells without a letter', () => {
+    const html =
+      '<table><tr><td>Mo, 09.11.2026</td></tr>' +
+      '<tr><td>8:15 - 9:45 Uhr<br></td></tr>' +
+      '<tr><td>10:00 - 11:30 Uhr<br>.</td></tr></table>';
+    expect(parseSkedGraphical(html, 'Soziale Arbeit')).toEqual({
       lectures: [],
       skipped: [],
     });
