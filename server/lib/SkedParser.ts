@@ -16,7 +16,7 @@ const LONG_DATE_FORMAT = 'D. MMMM YYYY H:m';
  * @param startTime e.g. "8:15"
  * @param endTime e.g. "9:45"
  * @param formats formats which are tried one after another, see https://day.js.org/docs/en/parse/string-format
- * @returns start, end and duration in hours or undefined if the date or a time is missing or invalid
+ * @returns start, end and duration in hours or undefined if the date or a time is invalid
  */
 function parseTimes(
   date: string | undefined,
@@ -24,12 +24,12 @@ function parseTimes(
   endTime: string | undefined,
   formats = [NUMERIC_DATE_FORMAT],
 ): { start: Date; end: Date; duration: number } | undefined {
-  if (date === undefined || startTime === undefined || endTime === undefined) {
-    return undefined;
-  }
+  // a missing part stays the text 'undefined': dayjs parses leniently and
+  // may still find a time in a broken cell, which is then shown to the users
+  const text = (time: string | undefined) => `${String(date)} ${String(time)}`;
   for (const format of formats) {
-    const start = dayjs.tz(`${date} ${startTime}`, format, 'Europe/Berlin');
-    const end = dayjs.tz(`${date} ${endTime}`, format, 'Europe/Berlin');
+    const start = dayjs.tz(text(startTime), format, 'Europe/Berlin');
+    const end = dayjs.tz(text(endTime), format, 'Europe/Berlin');
     if (start.isValid() && end.isValid()) {
       return {
         start: start.toDate(),
@@ -214,7 +214,12 @@ export function parseSkedGraphical(
   $('body table').each(function () {
     let cols = parseTable(load(this), faculty === 'Maschinenbau');
 
-    cols = cols.filter((c) => (c[0] ?? '').length > 0); // filter pseudo columns -> first entry is not date string
+    // filter pseudo columns -> first entry is not date string
+    cols = cols.filter(([date]) => {
+      // a column without a first cell means the table could not be read
+      if (date === undefined) throw new Error('Column without a date cell');
+      return date.length > 0;
+    });
     cols = cols.map((col) =>
       col.filter(
         (text) =>
@@ -420,7 +425,7 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
           timeOfDay(endTimeSince8),
         );
         if (!times) {
-          throw new Error(`Invalid date ${date ?? ''}`);
+          throw new Error(`Invalid date ${String(date)}`);
         }
 
         events.push({

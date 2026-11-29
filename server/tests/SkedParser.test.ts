@@ -130,6 +130,16 @@ describe('Test SkedParser', () => {
     });
   });
 
+  it('should keep an entry whose cell is broken if dayjs still finds a time', () => {
+    // the estimated times end up in the date cell, the entry has no time line
+    const html =
+      '<table><tr><td></td><td>10.11.2026</td></tr>' +
+      '<tr><td>8:00</td><td>Moodle<br>Mathe<br>8:15</td></tr>' +
+      '<tr><td>9:00</td><td></td></tr></table>';
+    const lectures = parseSkedGraphical(html, 'Maschinenbau');
+    expect(lectures.map(({ title }) => title)).toEqual(['Mathe']);
+  });
+
   it('should estimate missing times for Maschinenbau', () => {
     expect(
       parseSkedGraphical(fixture('graphical-no-times.html'), 'Maschinenbau'),
