@@ -19,7 +19,7 @@ const props = defineProps<{ textToCopy: string }>();
 const open = defineModel<boolean>({ default: false });
 
 function copy() {
-  navigator.clipboard.writeText(props.textToCopy);
+  void navigator.clipboard.writeText(props.textToCopy);
   open.value = false;
 }
 </script>

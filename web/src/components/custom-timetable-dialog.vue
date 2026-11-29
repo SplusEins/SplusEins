@@ -102,6 +102,7 @@ import TimetableSearch from './timetable-search.vue';
 import type { CustomTimetable, Lecture, Schedule } from '../types';
 
 // loaded when the dialog is opened for the first time
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- ESLint has no types for .vue imports
 const CourseMultiselect = defineAsyncComponent(
   () => import('./course-multiselect.vue'),
 );
@@ -224,10 +225,10 @@ function save() {
   const route = customTimetableToRoute(customSchedule);
 
   if (isNew.value || !props.customSchedule) {
-    router.push(route);
+    void router.push(route);
   } else {
     splus.replaceCustomSchedule(props.customSchedule, customSchedule);
-    router.replace(route);
+    void router.replace(route);
   }
 }
 
@@ -275,7 +276,7 @@ watch(dialogOpen, () => {
   if (!dialogOpen.value) {
     reset();
   } else if (props.customSchedule) {
-    load(props.customSchedule);
+    void load(props.customSchedule);
   } else {
     selectedName.value = defaultName();
   }

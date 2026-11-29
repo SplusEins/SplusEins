@@ -5,7 +5,7 @@
     :height="$vuetify.display.mobile ? 56 : 64"
   >
     <template v-if="!mobile" #prepend>
-      <v-app-bar-nav-icon @click.stop="toggleSidenav()" />
+      <v-app-bar-nav-icon @click.stop="ui.toggleSidenav()" />
     </template>
     <div class="header-title">
       <img
@@ -29,13 +29,13 @@
         color="warning"
         :icon="mdiWifiOff"
         aria-label="Offline"
-        @click="enqueueError('Internetverbindung: Nicht verfügbar')"
+        @click="app.enqueueError('Internetverbindung: Nicht verfügbar')"
       />
       <v-btn
         v-if="!mobile"
         :icon="mdiThemeLightDark"
         aria-label="Dunkles Design umschalten"
-        @click="toggleDark()"
+        @click="ui.toggleDark()"
       />
       <v-menu v-else location="bottom end">
         <template #activator="{ props }">
@@ -47,7 +47,7 @@
             <v-list-item
               :prepend-icon="mdiThemeLightDark"
               :title="isDark ? 'Heller Modus' : 'Dunkelmodus'"
-              @click="toggleDark()"
+              @click="ui.toggleDark()"
             />
           </v-list>
           <install-button-list />
@@ -83,10 +83,9 @@ import SpluseinsFooter from './spluseins-footer.vue';
 const route = useRoute();
 const splus = useSplusStore();
 const ui = useUiStore();
-const { toggleDark, toggleSidenav } = ui;
 const { isDark } = storeToRefs(ui);
 const { mobile } = useDisplay();
-const { enqueueError } = useAppStore();
+const app = useAppStore();
 
 const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 

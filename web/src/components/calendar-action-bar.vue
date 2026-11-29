@@ -144,14 +144,14 @@ const currentAsCustomSchedule = computed(
 );
 
 function routeToRoot() {
-  router.replace('/');
+  void router.replace('/');
 }
 function currentUrl() {
   return window.location.href;
 }
 async function share() {
   // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
-  if (navigator.share) {
+  if ('share' in navigator) {
     try {
       await navigator.share({
         url: currentUrl(),

@@ -31,6 +31,6 @@ export function recentNews(
 
 /* e.g. 'Recht' for 'Fakultät Recht', 'ZeLL' for 'Zentrum für … (ZeLL)' */
 export function departmentLabel(department: string): string {
-  const abbreviation = department.match(/\((.+)\)$/)?.[1];
+  const abbreviation = /\((.+)\)$/.exec(department)?.[1];
   return abbreviation ?? truncateText(department.replace(/^Fakultät /, ''), 30);
 }

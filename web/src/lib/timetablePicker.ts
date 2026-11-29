@@ -4,7 +4,7 @@ import type { Schedule } from '../types';
 /* provided by the custom timetable dialog: list rows add the timetable instead of opening it */
 export interface TimetablePicker {
   selectedIds: Ref<string[]>;
-  add: (schedule: Schedule) => void;
+  add: (schedule: Schedule) => Promise<void>;
 }
 
 export const TIMETABLE_PICKER: InjectionKey<TimetablePicker> =

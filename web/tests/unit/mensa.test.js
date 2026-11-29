@@ -9,6 +9,7 @@ const plans = [
   {
     key: 'wf',
     name: 'Mensa Wolfenbüttel',
+    faculties: [],
     dayPlans: [dayPlan('2026-11-10'), dayPlan('2026-11-11')],
   },
   {

@@ -205,7 +205,7 @@ describe('splus store', () => {
     });
 
     it('keeps the events of the other plans when one fails', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
       vi.stubGlobal(
         'fetch',
         vi.fn(async (url) =>
@@ -262,7 +262,7 @@ describe('splus store', () => {
     });
 
     it('adds up quick moves to other weeks', async () => {
-      const fetch = vi.fn(() => new Promise(() => {}));
+      const fetch = vi.fn(() => new Promise(() => undefined));
       vi.stubGlobal('fetch', fetch);
       splus.showWeek('2026-11-09'); // week 46
       fetch.mockClear();

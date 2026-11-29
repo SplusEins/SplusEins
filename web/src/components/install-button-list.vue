@@ -27,7 +27,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 async function install() {
   if (!deferredPrompt.value) return;
   // Show the prompt
-  deferredPrompt.value.prompt();
+  void deferredPrompt.value.prompt();
 
   // Wait for the user to respond to the prompt
   await deferredPrompt.value.userChoice;

@@ -18,7 +18,9 @@
 
       <v-card-actions>
         <v-spacer />
-        <v-btn color="primary" @click="dismissDisclaimer()"> Verstanden </v-btn>
+        <v-btn color="primary" @click="ui.dismissDisclaimer()">
+          Verstanden
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -31,7 +33,6 @@ import { useSplusStore } from '../stores/splus';
 
 const ui = useUiStore();
 const splus = useSplusStore();
-const { dismissDisclaimer } = ui;
 
 const dialogOpen = computed(
   () => !ui.hasSeenDisclaimer && !splus.hasSubscribableTimetables,

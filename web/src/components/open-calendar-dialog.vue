@@ -42,7 +42,7 @@ const httpLink = computed(() => {
 const webcalLink = computed(() => httpLink.value.replace(/^https?/i, 'webcal'));
 
 function copy() {
-  navigator.clipboard.writeText(httpLink.value);
+  void navigator.clipboard.writeText(httpLink.value);
   open.value = false;
 }
 </script>
