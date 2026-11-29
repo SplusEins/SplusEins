@@ -110,7 +110,9 @@
         <div class="text-body-medium text-medium-emphasis mt-2">
           Prüfe im Zweifel den
           <a
-            :href="timetablePath ?? 'https://stundenplan.ostfalia.de/'"
+            :href="
+              schedule?.timetablePath ?? 'https://stundenplan.ostfalia.de/'
+            "
             class="text-medium-emphasis"
             target="_blank"
             rel="nofollow noopener"
@@ -139,8 +141,8 @@
     >
       {{ skippedText }}
       <a
-        v-if="timetablePath"
-        :href="timetablePath"
+        v-if="schedule?.timetablePath"
+        :href="schedule.timetablePath"
         target="_blank"
         rel="nofollow noopener"
       >
@@ -148,8 +150,8 @@
       </a>
     </div>
     <a
-      v-else-if="timetablePath"
-      :href="timetablePath"
+      v-else-if="schedule?.timetablePath"
+      :href="schedule.timetablePath"
       class="pt-1 d-flex justify-end text-body-small text-medium-emphasis"
       target="_blank"
       rel="nofollow noopener"
@@ -159,7 +161,7 @@
   </v-container>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
@@ -171,8 +173,6 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useSplusStore } from '../stores/splus';
-import { isCustomTimetable } from '../lib/util';
-import type { CalendarEvent } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import ResponsiveIconButton from './responsive-icon-button.vue';
@@ -199,9 +199,6 @@ const monthSummary = computed(() => {
   }
 });
 
-const timetablePath = computed(() =>
-  isCustomTimetable(schedule.value) ? undefined : schedule.value?.timetablePath,
-);
 const skippedText = computed(() =>
   splus.skippedEntries === 1
     ? '1 Eintrag konnte nicht gelesen werden.'
@@ -210,7 +207,7 @@ const skippedText = computed(() =>
 
 onMounted(() => splus.showWeek(splus.week));
 
-function formatInterval(interval: { hour: number; time: string }) {
+function formatInterval(interval) {
   if (mobile.value) {
     return interval.hour.toString().padStart(2, '0');
   } else {
@@ -219,12 +216,11 @@ function formatInterval(interval: { hour: number; time: string }) {
 }
 
 /* event whose details are shown in the dialog */
-const selectedEvent = ref<CalendarEvent>();
+const selectedEvent = ref(undefined);
 const selectedOpen = ref(false);
 
-// Vuetify passes the event as an untyped object
-function showEvent(_: Event, { event }: { event: object }) {
-  selectedEvent.value = events.value.find((e) => e === event);
+function showEvent(nativeEvent, { event }) {
+  selectedEvent.value = event;
   selectedOpen.value = true;
 }
 </script>
