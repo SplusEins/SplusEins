@@ -115,6 +115,14 @@ describe('splus store', () => {
       expect(splus.customTimetableLabels).toEqual(['Mein Plan']);
     });
 
+    it('reads an empty course parameter as no courses', () => {
+      splus.importSchedule({
+        params: {},
+        query: { v: '1', id: timetable.id, course: '', name: 'Leer' },
+      });
+      expect(splus.schedule.whitelist).toEqual([]);
+    });
+
     it('never shows the events of the timetable opened before', () => {
       splus.importSchedule({ params: { timetable: timetable.id }, query: {} });
       splus.events = [{ title: 'old' }];

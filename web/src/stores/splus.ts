@@ -172,7 +172,7 @@ const searchText = (text: unknown) =>
 /* the values of a query parameter, which may be given several times */
 function strings(value: LocationQuery[string] | undefined): string[] {
   return ([] as (string | null)[])
-    .concat(value ?? [])
+    .concat(value || [])
     .filter((item) => item !== null);
 }
 
