@@ -110,14 +110,19 @@ const firstDayFrom = (days: string[], from: Dayjs) =>
   days.filter((day) => !dayjs(day).isBefore(from, 'day')).sort()[0];
 
 /**
- * @returns the events of the given timetable and weeks and the day of the first
- *   lecture of each week of the semester with lectures, e.g. ['2026-09-21']
+ * @returns the events of the given timetable and weeks, the day of the first
+ *   lecture of each week of the semester with lectures, e.g. ['2026-09-21'],
+ *   and the number of entries the server could not read
  */
 export async function loadEvents(
   timetable: AnyTimetable,
   weeks: number | string,
   signal?: AbortSignal,
-): Promise<{ events: Event[]; weeksWithLectures: string[] }> {
+): Promise<{
+  events: Event[];
+  weeksWithLectures: string[];
+  skippedEntries: number;
+}> {
   let data;
   if (isCustomTimetable(timetable)) {
     const ids = timetable.id.join(',');
@@ -136,6 +141,8 @@ export async function loadEvents(
   return {
     events: data?.events ?? [],
     weeksWithLectures: data?.weeksWithLectures ?? [],
+    // responses cached by the service worker before the field existed lack it
+    skippedEntries: data?.skippedEntries ?? 0,
   };
 }
 
@@ -226,6 +233,10 @@ export const useSplusStore = defineStore('splus', {
      * Whether the viewed plan has any lectures, undefined until it is loaded
      */
     planHasLectures: undefined as boolean | undefined,
+    /**
+     * Number of entries of the viewed plan that could not be read
+     */
+    skippedEntries: 0,
     /**
      * Events of all favorite and custom timetables for this and next week
      */
@@ -446,7 +457,7 @@ export const useSplusStore = defineStore('splus', {
       const { signal } = weekRequest;
       try {
         if (!this.schedule) throw new Error('no timetable selected');
-        const { events, weeksWithLectures } = await loadEvents(
+        const { events, weeksWithLectures, skippedEntries } = await loadEvents(
           this.schedule,
           dayjs(week).isoWeek(),
           signal,
@@ -459,11 +470,13 @@ export const useSplusStore = defineStore('splus', {
           dayjs(week).add(1, 'week'),
         );
         this.planHasLectures = weeksWithLectures.length > 0;
+        this.skippedEntries = skippedEntries;
       } catch (error) {
         if (signal.aborted) return;
         this.events = [];
         this.nextLectureDay = undefined;
         this.planHasLectures = undefined;
+        this.skippedEntries = 0;
         if (error instanceof ApiError && error.status === 404) {
           useAppStore().enqueueError('Dieser Plan existiert nicht (mehr).');
         } else {
@@ -526,6 +539,7 @@ export const useSplusStore = defineStore('splus', {
       this.events = [];
       this.nextLectureDay = undefined;
       this.planHasLectures = undefined;
+      this.skippedEntries = 0;
 
       switch (parseFloat(String(query.v))) {
         case 1: {

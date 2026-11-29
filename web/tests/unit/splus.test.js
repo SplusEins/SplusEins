@@ -133,6 +133,15 @@ describe('splus store', () => {
       expect(splus.events).toEqual([]);
     });
 
+    it('never shows the warning of the timetable opened before', () => {
+      splus.skippedEntries = 3;
+      splus.importSchedule({
+        params: { timetable: otherTimetable.id },
+        query: {},
+      });
+      expect(splus.skippedEntries).toBe(0);
+    });
+
     it('cancels the request of the timetable opened before', async () => {
       let respond;
       vi.stubGlobal(
@@ -264,6 +273,35 @@ describe('splus store', () => {
         `/api/splus/${timetable.id}/47`,
         `/api/splus/${timetable.id}/48`,
       ]);
+    });
+
+    it('keeps the number of entries that could not be read', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ events: [], skippedEntries: 3 })),
+      );
+      await splus.showWeek('2026-11-16');
+      expect(splus.skippedEntries).toBe(3);
+    });
+
+    it('reads a response without the number as 0', async () => {
+      splus.skippedEntries = 3;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ events: [] })),
+      );
+      await splus.showWeek('2026-11-16');
+      expect(splus.skippedEntries).toBe(0);
+    });
+
+    it('resets the number when loading fails', async () => {
+      splus.skippedEntries = 3;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('', { status: 404 })),
+      );
+      await splus.showWeek('2026-11-16');
+      expect(splus.skippedEntries).toBe(0);
     });
 
     it('reports a missing timetable', async () => {
