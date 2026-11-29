@@ -7,7 +7,7 @@
   >
     [{{ errorQueue.length }}] {{ errorQueue[0] }}
     <template #actions>
-      <v-btn @click="dequeueError()"> Schließen </v-btn>
+      <v-btn @click="app.dequeueError()"> Schließen </v-btn>
     </template>
   </v-snackbar>
 </template>
@@ -18,5 +18,4 @@ import { useAppStore } from '../stores/app';
 
 const app = useAppStore();
 const { errorQueue } = storeToRefs(app);
-const { dequeueError } = app;
 </script>

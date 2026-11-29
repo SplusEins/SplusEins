@@ -30,7 +30,7 @@
   </v-dialog>
 </template>
 
-<script setup lang="ts" generic="T">
+<script setup lang="ts" generic="T extends object">
 import { mdiClose, mdiCheck } from '@mdi/js';
 
 const props = defineProps<{

@@ -23,6 +23,7 @@ export const useMensaStore = defineStore('mensa', {
     /**
      * meals to show: 'all', 'vegetarian' or 'vegan'
      */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Pinia infers the state type from it
     diet: 'all' as Diet,
   }),
   getters: {
@@ -34,7 +35,7 @@ export const useMensaStore = defineStore('mensa', {
       return (
         state.plans?.find((plan) => plan.key === state.chosenLocation) ??
         state.plans?.find(
-          (plan) => faculty !== undefined && plan.faculties?.includes(faculty),
+          (plan) => faculty !== undefined && plan.faculties.includes(faculty),
         ) ??
         state.plans?.[0]
       );
@@ -62,11 +63,9 @@ export const useMensaStore = defineStore('mensa', {
       }
 
       // if no plan for today or tomorrow is available, show the next available plan
-      if (!dayPlan) {
-        dayPlan = plan.dayPlans[0];
-      }
+      dayPlan ??= plan.dayPlans[0];
 
-      return dayPlan || { meals: [] };
+      return dayPlan ?? { meals: [] };
     },
     /**
      * 'Heute' or 'Morgen' if the next plan is for one of these days, otherwise undefined

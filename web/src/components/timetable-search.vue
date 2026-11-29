@@ -50,5 +50,5 @@ const query = defineModel<string>({ default: '' });
 
 const splus = useSplusStore();
 
-const hits = computed(() => splus.searchTimetables(query.value ?? ''));
+const hits = computed(() => splus.searchTimetables(query.value));
 </script>

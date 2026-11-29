@@ -72,11 +72,11 @@ const directionLabel = {
 
 // load now and then every minute, but only while the page is visible
 function refresh() {
-  if (document.visibilityState === 'visible') bus.load();
+  if (document.visibilityState === 'visible') void bus.load();
 }
 let refreshTimer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
-  bus.load();
+  void bus.load();
   refreshTimer = setInterval(refresh, 60000);
   document.addEventListener('visibilitychange', refresh);
 });

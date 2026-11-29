@@ -230,6 +230,6 @@ function hideFromPlan() {
   );
   open.value = false;
   // the new URL re-creates the plan page
-  if (updated) router.replace(customTimetableToRoute(updated));
+  if (updated) void router.replace(customTimetableToRoute(updated));
 }
 </script>

@@ -63,7 +63,7 @@ function toCalendarEvent(
     start: dayjs(event.start).format('YYYY-MM-DD HH:mm'),
     end: dayjs(event.end).format('YYYY-MM-DD HH:mm'),
     location: event.location,
-    rooms: event.rooms ?? [],
+    rooms: event.rooms,
     lecturer: event.meta.organiserName,
     info: event.meta.description,
     color: courseColor(event, timetable),
@@ -208,6 +208,7 @@ export const useSplusStore = defineStore('splus', {
      * label: Custom name.
      * filters: Whitelist array of keys.
      */
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Pinia infers the state type from it
     customSchedules: {} as Record<string, CustomTimetable>,
     /**
      * Ids of the favorite timetables. Only ids are saved, so that labels
@@ -438,6 +439,7 @@ export const useSplusStore = defineStore('splus', {
       this.favoriteIds = this.favoriteIds.filter(keep);
       this.customSchedules = Object.fromEntries(
         // saved data may be broken, so do not trust the types here
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         Object.entries(this.customSchedules ?? {}).filter(([, custom]) =>
           ([] as unknown[])
             .concat((custom as CustomTimetable | undefined)?.id)

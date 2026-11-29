@@ -82,19 +82,19 @@ export function persistStores(pinia: Pinia) {
 
   // restore
   const saved = readSavedState();
-  ui.$patch(saved.ui || {});
+  ui.$patch(saved.ui ?? {});
   // older versions saved 'wf' even if nothing was chosen, other locations were chosen
-  const { location, ...savedMensa } = saved.mensa || {};
+  const { location, ...savedMensa } = saved.mensa ?? {};
   if (location && location !== 'wf') savedMensa.chosenLocation ??= location;
   mensa.$patch(savedMensa);
   // broken saved timetables must not break the app
   try {
     if (saved.version === 18 && saved.splus) {
-      saved.splus = migrateFrom18(saved.splus as SavedSplus18);
+      saved.splus = migrateFrom18(saved.splus);
     } else if (saved.version !== undefined && saved.version < VERSION) {
       delete saved.splus;
     }
-    splus.$patch(saved.splus || {});
+    splus.$patch(saved.splus ?? {});
     splus.forgetPastSemesters();
   } catch (error) {
     console.error('could not restore saved timetables', errorMessage(error));

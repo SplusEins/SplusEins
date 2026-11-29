@@ -23,7 +23,7 @@ registerSW({
     const check = () => {
       if (Date.now() - lastCheck < 60 * 1000 || !navigator.onLine) return;
       lastCheck = Date.now();
-      registration.update().catch(() => {});
+      registration.update().catch(() => undefined);
     };
     setInterval(check, 60 * 60 * 1000);
     router.afterEach(check);

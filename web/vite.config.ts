@@ -10,7 +10,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 const protectedInformation = JSON.parse(
   process.env.PROTECTED_INFORMATION ??
     readFileSync('./src/assets/protected-information.json', 'utf8'),
-);
+) as { team: Record<string, string> };
 
 // During development, the API and the docs are served by other processes.
 // See README.md for how to start them.
