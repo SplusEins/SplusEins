@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 import * as CSV from 'csv-string';
 import dayjs from './dayjs';
-import type { ParsedLecture } from '../model/SplusModel';
+import type { ParsedLecture, ParseResult } from '../model/SplusModel';
 import parseTable from './parseTable';
 
 /* e.g. "09.11.2026 8:15" */
@@ -16,7 +16,7 @@ const LONG_DATE_FORMAT = 'D. MMMM YYYY H:m';
  * @param startTime e.g. "8:15"
  * @param endTime e.g. "9:45"
  * @param formats formats which are tried one after another, see https://day.js.org/docs/en/parse/string-format
- * @returns start, end and duration in hours or undefined if the date or a time is invalid
+ * @returns start, end and duration in hours or undefined if the date or a time is missing or invalid
  */
 function parseTimes(
   date: string | undefined,
@@ -24,12 +24,12 @@ function parseTimes(
   endTime: string | undefined,
   formats = [NUMERIC_DATE_FORMAT],
 ): { start: Date; end: Date; duration: number } | undefined {
-  // a missing part stays the text 'undefined': dayjs parses leniently and
-  // may still find a time in a broken cell, which is then shown to the users
-  const text = (time: string | undefined) => `${String(date)} ${String(time)}`;
+  if (date === undefined || startTime === undefined || endTime === undefined) {
+    return undefined;
+  }
   for (const format of formats) {
-    const start = dayjs.tz(text(startTime), format, 'Europe/Berlin');
-    const end = dayjs.tz(text(endTime), format, 'Europe/Berlin');
+    const start = dayjs.tz(`${date} ${startTime}`, format, 'Europe/Berlin');
+    const end = dayjs.tz(`${date} ${endTime}`, format, 'Europe/Berlin');
     if (start.isValid() && end.isValid()) {
       return {
         start: start.toDate(),
@@ -41,10 +41,25 @@ function parseTimes(
   return undefined;
 }
 
-export function parseSkedList(html: string): ParsedLecture[] {
+/**
+ * @param lines the lines of a cell of a graphical plan
+ * @returns whether the cell has a time and some text, footnotes such as "[1] Online" are no text
+ */
+function looksLikeEntry(lines: string[]): boolean {
+  return (
+    /\d?\d:\d\d/.test(lines[0] ?? '') &&
+    lines.slice(1).some((line) => {
+      const text = line.trim();
+      return text !== '' && !text.startsWith('[');
+    })
+  );
+}
+
+export function parseSkedList(html: string): ParseResult {
   const $ = load(html);
 
   const events: ParsedLecture[] = [];
+  const skipped: string[] = [];
 
   let lastDatum = '';
   let datum = '';
@@ -118,6 +133,7 @@ export function parseSkedList(html: string): ParsedLecture[] {
     ]);
 
     if (!times) {
+      if (veranstaltung !== '') skipped.push(cols.join(' | '));
       return;
     }
 
@@ -130,11 +146,12 @@ export function parseSkedList(html: string): ParsedLecture[] {
     });
   });
 
-  return events;
+  return { lectures: events, skipped };
 }
 
-export function parseSkedCSV(csvString: string): ParsedLecture[] {
+export function parseSkedCSV(csvString: string): ParseResult {
   const events: ParsedLecture[] = [];
+  const skipped: string[] = [];
 
   const arr = CSV.parse(csvString);
   // Pop the first row from the array since it contains the header strings
@@ -189,6 +206,7 @@ export function parseSkedCSV(csvString: string): ParsedLecture[] {
       LONG_DATE_FORMAT,
     ]);
     if (!times) {
+      if (veranstaltung !== '') skipped.push(cols.join(', '));
       return;
     }
 
@@ -201,23 +219,25 @@ export function parseSkedCSV(csvString: string): ParsedLecture[] {
     });
   });
 
-  return events;
+  return { lectures: events, skipped };
 }
 
-export function parseSkedGraphical(
-  html: string,
-  faculty: string,
-): ParsedLecture[] {
+export function parseSkedGraphical(html: string, faculty: string): ParseResult {
   const $ = load(html);
   const events: ParsedLecture[] = [];
+  const skipped: string[] = [];
+  // Gesundheitswesen has entries with only a time and a title
+  const minLines = faculty === 'Gesundheitswesen' ? 2 : 3;
 
   $('body table').each(function () {
     let cols = parseTable(load(this), faculty === 'Maschinenbau');
 
     // filter pseudo columns -> first entry is not date string
     cols = cols.filter(([date]) => {
-      // a column without a first cell means the table could not be read
-      if (date === undefined) throw new Error('Column without a date cell');
+      if (date === undefined) {
+        skipped.push('column without a date');
+        return false;
+      }
       return date.length > 0;
     });
     cols = cols.map((col) =>
@@ -248,11 +268,10 @@ export function parseSkedGraphical(
         // 'Mo, 09.11.2026' or '09.11.2026'
         const datum = (col[0] ?? '').split(', ').pop() ?? '';
         const parts = entry.split('<br>');
-        if (parts.length < 3) {
-          // Should at least have time & name, otherwise no valid column
+        if (parts.length < minLines) {
+          if (looksLikeEntry(parts)) skipped.push(entry);
           return;
         }
-        // a missing line is empty, the first three lines exist
         const part = (index: number) => parts[index] ?? '';
         const time = (part(0).split('Uhr')[0] ?? '').split(' - ');
         let uhrzeitStart = time[0];
@@ -345,7 +364,7 @@ export function parseSkedGraphical(
           case 'Verkehr-Sport-Tourismus-Medien':
           case 'Elektro- und Informationstechnik':
           case 'Maschinenbau':
-            if (parts.length === 3) {
+            if (parts.length <= 3) {
               // some special handling for faculty E entries
               veranstaltung = part(1);
               raum = part(2);
@@ -364,6 +383,7 @@ export function parseSkedGraphical(
         const times = parseTimes(datum, uhrzeitStart, uhrzeitEnde);
         // entries without a title are kept: a broken event tells users to check the original plan
         if (!times) {
+          skipped.push(entry);
           return;
         }
 
@@ -378,13 +398,14 @@ export function parseSkedGraphical(
     });
   });
 
-  return events;
+  return { lectures: events, skipped };
 }
 
-export function parseTimetableIntranet(html: string): ParsedLecture[] {
+export function parseTimetableIntranet(html: string): ParseResult {
   const $ = load(html);
   const days = $('table.schedule');
   const events: ParsedLecture[] = [];
+  const skipped: string[] = [];
   days.each(function (index, day) {
     const date = ($(day).find('.day').html() ?? '').split('<br>')[1];
 
@@ -425,7 +446,8 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
           timeOfDay(endTimeSince8),
         );
         if (!times) {
-          throw new Error(`Invalid date ${String(date)}`);
+          skipped.push(title);
+          return;
         }
 
         events.push({
@@ -438,5 +460,5 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
       });
   });
 
-  return events;
+  return { lectures: events, skipped };
 }

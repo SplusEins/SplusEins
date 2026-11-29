@@ -7,3 +7,9 @@ export interface ParsedLecture {
   room: string;
   lecturer: string;
 }
+
+export interface ParseResult {
+  lectures: ParsedLecture[];
+  /** texts of the entries that could not be read */
+  skipped: string[];
+}

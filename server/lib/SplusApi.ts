@@ -126,16 +126,16 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
     let lectures: ParsedLecture[];
     switch (timetable.type) {
       case 'graphical':
-        lectures = parseSkedGraphical(data, timetable.faculty);
+        lectures = parseSkedGraphical(data, timetable.faculty).lectures;
         break;
       case 'list':
-        lectures = parseSkedList(data);
+        lectures = parseSkedList(data).lectures;
         break;
       case 'csv':
-        lectures = parseSkedCSV(data);
+        lectures = parseSkedCSV(data).lectures;
         break;
       case 'intranet':
-        lectures = parseTimetableIntranet(data);
+        lectures = parseTimetableIntranet(data).lectures;
         break;
       default:
         throw new Error(
