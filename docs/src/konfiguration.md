@@ -6,7 +6,7 @@ Sowohl Frontend als auch Backend können bzw. müssen über Umgebungsvariablen k
 
 ### Frontend
 
-Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `npm run build` erzeugt statische Dateien in `web/dist/`, `npm start` startet einen kleinen Express-Server (`web/server.js`), der diese Dateien ausliefert und `/api` sowie `/docs` weiterleitet.
+Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `npm run build` erzeugt statische Dateien in `web/dist/`, `npm start` startet einen kleinen Express-Server (`web/server.ts`), der diese Dateien ausliefert und `/api` sowie `/docs` weiterleitet.
 
 Zur Laufzeit (`npm start` bzw. `npm run dev`):
 

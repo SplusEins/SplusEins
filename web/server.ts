@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import express from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 
 if (process.env.API_URL) {
