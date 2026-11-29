@@ -45,7 +45,7 @@ Nach der Einrichtung des Dokku-Servers (siehe unten) muss zum Deployen bei neuen
    ```
    Die Variablen `PROTECTED_INFORMATION`, `STAGING` und `GIT_REV` werden beim Bauen fest in das Frontend eingebaut. Nach einer Änderung muss es deshalb neu gebaut werden, z.B. mit `dokku ps:rebuild web`.
    ::: tip
-   Port 5000 ist der Standard für die Anwendung **innerhalb** des Dokku-Containers, welcher mit `APP_NAME.web` angesprochen werden kann. Die `web`-Anwendung bringt einen Proxy mit (`web/server.js`), der dann Requests von `/api` und `/docs` auf die URLs in den Umgebungsvariablen weiterleitet.
+   Port 5000 ist der Standard für die Anwendung **innerhalb** des Dokku-Containers, welcher mit `APP_NAME.web` angesprochen werden kann. Die `web`-Anwendung bringt einen Proxy mit (`web/server.ts`), der dann Requests von `/api` und `/docs` auf die URLs in den Umgebungsvariablen weiterleitet.
    :::
 6. SSL-Zertifikat angelegen:
    ```bash

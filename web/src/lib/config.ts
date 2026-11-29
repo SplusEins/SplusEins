@@ -1,4 +1,4 @@
-// These constants are set during the build, see vite.config.js
+// These constants are set during the build, see vite.config.ts
 
 /* Names for the Impressum */
 export const team = __TEAM__;

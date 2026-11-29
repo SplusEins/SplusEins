@@ -12,7 +12,7 @@ const pinia = createPinia();
 // load the user's timetables and settings before anything is displayed
 persistStores(pinia);
 
-// service worker for offline support, configured in vite.config.js
+// service worker for offline support, configured in vite.config.ts
 registerSW({
   immediate: true,
   // the browser only looks for a new version on page loads, so also check
