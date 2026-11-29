@@ -41,25 +41,6 @@ function parseTimes(
   return undefined;
 }
 
-/**
- * @param lines the lines of a cell of a graphical plan
- * @returns whether the cell has a time and some text, footnotes such as
- *   "[1] Online" and holiday notes such as "23.12. Weihnachtsferien" are no text
- */
-function looksLikeEntry(lines: string[]): boolean {
-  return (
-    /\d?\d:\d\d/.test(lines[0] ?? '') &&
-    lines.slice(1).some((line) => {
-      const text = line.trim();
-      return (
-        /[\p{L}\d]/u.test(text) &&
-        !text.startsWith('[') &&
-        !/^\d\d?\.\d\d?\./.test(text)
-      );
-    })
-  );
-}
-
 export function parseSkedList(html: string): ParseResult {
   const $ = load(html);
 
@@ -271,8 +252,12 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         // 'Mo, 09.11.2026' or '09.11.2026'
         const datum = (col[0] ?? '').split(', ').pop() ?? '';
         const parts = entry.split('<br>');
-        if (parts.length < 3 && !looksLikeEntry(parts)) return;
         const part = (index: number) => parts[index] ?? '';
+        // a short cell is a time and a title, or in Maschinenbau a footnote or holiday note
+        const short = parts.length < 3;
+        if (short && (faculty === 'Maschinenbau' || !/\p{L}/u.test(part(1)))) {
+          return;
+        }
         const time = (part(0).split('Uhr')[0] ?? '').split(' - ');
         let uhrzeitStart = time[0];
         let uhrzeitEnde = time[1];
@@ -283,7 +268,7 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         let anmerkung = '';
 
         // a cell with only a time and a title looks the same in every faculty
-        switch (parts.length < 3 ? 'time and title' : faculty) {
+        switch (short ? 'time and title' : faculty) {
           case 'time and title':
             veranstaltung = part(1);
             break;
