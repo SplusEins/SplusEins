@@ -49,7 +49,10 @@ router.get('/:timetable/:weeks', async (req, res, next) => {
   }
 
   try {
-    const { events, weeksWithLectures } = await getEvents([timetable], weeks);
+    const { events, weeksWithLectures, skippedEntries } = await getEvents(
+      [timetable],
+      weeks,
+    );
 
     const meta: TimetableMetadata = {
       id: timetable.id,
@@ -65,6 +68,7 @@ router.get('/:timetable/:weeks', async (req, res, next) => {
           : `${timetable.degree} ${timetable.label} - ${timetable.semester}. Semester`,
       events,
       weeksWithLectures,
+      skippedEntries,
       meta,
     };
 
@@ -95,7 +99,7 @@ router.get('/:timetables/:weeks{/:lectures}/:name', async (req, res, next) => {
   }
 
   try {
-    const { events, weeksWithLectures } = await getEvents(
+    const { events, weeksWithLectures, skippedEntries } = await getEvents(
       timetables,
       weeks,
       splitList(req.params.lectures),
@@ -112,6 +116,7 @@ router.get('/:timetables/:weeks{/:lectures}/:name', async (req, res, next) => {
       name: decodeURIComponent(req.params.name),
       events,
       weeksWithLectures,
+      skippedEntries,
       meta,
     };
 

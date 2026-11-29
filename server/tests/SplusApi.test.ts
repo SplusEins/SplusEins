@@ -49,6 +49,24 @@ describe('Test SplusApi', () => {
     expect(events).toHaveLength(6);
   });
 
+  it('should add up the entries of all timetables that cannot be read', async () => {
+    mockFetch(
+      async () =>
+        new Response(
+          fixture('graphical.html').replace('Nur Titel<br>B7', 'Nur Titel'),
+        ),
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { skippedEntries } = await splusApi.getEvents(
+      [request('a'), request('b')],
+      [FIXTURE_WEEK],
+    );
+    expect(skippedEntries).toBe(2);
+    expect(console.warn).toHaveBeenCalledWith(
+      'Skipped 1 entries of a: 9:00 - 10:30 Uhr<br>Nur Titel',
+    );
+  });
+
   it('should replace every &amp; in titles', async () => {
     mockFetch(
       async () =>

@@ -12,7 +12,7 @@ import {
   parseTimetableIntranet,
   parseSkedList,
 } from './SkedParser';
-import type { ParsedLecture } from '../model/SplusModel';
+import type { ParseResult } from '../model/SplusModel';
 import { getLectureRoomLocations } from './Room/RoomLocationApi';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
@@ -117,32 +117,41 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
  * @param timetable request
  * @returns parsed Events
  */
-async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
-  const key = `lectures-v2-${timetable.id}`;
+async function parseTimetable(
+  timetable: TimetableRequest,
+): Promise<{ events: Event[]; skippedEntries: number }> {
+  const key = `lectures-v3-${timetable.id}`;
 
   return await cached(key, CACHE_SECONDS, async () => {
     console.log(`Lectures cache miss for key ${key}`);
     const data = await timetableRequest(timetable);
-    let lectures: ParsedLecture[];
+    let result: ParseResult;
     switch (timetable.type) {
       case 'graphical':
-        lectures = parseSkedGraphical(data, timetable.faculty).lectures;
+        result = parseSkedGraphical(data, timetable.faculty);
         break;
       case 'list':
-        lectures = parseSkedList(data).lectures;
+        result = parseSkedList(data);
         break;
       case 'csv':
-        lectures = parseSkedCSV(data).lectures;
+        result = parseSkedCSV(data);
         break;
       case 'intranet':
-        lectures = parseTimetableIntranet(data).lectures;
+        result = parseTimetableIntranet(data);
         break;
       default:
         throw new Error(
           `Unsupported timetable type detected: ${timetable.type}.`,
         );
     }
-    lectures = lectures.map((lecture) => ({
+    const { skipped } = result;
+    if (skipped.length > 0) {
+      const texts = skipped.map((text) => text.slice(0, 80)).join(' / ');
+      console.warn(
+        `Skipped ${skipped.length} entries of ${timetable.id}: ${texts}`,
+      );
+    }
+    const lectures = result.lectures.map((lecture) => ({
       ...lecture,
       room: clean(lecture.room, STRIP_HTML),
       info: clean(lecture.info, ALLOW_LINKS),
@@ -152,10 +161,11 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
     console.log(
       `Storing ${lectures.length} parsed lectures for ${key} in cache`,
     );
-    return lectures.map((lecture) => ({
+    const events = lectures.map((lecture) => ({
       ...createEvent(lecture),
       rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
     }));
+    return { events, skippedEntries: skipped.length };
   });
 }
 
@@ -195,7 +205,7 @@ export function weeklySlots(events: Times[]): Slot[] {
 export async function getUniqueEvents(
   timetable: TimetableRequest,
 ): Promise<Lecture[]> {
-  const allEvents = await parseTimetable(timetable);
+  const { events: allEvents } = await parseTimetable(timetable);
   const eventsById = Map.groupBy(allEvents, ({ id }) => id);
   const uniqueEvents: Lecture[] = [];
   for (const events of eventsById.values()) {
@@ -233,12 +243,19 @@ export async function getEvents(
   timetables: TimetableRequest[],
   weeks: number[],
   titleIds: string[] = [],
-): Promise<{ events: Event[]; weeksWithLectures: string[] }> {
+): Promise<{
+  events: Event[];
+  weeksWithLectures: string[];
+  skippedEntries: number;
+}> {
   const weekSet = new Set(weeks);
+  let skippedEntries = 0;
   const lectures = (
     await Promise.all(
       timetables.map(async (timetable) => {
-        const parsed = await parseTimetable(timetable);
+        const { events: parsed, skippedEntries: skipped } =
+          await parseTimetable(timetable);
+        skippedEntries += skipped;
         // index over the whole semester so a course keeps its color every week
         const titles = [...new Set(parsed.map(({ title }) => title))].sort();
         parsed.forEach((event) => {
@@ -266,5 +283,6 @@ export async function getEvents(
   return {
     events: [...eventsByKey.values()],
     weeksWithLectures: firstLectureDays(lectures),
+    skippedEntries,
   };
 }

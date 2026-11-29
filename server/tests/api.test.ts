@@ -43,6 +43,7 @@ describe('splus', () => {
       .expect(200);
     expect(response.body.events).toHaveLength(6);
     expect(response.body.meta.id).toBe(timetable.id);
+    expect(response.body.skippedEntries).toBe(0);
   });
 
   it('should let the browser keep a timetable for 5 minutes', async () => {

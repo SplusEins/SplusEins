@@ -78,6 +78,8 @@ export interface Timetable {
   events: Event[];
   /* day of the first lecture of each week of the semester with lectures, e.g. '2026-09-21' */
   weeksWithLectures: string[];
+  /* number of entries of the timetables that could not be read */
+  skippedEntries: number;
   meta: TimetableMetadata;
 }
 

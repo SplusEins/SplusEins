@@ -39,6 +39,8 @@ Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Date
 Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) in diesem Plan in den angeforderten Wochen enthält.
 `weeksWithLectures` enthält für jede Woche des Semesters mit Vorlesungen den Tag der ersten Vorlesung, damit das Frontend bei einer leeren Woche auf die nächsten Vorlesungen hinweisen kann.
 
+`skippedEntries` zählt die Einträge des Plans, die nicht gelesen werden konnten. Das Frontend weist dann auf den originalen Stundenplan hin, die Einträge selbst stehen nur im Log des Servers.
+
 **Beispiel:**
 `/splus/informatik-wpf/33,34`
 
@@ -54,7 +56,7 @@ Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Even
 **Rückgabe:**
 Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
 Der Stundenplan hat den übergebenen Namen.
-`weeksWithLectures` berücksichtigt nur die übergebenen Veranstaltungen.
+`weeksWithLectures` berücksichtigt nur die übergebenen Veranstaltungen. `skippedEntries` zählt die nicht lesbaren Einträge aller übergebenen Pläne.
 
 **Beispiel:**
 `/splus/informatik-wpf,informatik-1/33,34/D123A,GA31R/MeinPlan`
