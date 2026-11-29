@@ -73,14 +73,24 @@
       Aktuell sind keine Pläne verfügbar.
     </empty-hint>
 
-    <div v-else class="days ga-3 pb-2" :class="{ 'days-row': mdAndUp }">
+    <div
+      v-else
+      ref="row"
+      class="days align-start ga-3 pb-2"
+      :class="{
+        'days-row overflow-x-auto': mdAndUp,
+        'fade-left': mdAndUp && fade.left,
+        'fade-right': mdAndUp && fade.right,
+      }"
+      @scroll.passive="updateFade"
+    >
       <mensa-dayplan v-for="plan in dayPlans" :key="plan.date" :plan="plan" />
     </div>
   </v-container>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import {
   mdiFoodOffOutline,
@@ -106,17 +116,67 @@ onMounted(() => mensa.load());
 const { mdAndUp } = useDisplay();
 
 const dayPlans = computed(() => mensa.selectedPlan?.dayPlans ?? []);
+
+/* fade the edges of the row while there are more days to scroll to */
+const row = ref(null);
+const fade = ref({ left: false, right: false });
+function updateFade() {
+  const el = row.value;
+  fade.value = {
+    left: !!el && el.scrollLeft > 1,
+    right: !!el && el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+  };
+}
+const resizeObserver = new ResizeObserver(updateFade);
+watch(row, (el, old) => {
+  if (old) resizeObserver.unobserve(old);
+  if (el) resizeObserver.observe(el);
+});
+watch([dayPlans, mdAndUp], () => nextTick(updateFade));
+onUnmounted(() => resizeObserver.disconnect());
 </script>
 
 <style scoped>
 .days {
   display: grid;
-  align-items: start;
 }
 /* desktop shows all days in one row and scrolls if they do not fit */
 .days-row {
   grid-auto-flow: column;
   grid-auto-columns: minmax(220px, 1fr);
-  overflow-x: auto;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-left, 0px),
+    black calc(100% - var(--fade-right, 0px)),
+    transparent
+  );
+}
+.fade-left {
+  --fade-left: 48px;
+}
+.fade-right {
+  --fade-right: 48px;
+}
+/* a visible scrollbar, also where scrollbars are usually hidden */
+.days-row::-webkit-scrollbar {
+  height: 10px;
+}
+.days-row::-webkit-scrollbar-track {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+  border-radius: 5px;
+}
+.days-row::-webkit-scrollbar-thumb {
+  background: rgba(var(--v-theme-on-surface), 0.35);
+  border-radius: 5px;
+}
+.days-row::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--v-theme-on-surface), 0.5);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .days-row {
+    scrollbar-color: rgba(var(--v-theme-on-surface), 0.35)
+      rgba(var(--v-theme-on-surface), 0.06);
+  }
 }
 </style>
