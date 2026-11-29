@@ -67,6 +67,21 @@ describe('Test SplusApi', () => {
     );
   });
 
+  it('should count only the unreadable entries of the requested weeks', async () => {
+    mockFetch(
+      async () =>
+        new Response(
+          fixture('graphical.html').replace('Nur Titel<br>B7', 'Nur Titel'),
+        ),
+    );
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { skippedEntries } = await splusApi.getEvents(
+      [request('a')],
+      [FIXTURE_WEEK + 1],
+    );
+    expect(skippedEntries).toBe(0);
+  });
+
   it('should replace every &amp; in titles', async () => {
     mockFetch(
       async () =>

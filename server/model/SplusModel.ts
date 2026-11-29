@@ -8,8 +8,14 @@ export interface ParsedLecture {
   lecturer: string;
 }
 
+export interface SkippedEntry {
+  text: string;
+  /** e.g. '2026-11-09', missing if the date could not be read either */
+  day?: string;
+}
+
 export interface ParseResult {
   lectures: ParsedLecture[];
-  /** texts of the entries that could not be read */
-  skipped: string[];
+  /** entries that could not be read */
+  skipped: SkippedEntry[];
 }
