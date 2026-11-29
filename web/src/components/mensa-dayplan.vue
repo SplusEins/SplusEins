@@ -14,12 +14,13 @@
       </span>
     </div>
     <v-divider />
-    <div
+    <empty-hint
       v-if="meals.length === 0"
-      class="px-4 py-2 text-body-medium text-medium-emphasis"
+      :icon="mdiFoodOffOutline"
+      class="px-4 py-3"
     >
       Keine passenden Gerichte.
-    </div>
+    </empty-hint>
     <template v-for="(meal, idx) in meals" :key="idx">
       <v-divider v-if="idx > 0 && !meals[idx - 1].side" />
       <div
@@ -74,7 +75,11 @@
         <template v-if="!meal.side">
           <div
             class="text-body-large font-weight-medium"
-            style="hyphens: auto; hyphenate-limit-chars: 12 5 5"
+            style="
+              line-height: 1.3;
+              hyphens: auto;
+              hyphenate-limit-chars: 12 5 5;
+            "
           >
             {{ meal.title }}
           </div>
@@ -102,11 +107,19 @@
 
 <script setup>
 import { computed } from 'vue';
-import { mdiCow, mdiFish, mdiPig, mdiSheep, mdiTurkey } from '@mdi/js';
+import {
+  mdiCow,
+  mdiFish,
+  mdiFoodOffOutline,
+  mdiPig,
+  mdiSheep,
+  mdiTurkey,
+} from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useMensaStore } from '../stores/mensa';
 import { relativeDay } from '../lib/util';
 import { useNow } from '../lib/now';
+import EmptyHint from './empty-hint.vue';
 import {
   DIET_ICONS,
   isSide,

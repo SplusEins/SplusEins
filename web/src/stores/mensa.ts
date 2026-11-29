@@ -12,7 +12,7 @@ type NextPlan = Partial<MensaDayPlan> & { meals: MensaMeal[] };
 export const useMensaStore = defineStore('mensa', {
   state: () => ({
     /**
-     * List of Mensa objects
+     * List of Mensa objects, null until loaded
      */
     plans: null as Mensa[] | null,
     /**
@@ -84,6 +84,7 @@ export const useMensaStore = defineStore('mensa', {
         this.plans = await apiGet<Mensa[]>('/api/mensa');
       } catch (error) {
         useAppStore().reportLoadError('Mensaplan', error);
+        this.plans ??= [];
       }
     },
   },

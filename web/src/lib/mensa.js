@@ -2,8 +2,8 @@ import { mdiCarrot, mdiSprout } from '@mdi/js';
 
 /* icons of the diet categories, shown on the meals and the filter */
 export const DIET_ICONS = {
-  Vegan: { icon: mdiSprout, color: 'success' },
-  Vegetarisch: { icon: mdiCarrot },
+  Vegan: { icon: mdiSprout, color: 'green-darken-1' },
+  Vegetarisch: { icon: mdiCarrot, color: 'orange-darken-2' },
 };
 
 /**
