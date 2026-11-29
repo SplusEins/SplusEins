@@ -47,6 +47,7 @@ A plan request goes `controllers/splus.ts` -> `lib/SplusApi.ts` (fetches from Os
 - `config.ts` is the only place that reads env vars; an invalid number aborts startup.
 - `lib/cache.ts` is a file cache (`cached(key, ttl, load)`) with one JSON file per key under `CACHE_PATH`. It deduplicates concurrent loads and never caches failures. Values always go through JSON, which the return type `Jsonify<T>` from type-fest reflects, so models use ISO strings instead of `Date`s.
 - Validate external JSON with type guards (`lib/isRecord.ts`) instead of casts.
+- The server is TypeScript only, linted with typescript-eslint `strictTypeChecked` and compiled with `noUncheckedIndexedAccess`. Narrow possibly missing values (`?? ''`, destructuring with a guard) instead of `!` or `as`, and keep runtime guards on external data by making its type optional rather than deleting the guard.
 
 ## Web
 

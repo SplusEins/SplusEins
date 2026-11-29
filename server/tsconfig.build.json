@@ -3,5 +3,11 @@
   "compilerOptions": {
     "noEmit": false
   },
-  "exclude": ["node_modules", "dist", "tests", "vitest.config.ts"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "tests",
+    "vitest.config.ts",
+    "eslint.config.ts"
+  ]
 }

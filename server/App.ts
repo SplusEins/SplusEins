@@ -1,4 +1,5 @@
-import express, { ErrorRequestHandler } from 'express';
+import type { ErrorRequestHandler } from 'express';
+import express from 'express';
 import cors from 'cors';
 import splusController from './controllers/splus';
 import mensaController from './controllers/mensa';
@@ -10,7 +11,7 @@ import { SkedError } from './lib/SplusApi';
 class App {
   public app: express.Application;
 
-  constructor(private basePath: string = '/api') {
+  constructor(private basePath = '/api') {
     this.app = express();
     this.app.use(cors());
     this.routes();
@@ -30,7 +31,10 @@ class App {
     // Any unhandled server error => 500
     // the details are only logged, they may contain internal information
     const handleError: ErrorRequestHandler = (err, _req, res, next) => {
-      if (res.headersSent) return next(err); // already handled
+      if (res.headersSent) {
+        next(err);
+        return;
+      } // already handled
       if (err instanceof SkedError) {
         if (err.status === 404) {
           res

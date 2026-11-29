@@ -2,7 +2,8 @@
 declare module '@motis-project/motis-fptf-client' {
   export interface Leg {
     departure: string;
-    line: { name: string };
+    // walking has no line
+    line?: { name: string };
   }
   export interface Journey {
     legs: Leg[];

@@ -33,7 +33,7 @@ router.get('/:newstypes{.:ext}', async (req, res) => {
     return res.json(news);
   } else {
     // Request ends with .rss, create and send RSS feed
-    const hostUrl = req.protocol + '://' + req.get('host');
+    const hostUrl = `${req.protocol}://${String(req.get('host'))}`;
     const feed = new RSS({
       title: `SplusEins news feed (for ${req.params.newstypes})`,
       feed_url: hostUrl + req.originalUrl,
@@ -47,7 +47,8 @@ router.get('/:newstypes{.:ext}', async (req, res) => {
         url: newsEl.link,
         categories: newsEl.source ? [newsEl.source] : [],
         date: newsEl.date ?? new Date(),
-        guid: shortHash(newsEl.title + newsEl.date, 8),
+        // String() keeps the guids of items without a date as they were
+        guid: shortHash(newsEl.title + String(newsEl.date), 8),
       }))
       .forEach((feedItem) => feed.item(feedItem));
     res.set('Content-Type', 'application/rss+xml');

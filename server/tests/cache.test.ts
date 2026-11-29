@@ -3,11 +3,11 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-type CacheModule = typeof import('../lib/cache.js');
+import type * as CacheModule from '../lib/cache';
 
 describe('Test cache', () => {
   let cachePath: string;
-  let cache: CacheModule;
+  let cache: typeof CacheModule;
 
   beforeEach(async () => {
     cachePath = mkdtempSync(join(tmpdir(), 'spluseins-cache-'));
@@ -62,7 +62,7 @@ describe('Test cache', () => {
 
   it('should ignore broken cache files', async () => {
     await cache.cached('key', 60, async () => value);
-    const [file] = readdirSync(cachePath);
+    const [file = ''] = readdirSync(cachePath);
     writeFileSync(join(cachePath, file), '{broken');
     await expect(
       cache.cached('key', 60, async () => ({ title: 'new' })),

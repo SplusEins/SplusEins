@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 import * as CSV from 'csv-string';
 import dayjs from './dayjs';
-import { ParsedLecture } from '../model/SplusModel';
+import type { ParsedLecture } from '../model/SplusModel';
 import parseTable from './parseTable';
 
 /* e.g. "09.11.2026 8:15" */
@@ -16,14 +16,17 @@ const LONG_DATE_FORMAT = 'D. MMMM YYYY H:m';
  * @param startTime e.g. "8:15"
  * @param endTime e.g. "9:45"
  * @param formats formats which are tried one after another, see https://day.js.org/docs/en/parse/string-format
- * @returns start, end and duration in hours or undefined if the date or a time is invalid
+ * @returns start, end and duration in hours or undefined if the date or a time is missing or invalid
  */
 function parseTimes(
-  date: string,
-  startTime: string,
-  endTime: string,
+  date: string | undefined,
+  startTime: string | undefined,
+  endTime: string | undefined,
   formats = [NUMERIC_DATE_FORMAT],
 ): { start: Date; end: Date; duration: number } | undefined {
+  if (date === undefined || startTime === undefined || endTime === undefined) {
+    return undefined;
+  }
   for (const format of formats) {
     const start = dayjs.tz(`${date} ${startTime}`, format, 'Europe/Berlin');
     const end = dayjs.tz(`${date} ${endTime}`, format, 'Europe/Berlin');
@@ -58,44 +61,46 @@ export function parseSkedList(html: string): ParsedLecture[] {
       .children('td')
       .get()
       .map((col) => $(col).text().replace(/-\s*$/, '').trim());
+    // the switch below only reads columns which exist for its length
+    const col = (index: number) => cols[index] ?? '';
 
     switch (cols.length) {
       case 11:
         // Raumplan Informatik - https://stundenplan.ostfalia.de/i/R%c3%a4ume/Raumbelegung-Listenform/2-252.html
-        raum = cols[0];
-        datum = cols[2] || lastDatum;
-        uhrzeitStart = cols[4];
-        uhrzeitEnde = cols[5];
-        dozent = cols[7];
-        veranstaltung = cols[9];
+        raum = col(0);
+        datum = col(2) || lastDatum;
+        uhrzeitStart = col(4);
+        uhrzeitEnde = col(5);
+        dozent = col(7);
+        veranstaltung = col(9);
         anmerkung = '';
         break;
       case 13:
-        datum = cols[0] || lastDatum;
-        uhrzeitStart = cols[2];
-        uhrzeitEnde = cols[3];
-        veranstaltung = cols[5];
-        dozent = cols[7];
-        raum = cols[9];
-        anmerkung = cols[11];
+        datum = col(0) || lastDatum;
+        uhrzeitStart = col(2);
+        uhrzeitEnde = col(3);
+        veranstaltung = col(5);
+        dozent = col(7);
+        raum = col(9);
+        anmerkung = col(11);
         break;
       case 15:
-        datum = cols[0] || lastDatum;
-        uhrzeitStart = cols[2];
-        uhrzeitEnde = cols[3];
-        veranstaltung = cols[5];
-        dozent = cols[7];
-        raum = cols[9];
-        anmerkung = cols[13];
+        datum = col(0) || lastDatum;
+        uhrzeitStart = col(2);
+        uhrzeitEnde = col(3);
+        veranstaltung = col(5);
+        dozent = col(7);
+        raum = col(9);
+        anmerkung = col(13);
         break;
       case 17:
-        datum = cols[5] || lastDatum;
-        uhrzeitStart = cols[0];
-        uhrzeitEnde = cols[1];
-        veranstaltung = cols[7];
-        dozent = cols[3];
-        raum = cols[9];
-        anmerkung = cols[15];
+        datum = col(5) || lastDatum;
+        uhrzeitStart = col(0);
+        uhrzeitEnde = col(1);
+        veranstaltung = col(7);
+        dozent = col(3);
+        raum = col(9);
+        anmerkung = col(15);
         break;
       default:
         /**
@@ -154,7 +159,9 @@ export function parseSkedCSV(csvString: string): ParsedLecture[] {
           datum = content;
           break;
         case 'uhrzeit': {
-          const [start = '', end = ''] = content.split('Uhr')[0].split(' - ');
+          const [start = '', end = ''] = (content.split('Uhr')[0] ?? '').split(
+            ' - ',
+          );
           uhrzeitStart = start.trim();
           uhrzeitEnde = end.trim();
           break;
@@ -207,7 +214,7 @@ export function parseSkedGraphical(
   $('body table').each(function () {
     let cols = parseTable(load(this), faculty === 'Maschinenbau');
 
-    cols = cols.filter((c) => c[0].length > 0); // filter pseudo columns -> first entry is not date string
+    cols = cols.filter((c) => (c[0] ?? '').length > 0); // filter pseudo columns -> first entry is not date string
     cols = cols.map((col) =>
       col.filter(
         (text) =>
@@ -234,13 +241,15 @@ export function parseSkedGraphical(
           return;
         }
         // 'Mo, 09.11.2026' or '09.11.2026'
-        const datum = col[0].split(', ').pop() ?? '';
+        const datum = (col[0] ?? '').split(', ').pop() ?? '';
         const parts = entry.split('<br>');
         if (parts.length < 3) {
           // Should at least have time & name, otherwise no valid column
           return;
         }
-        const time = parts[0].split('Uhr')[0].split(' - ');
+        // a missing line is empty, the first three lines exist
+        const part = (index: number) => parts[index] ?? '';
+        const time = (part(0).split('Uhr')[0] ?? '').split(' - ');
         let uhrzeitStart = time[0];
         let uhrzeitEnde = time[1];
 
@@ -251,46 +260,46 @@ export function parseSkedGraphical(
 
         switch (faculty) {
           case 'Versorgungstechnik':
-            dozent = parts[1];
-            veranstaltung = parts[2];
-            raum = parts[3];
-            anmerkung = parts.splice(4).join(', ') || '';
+            dozent = part(1);
+            veranstaltung = part(2);
+            raum = part(3);
+            anmerkung = parts.splice(4).join(', ');
             break;
           case 'Recht':
-            dozent = parts[3];
-            veranstaltung = parts[2] + ' ' + parts[1];
-            raum = parts[4];
-            anmerkung = parts.splice(5).join(', ') || '';
+            dozent = part(3);
+            veranstaltung = `${part(2)} ${part(1)}`;
+            raum = part(4);
+            anmerkung = parts.splice(5).join(', ');
             break;
           case 'Bau-Wasser-Boden':
-            dozent = parts[3];
-            veranstaltung = parts[2];
-            raum = parts[4];
-            anmerkung = parts[1];
+            dozent = part(3);
+            veranstaltung = part(2);
+            raum = part(4);
+            anmerkung = part(1);
             break;
           case 'Handel und Soziale Arbeit':
-            veranstaltung = parts[1] || '';
-            dozent = parts[2] || '';
-            raum = parts[3] || '';
-            anmerkung = parts.slice(4).join(', ') || '';
+            veranstaltung = part(1);
+            dozent = part(2);
+            raum = part(3);
+            anmerkung = parts.slice(4).join(', ');
             break;
           case 'Wirtschaft':
             // Leider ohne Dozent / Raum, da die Zeilen in dieser Fakultät zu unterschiedlich genutzt werden
-            veranstaltung = parts[1];
+            veranstaltung = part(1);
             break;
           case 'Soziale Arbeit':
-            if (!parts[0].endsWith('Uhr') && parts[1].endsWith('Uhr')) {
+            if (!part(0).endsWith('Uhr') && part(1).endsWith('Uhr')) {
               // master plans: title, time, room, lecturer
-              [uhrzeitStart, uhrzeitEnde] = parts[1]
-                .split('Uhr')[0]
-                .split(' - ');
-              veranstaltung = parts[0];
-              raum = parts[2];
-              dozent = parts[3] ?? '';
+              [uhrzeitStart, uhrzeitEnde] = (
+                part(1).split('Uhr')[0] ?? ''
+              ).split(' - ');
+              veranstaltung = part(0);
+              raum = part(2);
+              dozent = part(3);
               anmerkung = parts.slice(4).join(', ');
               break;
             }
-            if (parts[0].endsWith('Uhr')) {
+            if (part(0).endsWith('Uhr')) {
               parts.shift(); // remove first uhrzeit entry
             }
             while (
@@ -298,15 +307,15 @@ export function parseSkedGraphical(
               !parts[0].startsWith('S-') &&
               !parts[0].startsWith('Ringveranstaltung')
             ) {
-              anmerkung += parts.shift() + ', ';
+              anmerkung += `${parts.shift() ?? ''}, `;
             }
             veranstaltung = parts.shift() ?? '';
             if (parts.length >= 3) {
-              anmerkung += parts.shift() + ', ';
+              anmerkung += `${parts.shift() ?? ''}, `;
               dozent = parts.shift() ?? '';
               raum = parts.pop() ?? '';
             }
-            anmerkung += parts.join(', ') || '';
+            anmerkung += parts.join(', ');
             anmerkung = anmerkung.replace(/(, ?)+$/, ''); // remove trailing ,
 
             // einige veranstaltungen enthalten den dozenten im titel
@@ -318,7 +327,9 @@ export function parseSkedGraphical(
             // room, start, end, lecturer, title, e.g. 'Moodle'
             // room, lecturer and the last line may be missing
             const fields = [...parts];
-            raum = /^\d?\d:\d\d$/.test(fields[0]) ? '' : (fields.shift() ?? '');
+            raum = /^\d?\d:\d\d$/.test(fields[0] ?? '')
+              ? ''
+              : (fields.shift() ?? '');
             uhrzeitStart = fields.shift() ?? '';
             uhrzeitEnde = fields.shift() ?? '';
             if (fields.length === 1) fields.unshift('');
@@ -331,13 +342,13 @@ export function parseSkedGraphical(
           case 'Maschinenbau':
             if (parts.length === 3) {
               // some special handling for faculty E entries
-              veranstaltung = parts[1];
-              raum = parts[2];
+              veranstaltung = part(1);
+              raum = part(2);
             } else {
-              dozent = parts[2];
-              veranstaltung = parts[1];
-              raum = parts[3];
-              anmerkung = parts.splice(4).join(', ') || '';
+              dozent = part(2);
+              veranstaltung = part(1);
+              raum = part(3);
+              anmerkung = parts.splice(4).join(', ');
             }
             break;
           default:
@@ -352,10 +363,10 @@ export function parseSkedGraphical(
         }
 
         events.push({
-          info: anmerkung || '',
-          room: raum || '',
-          lecturer: dozent || '',
-          title: veranstaltung ?? '',
+          info: anmerkung,
+          room: raum,
+          lecturer: dozent,
+          title: veranstaltung,
           ...times,
         });
       });
@@ -378,8 +389,8 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
         const styleTopString = $(event).css('top') ?? '';
         const styleHeightString = $(event).css('height') ?? '';
         const styleUsesPercentage = styleTopString.includes('%');
-        let startTimeSince8: number | undefined;
-        let endTimeSince8: number | undefined;
+        let startTimeSince8: number;
+        let endTimeSince8: number;
         if (styleUsesPercentage) {
           // 0% = 8:00, 100% = 20:00
           const styleTop = parseFloat(styleTopString);
@@ -396,10 +407,6 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
           endTimeSince8 = ((styleTop + styleHeight) / 100) * 60;
         }
 
-        if (startTimeSince8 === undefined || endTimeSince8 === undefined) {
-          throw new Error('Invalid time styles');
-        }
-
         // e.g. 105 minutes after 8:00 -> "9:45"
         const timeOfDay = (minutesSince8: number) =>
           `${8 + Math.floor(minutesSince8 / 60)}:${Math.floor(minutesSince8 % 60)}`;
@@ -413,7 +420,7 @@ export function parseTimetableIntranet(html: string): ParsedLecture[] {
           timeOfDay(endTimeSince8),
         );
         if (!times) {
-          throw new Error(`Invalid date ${date}`);
+          throw new Error(`Invalid date ${date ?? ''}`);
         }
 
         events.push({
