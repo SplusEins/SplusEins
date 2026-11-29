@@ -24,7 +24,7 @@ export default defineConfig(
     languageOptions: {
       globals: {
         ...globals.browser,
-        // defined in vite.config.js
+        // defined in vite.config.ts
         __TEAM__: 'readonly',
         __STAGING__: 'readonly',
         __VERSION__: 'readonly',
@@ -40,7 +40,7 @@ export default defineConfig(
   },
   {
     // these files run in Node.js, not in the browser
-    files: ['*.config.js', 'server.js'],
+    files: ['*.config.ts', 'server.ts'],
     languageOptions: { globals: globals.node },
   },
   {

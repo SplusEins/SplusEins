@@ -4,14 +4,13 @@
     "target": "ES2024",
     "module": "nodenext",
     "strict": true,
-    "allowJs": true,
-    "checkJs": true,
     "noEmit": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["*.js"]
+  "include": ["*.ts"]
 }

@@ -78,7 +78,7 @@ export default defineConfig({
       },
     }),
   ],
-  // constants which are replaced in the code during the build, see src/lib/config.js
+  // constants which are replaced in the code during the build, see src/lib/config.ts
   define: {
     __TEAM__: JSON.stringify(protectedInformation.team),
     __STAGING__: JSON.stringify(process.env.STAGING === 'true'),
