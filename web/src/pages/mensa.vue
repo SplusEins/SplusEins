@@ -44,6 +44,7 @@
     </p>
 
     <v-btn-toggle
+      v-if="dayPlans.length > 0"
       v-model="mensa.diet"
       mandatory
       divided
