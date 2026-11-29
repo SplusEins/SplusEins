@@ -94,6 +94,8 @@
         max-width="calc(100vw - 32px)"
         rounded="xl"
         elevation="6"
+        :flat="false"
+        :border="false"
       >
         <template v-if="nextLecture">
           <div class="text-title-medium font-weight-bold">
