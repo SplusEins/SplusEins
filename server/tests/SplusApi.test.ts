@@ -53,7 +53,10 @@ describe('Test SplusApi', () => {
     mockFetch(
       async () =>
         new Response(
-          fixture('graphical.html').replace('Nur Titel<br>B7', 'Nur Titel'),
+          fixture('graphical.html').replace(
+            '9:00 - 10:30 Uhr<br>Nur',
+            'kaputt<br>Nur',
+          ),
         ),
     );
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -63,23 +66,8 @@ describe('Test SplusApi', () => {
     );
     expect(skippedEntries).toBe(2);
     expect(console.warn).toHaveBeenCalledWith(
-      'Skipped 1 entries of a: 9:00 - 10:30 Uhr<br>Nur Titel',
+      'Skipped 1 entries of a: kaputt<br>Nur Titel<br>B7',
     );
-  });
-
-  it('should count only the unreadable entries of the requested weeks', async () => {
-    mockFetch(
-      async () =>
-        new Response(
-          fixture('graphical.html').replace('Nur Titel<br>B7', 'Nur Titel'),
-        ),
-    );
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { skippedEntries } = await splusApi.getEvents(
-      [request('a')],
-      [FIXTURE_WEEK + 1],
-    );
-    expect(skippedEntries).toBe(0);
   });
 
   it('should replace every &amp; in titles', async () => {

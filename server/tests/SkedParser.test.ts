@@ -140,8 +140,7 @@ describe('Test SkedParser', () => {
       '<tr><td>9:00</td><td></td></tr></table>';
     const { lectures, skipped } = parseSkedGraphical(html, 'Maschinenbau');
     expect(lectures).toEqual([]);
-    // the date cell is broken too, so the entry has no day
-    expect(skipped).toEqual([{ text: expect.stringContaining('Mathe') }]);
+    expect(skipped).toHaveLength(1);
   });
 
   it('should skip and count a column without a date instead of failing', () => {
@@ -155,65 +154,43 @@ describe('Test SkedParser', () => {
       'Versorgungstechnik',
     );
     expect(lectures.map(({ title }) => title)).toEqual(['Mathe']);
-    expect(skipped).toEqual([{ text: 'column without a date' }]);
+    expect(skipped).toEqual(['column without a date']);
   });
 
-  it('should count a real looking entry with too few lines', () => {
-    const html =
-      '<table><tr><td>Mo, 09.11.2026</td></tr>' +
-      '<tr><td>8:15 - 9:45 Uhr<br>Mathe</td></tr></table>';
-    const { lectures, skipped } = parseSkedGraphical(
-      html,
-      'Versorgungstechnik',
-    );
-    expect(lectures).toEqual([]);
-    expect(skipped).toEqual([
-      { text: '8:15 - 9:45 Uhr<br>Mathe', day: '2026-11-09' },
-    ]);
-  });
-
-  it('should not count footnote boxes of Maschinenbau', () => {
-    const html =
-      '<table><tr><td></td><td>Mo, 09.11.2026</td></tr>' +
-      '<tr><td>20:00</td><td>[1] Online</td></tr>' +
-      '<tr><td>21:00</td><td></td></tr></table>';
-    expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
-      lectures: [],
-      skipped: [],
-    });
-  });
-
-  it('should not count holiday notes of Maschinenbau', () => {
-    const html =
-      '<table><tr><td></td><td>Mo, 21.12.2026</td></tr>' +
-      '<tr><td>20:00</td><td>23.12. Weihnachtsferien (vorlesungsfrei), ' +
-      '24.12. Heiligabend</td></tr>' +
-      '<tr><td>21:00</td><td></td></tr></table>';
-    expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
-      lectures: [],
-      skipped: [],
-    });
-  });
-
-  it('should drop Gesundheitswesen entries without a title', () => {
-    const html =
-      '<table><tr><td>Mo, 09.11.2026</td></tr>' +
-      '<tr><td>8:15 - 9:45 Uhr<br>.</td></tr></table>';
-    expect(parseSkedGraphical(html, 'Gesundheitswesen')).toEqual({
-      lectures: [],
-      skipped: [],
-    });
-  });
-
-  it('should keep Gesundheitswesen entries with only a time and a title', () => {
+  it.each([
+    'Versorgungstechnik',
+    'Recht',
+    'Bau-Wasser-Boden',
+    'Handel und Soziale Arbeit',
+    'Wirtschaft',
+    'Soziale Arbeit',
+    'Fahrzeugtechnik',
+    'Gesundheitswesen',
+    'Verkehr-Sport-Tourismus-Medien',
+    'Elektro- und Informationstechnik',
+    'Maschinenbau',
+  ])('should keep entries of %s with only a time and a title', (faculty) => {
     const html =
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
       '<tr><td>8:15 - 9:45 Uhr<br>Projekttag</td></tr></table>';
-    const { lectures, skipped } = parseSkedGraphical(html, 'Gesundheitswesen');
-    expect(lectures.map(({ title, room }) => ({ title, room }))).toEqual([
-      { title: 'Projekttag', room: '' },
+    const { lectures, skipped } = parseSkedGraphical(html, faculty);
+    expect(lectures).toMatchObject([
+      { title: 'Projekttag', room: '', lecturer: '', duration: 1.5 },
     ]);
     expect(skipped).toEqual([]);
+  });
+
+  it('should ignore footnotes, holiday notes and cells without text', () => {
+    const html =
+      '<table><tr><td></td><td>Mo, 21.12.2026</td></tr>' +
+      '<tr><td>20:00</td><td>[1] Online</td></tr>' +
+      '<tr><td>21:00</td><td>23.12. Weihnachtsferien, 24.12. Heiligabend</td></tr>' +
+      '<tr><td>22:00</td><td>.</td></tr>' +
+      '<tr><td>23:00</td><td></td></tr></table>';
+    expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
+      lectures: [],
+      skipped: [],
+    });
   });
 
   it('should estimate missing times for Maschinenbau', () => {
@@ -266,20 +243,7 @@ describe('Test SkedParser', () => {
     ].join('\n');
     const { lectures, skipped } = parseSkedCSV(csv);
     expect(lectures.map(({ title }) => title)).toEqual(['Datenbanken']);
-    expect(skipped).toEqual([
-      { text: '09.11.2026, ganztägig, Blockseminar', day: '2026-11-09' },
-    ]);
-  });
-
-  it('should read the day of an unreadable list row in the long format', () => {
-    const cells = ['9. November 2026', '', 'x', 'y', '', 'Mathe', '', '', '']
-      .concat(['', '', '', ''])
-      .map((cell) => `<td>${cell}</td>`)
-      .join('');
-    const html = `<table class="tbl"><tbody><tr class="tr0">${cells}</tr></tbody></table>`;
-    expect(parseSkedList(html).skipped).toEqual([
-      { text: expect.stringContaining('Mathe'), day: '2026-11-09' },
-    ]);
+    expect(skipped).toEqual(['09.11.2026, ganztägig, Blockseminar']);
   });
 
   it('should count a list row with a known layout but unreadable times', () => {
@@ -290,7 +254,7 @@ describe('Test SkedParser', () => {
     const html = `<table class="tbl"><tbody><tr class="tr0">${cells}</tr></tbody></table>`;
     expect(parseSkedList(html)).toEqual({
       lectures: [],
-      skipped: [{ text: expect.stringContaining('Mathe'), day: '2026-11-09' }],
+      skipped: [expect.stringContaining('Mathe')],
     });
   });
 
@@ -307,7 +271,7 @@ describe('Test SkedParser', () => {
       '<span class="text">Mathe</span></div></td></tr></table>';
     expect(parseTimetableIntranet(html)).toEqual({
       lectures: [],
-      skipped: [{ text: 'Mathe' }],
+      skipped: ['Mathe'],
     });
   });
 });

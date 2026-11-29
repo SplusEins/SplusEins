@@ -119,7 +119,7 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
  */
 async function parseTimetable(
   timetable: TimetableRequest,
-): Promise<{ events: Event[]; skippedDays: (string | null)[] }> {
+): Promise<{ events: Event[]; skippedEntries: number }> {
   const key = `lectures-v3-${timetable.id}`;
 
   return await cached(key, CACHE_SECONDS, async () => {
@@ -146,7 +146,7 @@ async function parseTimetable(
     }
     const { skipped } = result;
     if (skipped.length > 0) {
-      const texts = skipped.map(({ text }) => text.slice(0, 80)).join(' / ');
+      const texts = skipped.map((text) => text.slice(0, 80)).join(' / ');
       console.warn(
         `Skipped ${skipped.length} entries of ${timetable.id}: ${texts}`,
       );
@@ -165,8 +165,7 @@ async function parseTimetable(
       ...createEvent(lecture),
       rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
     }));
-    // null instead of undefined, which JSON would drop from the cached array
-    return { events, skippedDays: skipped.map(({ day }) => day ?? null) };
+    return { events, skippedEntries: skipped.length };
   });
 }
 
@@ -254,11 +253,9 @@ export async function getEvents(
   const lectures = (
     await Promise.all(
       timetables.map(async (timetable) => {
-        const { events: parsed, skippedDays } = await parseTimetable(timetable);
-        // an entry without a day may be in any week
-        skippedEntries += skippedDays.filter(
-          (day) => day === null || weekSet.has(dayjs(day).isoWeek()),
-        ).length;
+        const { events: parsed, skippedEntries: skipped } =
+          await parseTimetable(timetable);
+        skippedEntries += skipped;
         // index over the whole semester so a course keeps its color every week
         const titles = [...new Set(parsed.map(({ title }) => title))].sort();
         parsed.forEach((event) => {
