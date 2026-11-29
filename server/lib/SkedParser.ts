@@ -1,7 +1,11 @@
 import { load } from 'cheerio';
 import * as CSV from 'csv-string';
 import dayjs from './dayjs';
-import type { ParsedLecture, ParseResult } from '../model/SplusModel';
+import type {
+  ParsedLecture,
+  ParseResult,
+  SkippedEntry,
+} from '../model/SplusModel';
 import parseTable from './parseTable';
 
 /* e.g. "09.11.2026 8:15" */
@@ -42,6 +46,20 @@ function parseTimes(
 }
 
 /**
+ * @param date e.g. "09.11.2026" or "9. November 2026"
+ * @returns e.g. "2026-11-09" or undefined if the date is missing or invalid
+ */
+function dayOf(date: string | undefined): string | undefined {
+  if (date === undefined) return undefined;
+  for (const format of ['DD.MM.YYYY', 'D.M.YYYY', 'D. MMMM YYYY']) {
+    // strict, a wrong day would show the warning in the wrong week
+    const day = dayjs(date.trim(), format, true);
+    if (day.isValid()) return day.format('YYYY-MM-DD');
+  }
+  return undefined;
+}
+
+/**
  * @param lines the lines of a cell of a graphical plan
  * @returns whether the cell has a time and some text, footnotes such as
  *   "[1] Online" and holiday notes such as "23.12. Weihnachtsferien" are no text
@@ -64,7 +82,7 @@ export function parseSkedList(html: string): ParseResult {
   const $ = load(html);
 
   const events: ParsedLecture[] = [];
-  const skipped: string[] = [];
+  const skipped: SkippedEntry[] = [];
 
   let lastDatum = '';
   let datum = '';
@@ -138,7 +156,9 @@ export function parseSkedList(html: string): ParseResult {
     ]);
 
     if (!times) {
-      if (veranstaltung !== '') skipped.push(cols.join(' | '));
+      if (veranstaltung !== '') {
+        skipped.push({ text: cols.join(' | '), day: dayOf(datum) });
+      }
       return;
     }
 
@@ -156,7 +176,7 @@ export function parseSkedList(html: string): ParseResult {
 
 export function parseSkedCSV(csvString: string): ParseResult {
   const events: ParsedLecture[] = [];
-  const skipped: string[] = [];
+  const skipped: SkippedEntry[] = [];
 
   const arr = CSV.parse(csvString);
   // Pop the first row from the array since it contains the header strings
@@ -211,7 +231,9 @@ export function parseSkedCSV(csvString: string): ParseResult {
       LONG_DATE_FORMAT,
     ]);
     if (!times) {
-      if (veranstaltung !== '') skipped.push(cols.join(', '));
+      if (veranstaltung !== '') {
+        skipped.push({ text: cols.join(', '), day: dayOf(datum) });
+      }
       return;
     }
 
@@ -230,7 +252,7 @@ export function parseSkedCSV(csvString: string): ParseResult {
 export function parseSkedGraphical(html: string, faculty: string): ParseResult {
   const $ = load(html);
   const events: ParsedLecture[] = [];
-  const skipped: string[] = [];
+  const skipped: SkippedEntry[] = [];
   // Gesundheitswesen has entries with only a time and a title
   const minLines = faculty === 'Gesundheitswesen' ? 2 : 3;
 
@@ -240,7 +262,7 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
     // filter pseudo columns -> first entry is not date string
     cols = cols.filter(([date]) => {
       if (date === undefined) {
-        skipped.push('column without a date');
+        skipped.push({ text: 'column without a date' });
         return false;
       }
       return date.length > 0;
@@ -276,7 +298,7 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         if (parts.length < 3) {
           if (!looksLikeEntry(parts)) return;
           if (parts.length < minLines) {
-            skipped.push(entry);
+            skipped.push({ text: entry, day: dayOf(datum) });
             return;
           }
         }
@@ -391,7 +413,7 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         const times = parseTimes(datum, uhrzeitStart, uhrzeitEnde);
         // entries without a title are kept: a broken event tells users to check the original plan
         if (!times) {
-          skipped.push(entry);
+          skipped.push({ text: entry, day: dayOf(datum) });
           return;
         }
 
@@ -413,7 +435,7 @@ export function parseTimetableIntranet(html: string): ParseResult {
   const $ = load(html);
   const days = $('table.schedule');
   const events: ParsedLecture[] = [];
-  const skipped: string[] = [];
+  const skipped: SkippedEntry[] = [];
   days.each(function (index, day) {
     const date = ($(day).find('.day').html() ?? '').split('<br>')[1];
 
@@ -454,7 +476,7 @@ export function parseTimetableIntranet(html: string): ParseResult {
           timeOfDay(endTimeSince8),
         );
         if (!times) {
-          skipped.push(title);
+          skipped.push({ text: title, day: dayOf(date) });
           return;
         }
 
