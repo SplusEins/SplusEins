@@ -9,8 +9,6 @@ import type {
 
 export const uniq = <T>(iterable: Iterable<T>): T[] => [...new Set(iterable)];
 
-export const SEMESTER_WEEK_1 = 39; // TODO Semesterwechsel set to first calendar week of the semester
-
 export function isCustomTimetable(
   timetable: AnyTimetable | undefined,
 ): timetable is CustomTimetable {

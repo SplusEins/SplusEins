@@ -74,6 +74,8 @@ export interface TimetableMetadata {
 export interface Timetable {
   name?: string;
   events: Event[];
+  /* day of the first lecture of each week of the semester with lectures, e.g. '2026-09-21' */
+  weeksWithLectures: string[];
   meta: TimetableMetadata;
 }
 
@@ -96,6 +98,18 @@ export interface Event {
   rooms: Room[];
   meta: EventMetadata;
   colorIndex?: number;
+}
+
+/* a weekly time: ISO weekday (1 is monday) and times like '08:00' */
+export interface Slot {
+  day: number;
+  start: string;
+  end: string;
+}
+
+/* the first event of a course, with the weekly times of all its events */
+export interface Lecture extends Event {
+  slots: Slot[];
 }
 
 export interface BusDeparture {

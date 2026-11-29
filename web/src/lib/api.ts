@@ -20,13 +20,17 @@ export class ApiError extends Error {
 /**
  * Load JSON data from the SplusEins API.
  * @param path e.g. '/api/mensa'
+ * @param signal cancels the request when aborted
  * @returns the data, or null if the API has no data (204 No Content)
  * @throws ApiError with the HTTP status code, or a TypeError without connection
  */
-export async function apiGet<T>(path: string): Promise<T | null> {
+export async function apiGet<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<T | null> {
   pendingRequests.value++;
   try {
-    const response = await fetch(path);
+    const response = await fetch(path, { signal });
     if (!response.ok) {
       throw new ApiError(
         `HTTP ${response.status} for ${path}`,

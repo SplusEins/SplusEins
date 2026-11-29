@@ -1,19 +1,21 @@
-import type { Event } from '../types';
+import type { Lecture, Slot } from '../types';
 
-interface TimeSpan {
-  start: string;
-  end: string;
-}
-
-const time = (date: string) => new Date(date).getTime();
+// times like '08:00' compare correctly as text
+const sameTime = (x: Slot, y: Slot) =>
+  x.day === y.day && x.start < y.end && y.start < x.end;
 
 /**
- * @param a lecture with `start` and `end` dates
+ * @param a lecture with `slots`, its weekly times
  * @param b another lecture
- * @returns true if the two lectures take place at the same time
+ * @returns true if the two lectures take place at the same time of the week
  */
-export function overlaps(a: TimeSpan, b: TimeSpan): boolean {
-  return time(a.start) < time(b.end) && time(b.start) < time(a.end);
+export function overlaps(
+  a: { slots?: Slot[] },
+  b: { slots?: Slot[] },
+): boolean {
+  return (a.slots ?? []).some((x) =>
+    (b.slots ?? []).some((y) => sameTime(x, y)),
+  );
 }
 
 /**
@@ -23,7 +25,7 @@ export function overlaps(a: TimeSpan, b: TimeSpan): boolean {
  * another selected course, the title of that other course: { id: title }
  */
 export function overlappingCourses(
-  lectures: Event[],
+  lectures: Lecture[],
   selectedIds: string[],
 ): Map<string, string> {
   const selected = new Set(selectedIds);

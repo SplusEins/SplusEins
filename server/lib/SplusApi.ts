@@ -3,7 +3,7 @@ import { config } from '../config';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs';
 import { cached } from './cache';
-import type { Event } from '../model/api';
+import type { Event, Lecture, Slot } from '../model/api';
 import { createEvent, TimetableRequest } from '../model/SplusEinsModel';
 import {
   parseSkedCSV,
@@ -158,43 +158,79 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
   });
 }
 
+type Times = { start: string; end: string };
+
+const inGermany = (date: string) => dayjs(date).tz('Europe/Berlin');
+
+const slotOf = ({ start, end }: Times): Slot => ({
+  day: inGermany(start).isoWeekday(),
+  start: inGermany(start).format('HH:mm'),
+  end: inGermany(end).format('HH:mm'),
+});
+
+/**
+ * @param events all events of one course
+ * @returns the weekly times at which the course takes place in at least two
+ * weeks, so a block course has none
+ */
+export function weeklySlots(events: Times[]): Slot[] {
+  const eventsBySlot = Map.groupBy(events, (e) => JSON.stringify(slotOf(e)));
+  return [...eventsBySlot.values()]
+    .filter((group) => new Set(group.map(({ start }) => start)).size >= 2)
+    .map((group) => slotOf(group[0]));
+}
+
 /**
  * Executes the timetable parsing and returns only unique events.
  *
  * Uniqueness is determined by the ID field (which is derived from the title of the event/lecture).
  *
  * @param timetable request
- * @returns The first event of each lecture.
+ * @returns The first event of each lecture with its weekly times.
  */
 export async function getUniqueEvents(
   timetable: TimetableRequest,
-): Promise<Event[]> {
+): Promise<Lecture[]> {
   const allEvents = await parseTimetable(timetable);
-  // keep the first event of each lecture
-  const eventsById = new Map<string, Event>();
-  for (const event of allEvents) {
-    if (!eventsById.has(event.id)) eventsById.set(event.id, event);
-  }
-  const uniqueEvents = [...eventsById.values()];
+  const eventsById = Map.groupBy(allEvents, ({ id }) => id);
+  const uniqueEvents = [...eventsById.values()].map((events) => ({
+    ...events[0],
+    slots: weeklySlots(events),
+  }));
   console.log(
     `Returning ${uniqueEvents.length} unique lecture metadata for ${timetable.id}`,
   );
   return uniqueEvents;
 }
 
+/* e.g. ['2026-09-21', '2026-09-29'] for lectures from Monday and from Tuesday a week later */
+function firstLectureDays(events: Event[]): string[] {
+  const days = [
+    ...new Set(
+      events.map(({ start }) =>
+        dayjs(start).tz('Europe/Berlin').format('YYYY-MM-DD'),
+      ),
+    ),
+  ].sort();
+  return days.filter(
+    (day, i) => i === 0 || !dayjs(day).isSame(days[i - 1], 'isoWeek'),
+  );
+}
+
 /**
  * @param timetables the timetables to merge
  * @param weeks ISO weeks to return events of
  * @param titleIds return only events with these ids, or all if empty
- * @returns the events, each only once even if it is in several timetables
+ * @returns the events, each only once even if it is in several timetables,
+ *   and the day of the first lecture of each week of the semester with lectures
  */
 export async function getEvents(
   timetables: TimetableRequest[],
   weeks: number[],
   titleIds: string[] = [],
-): Promise<Event[]> {
+): Promise<{ events: Event[]; weeksWithLectures: string[] }> {
   const weekSet = new Set(weeks);
-  const allEvents = (
+  const lectures = (
     await Promise.all(
       timetables.map(async (timetable) => {
         const parsed = await parseTimetable(timetable);
@@ -203,22 +239,27 @@ export async function getEvents(
         parsed.forEach((event) => {
           event.colorIndex = titles.indexOf(event.title);
         });
-        const events = parsed.filter(
-          (event) =>
-            weekSet.has(dayjs(event.start).isoWeek()) &&
-            (titleIds.length === 0 || titleIds.includes(event.id)),
+        return parsed.filter(
+          (event) => titleIds.length === 0 || titleIds.includes(event.id),
         );
-        console.log(`Serving ${events.length} lectures for ${timetable.id}`);
-        return events;
       }),
     )
   ).flat();
+  const events = lectures.filter((event) =>
+    weekSet.has(dayjs(event.start).isoWeek()),
+  );
+  console.log(
+    `Serving ${events.length} lectures for ${timetables.map(({ id }) => id).join(',')}`,
+  );
 
   // filter duplicates
   const key = (event: Event) =>
     `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
     `${event.start} ${event.end}`;
   const eventsByKey = new Map<string, Event>();
-  allEvents.forEach((event) => eventsByKey.set(key(event), event));
-  return [...eventsByKey.values()];
+  events.forEach((event) => eventsByKey.set(key(event), event));
+  return {
+    events: [...eventsByKey.values()],
+    weeksWithLectures: firstLectureDays(lectures),
+  };
 }

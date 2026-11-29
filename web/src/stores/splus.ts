@@ -5,7 +5,6 @@ import { ApiError, apiGet } from '../lib/api';
 import TIMETABLES from '../assets/timetables.json';
 import { useAppStore } from './app';
 import {
-  SEMESTER_WEEK_1,
   isCustomTimetable,
   timetablePlan,
   timetableDisplayName,
@@ -89,15 +88,6 @@ const formatDayjs = (date: Dayjs) => {
 };
 
 function defaultWeek() {
-  if (
-    dayjs().isoWeek() < SEMESTER_WEEK_1 &&
-    SEMESTER_WEEK_1 - dayjs().isoWeek() < 10
-  ) {
-    // Use semester beginning instead of today if semester hasn't started yet
-    // Do that only a few weeks before the semester so we avoid bugs with year wraparounds
-    return formatDayjs(dayjs().isoWeek(SEMESTER_WEEK_1).startOf('isoWeek'));
-  }
-
   // if the user is looking at today and is on Sat/Sun, peek to the next week
   if (dayjs().isoWeekday() === 6 || dayjs().isoWeekday() === 7) {
     return formatDayjs(dayjs().startOf('isoWeek').add(1, 'week'));
@@ -115,25 +105,38 @@ export function subscriptionKey(timetable: AnyTimetable): string {
     : timetable.id;
 }
 
+/* the first of the days, e.g. '2026-09-21', which is not before `from` */
+const firstDayFrom = (days: string[], from: Dayjs) =>
+  days.filter((day) => !dayjs(day).isBefore(from, 'day')).sort()[0];
+
 /**
- * Return all events for the given timetable and week.
+ * @returns the events of the given timetable and weeks and the day of the first
+ *   lecture of each week of the semester with lectures, e.g. ['2026-09-21']
  */
 export async function loadEvents(
   timetable: AnyTimetable,
   weeks: number | string,
-): Promise<Event[]> {
+  signal?: AbortSignal,
+): Promise<{ events: Event[]; weeksWithLectures: string[] }> {
   let data;
   if (isCustomTimetable(timetable)) {
     const ids = timetable.id.join(',');
     const whitelist = timetable.whitelist.join(',');
     data = await apiGet<Timetable>(
       `/api/splus/${ids}/${weeks}/${whitelist}/${encodeURIComponent(timetable.label)}`,
+      signal,
     );
   } else {
-    data = await apiGet<Timetable>(`/api/splus/${timetable.id}/${weeks}`);
+    data = await apiGet<Timetable>(
+      `/api/splus/${timetable.id}/${weeks}`,
+      signal,
+    );
   }
 
-  return data?.events ?? [];
+  return {
+    events: data?.events ?? [],
+    weeksWithLectures: data?.weeksWithLectures ?? [],
+  };
 }
 
 /**
@@ -173,9 +176,9 @@ function strings(value: LocationQuery[string] | undefined): string[] {
     .filter((item) => item !== null);
 }
 
-/* count the requests, so that only the response of the last one is used */
-let loadCounter = 0;
-let agendaCounter = 0;
+/* the running requests, a newer one aborts them */
+let weekRequest: AbortController | undefined;
+let agendaRequest: AbortController | undefined;
 /* week of the last showWeek() call, which may still be loading */
 let requestedWeek: string | undefined;
 
@@ -215,6 +218,14 @@ export const useSplusStore = defineStore('splus', {
      * Currently viewed week as a date string. The date string specifies the first day of that week.
      */
     week: defaultWeek(),
+    /**
+     * Day of the first lecture after the viewed week, e.g. '2026-09-21'
+     */
+    nextLectureDay: undefined as string | undefined,
+    /**
+     * Whether the viewed plan has any lectures, undefined until it is loaded
+     */
+    planHasLectures: undefined as boolean | undefined,
     /**
      * Events of all favorite and custom timetables for this and next week
      */
@@ -430,16 +441,29 @@ export const useSplusStore = defineStore('splus', {
      */
     async showWeek(week = defaultWeek()) {
       requestedWeek = week;
-      const request = ++loadCounter;
+      weekRequest?.abort();
+      weekRequest = new AbortController();
+      const { signal } = weekRequest;
       try {
         if (!this.schedule) throw new Error('no timetable selected');
-        const events = await loadEvents(this.schedule, dayjs(week).isoWeek());
+        const { events, weeksWithLectures } = await loadEvents(
+          this.schedule,
+          dayjs(week).isoWeek(),
+          signal,
+        );
         // e.g. the user switched to the next week before the response arrived
-        if (request !== loadCounter) return;
+        if (signal.aborted) return;
         this.events = events;
+        this.nextLectureDay = firstDayFrom(
+          weeksWithLectures,
+          dayjs(week).add(1, 'week'),
+        );
+        this.planHasLectures = weeksWithLectures.length > 0;
       } catch (error) {
-        if (request !== loadCounter) return;
+        if (signal.aborted) return;
         this.events = [];
+        this.nextLectureDay = undefined;
+        this.planHasLectures = undefined;
         if (error instanceof ApiError && error.status === 404) {
           useAppStore().enqueueError('Dieser Plan existiert nicht (mehr).');
         } else {
@@ -459,12 +483,14 @@ export const useSplusStore = defineStore('splus', {
      * Request events of all subscribable timetables for this and next week
      */
     async loadAgendaEvents() {
-      const request = ++agendaCounter;
+      agendaRequest?.abort();
+      agendaRequest = new AbortController();
+      const { signal } = agendaRequest;
       const week = dayjs(defaultWeek());
       const weeks = [week.isoWeek(), week.add(1, 'week').isoWeek()].join(',');
       const perTimetable = await Promise.allSettled(
         this.subscribableTimetables.map(async (timetable, i) => {
-          const events = await loadEvents(timetable, weeks);
+          const { events } = await loadEvents(timetable, weeks, signal);
           return events.map((event) => ({
             ...toCalendarEvent(event, timetable),
             color: planColor(i),
@@ -473,7 +499,7 @@ export const useSplusStore = defineStore('splus', {
         }),
       );
       // e.g. a timetable was removed before the response arrived
-      if (request !== agendaCounter) return;
+      if (signal.aborted) return;
       // a failing plan must not hide the events of the others
       this.agendaEvents = perTimetable.flatMap((result) => {
         if (result.status === 'fulfilled') return result.value;
@@ -494,6 +520,13 @@ export const useSplusStore = defineStore('splus', {
       params: RouteParams;
       query: LocationQuery;
     }) {
+      // never show events of the timetable opened before
+      weekRequest?.abort();
+      requestedWeek = undefined;
+      this.events = [];
+      this.nextLectureDay = undefined;
+      this.planHasLectures = undefined;
+
       switch (parseFloat(String(query.v))) {
         case 1: {
           // query parameters are arrays only if they are given multiple times
