@@ -43,14 +43,19 @@ function parseTimes(
 
 /**
  * @param lines the lines of a cell of a graphical plan
- * @returns whether the cell has a time and some text, footnotes such as "[1] Online" are no text
+ * @returns whether the cell has a time and some text, footnotes such as
+ *   "[1] Online" and holiday notes such as "23.12. Weihnachtsferien" are no text
  */
 function looksLikeEntry(lines: string[]): boolean {
   return (
     /\d?\d:\d\d/.test(lines[0] ?? '') &&
     lines.slice(1).some((line) => {
       const text = line.trim();
-      return text !== '' && !text.startsWith('[');
+      return (
+        /[\p{L}\d]/u.test(text) &&
+        !text.startsWith('[') &&
+        !/^\d\d?\.\d\d?\./.test(text)
+      );
     })
   );
 }
@@ -268,9 +273,12 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         // 'Mo, 09.11.2026' or '09.11.2026'
         const datum = (col[0] ?? '').split(', ').pop() ?? '';
         const parts = entry.split('<br>');
-        if (parts.length < minLines) {
-          if (looksLikeEntry(parts)) skipped.push(entry);
-          return;
+        if (parts.length < 3) {
+          if (!looksLikeEntry(parts)) return;
+          if (parts.length < minLines) {
+            skipped.push(entry);
+            return;
+          }
         }
         const part = (index: number) => parts[index] ?? '';
         const time = (part(0).split('Uhr')[0] ?? '').split(' - ');
