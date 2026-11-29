@@ -4,14 +4,15 @@ import iconv from 'iconv-lite';
 import dayjs from './dayjs';
 import { cached } from './cache';
 import type { Event, Lecture, Slot } from '../model/api';
-import { createEvent, TimetableRequest } from '../model/SplusEinsModel';
+import type { TimetableRequest } from '../model/SplusEinsModel';
+import { createEvent } from '../model/SplusEinsModel';
 import {
   parseSkedCSV,
   parseSkedGraphical,
   parseTimetableIntranet,
   parseSkedList,
 } from './SkedParser';
-import { ParsedLecture } from '../model/SplusModel';
+import type { ParsedLecture } from '../model/SplusModel';
 import { getLectureRoomLocations } from './Room/RoomLocationApi';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
@@ -70,10 +71,10 @@ async function timetableRequest(timetable: TimetableRequest): Promise<string> {
 
 async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
   const token = Buffer.from(
-    config.skedUser + ':' + config.skedPassword,
+    `${String(config.skedUser)}:${String(config.skedPassword)}`,
   ).toString('base64');
   const headers = new Headers();
-  headers.append('Authorization', 'Basic ' + token);
+  headers.append('Authorization', `Basic ${token}`);
 
   const url = timetable.timetablePath;
   console.log(`Url for ${timetable.id} is ${url}`);
@@ -158,7 +159,10 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
   });
 }
 
-type Times = { start: string; end: string };
+interface Times {
+  start: string;
+  end: string;
+}
 
 const inGermany = (date: string) => dayjs(date).tz('Europe/Berlin');
 
@@ -177,7 +181,7 @@ export function weeklySlots(events: Times[]): Slot[] {
   const eventsBySlot = Map.groupBy(events, (e) => JSON.stringify(slotOf(e)));
   return [...eventsBySlot.values()]
     .filter((group) => new Set(group.map(({ start }) => start)).size >= 2)
-    .map((group) => slotOf(group[0]));
+    .flatMap(([first]) => (first ? [slotOf(first)] : []));
 }
 
 /**
@@ -193,10 +197,11 @@ export async function getUniqueEvents(
 ): Promise<Lecture[]> {
   const allEvents = await parseTimetable(timetable);
   const eventsById = Map.groupBy(allEvents, ({ id }) => id);
-  const uniqueEvents = [...eventsById.values()].map((events) => ({
-    ...events[0],
-    slots: weeklySlots(events),
-  }));
+  const uniqueEvents: Lecture[] = [];
+  for (const events of eventsById.values()) {
+    const [first] = events;
+    if (first) uniqueEvents.push({ ...first, slots: weeklySlots(events) });
+  }
   console.log(
     `Returning ${uniqueEvents.length} unique lecture metadata for ${timetable.id}`,
   );

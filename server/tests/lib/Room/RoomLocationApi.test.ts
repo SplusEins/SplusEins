@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
+import type { FacultyLocation } from '../../../lib/Room/RoomLocationApi';
 import {
-  FacultyLocation,
   getLectureRoomLocations,
   getRoomLocation,
   roomsToText,

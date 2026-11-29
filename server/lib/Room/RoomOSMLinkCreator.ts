@@ -4,10 +4,10 @@ import OSM_ROOMS_DATA_WOB from '../../assets/overpass_osm/WOB.json';
 import OSM_ROOMS_DATA_SUD from '../../assets/overpass_osm/SUD.json';
 import ROOM_ALIASES_JSON from '../../assets/roomAliases.json';
 
-import { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi';
 import { isRecord } from '../isRecord';
 
-type OSMRoomEntry = {
+interface OSMRoomEntry {
   id: number;
   level: string;
   bounds: {
@@ -16,7 +16,7 @@ type OSMRoomEntry = {
     maxlat: number;
     maxlon: number;
   };
-};
+}
 
 const ROOM_ALIASES: Record<string, string> = ROOM_ALIASES_JSON;
 const OSM_ROOMS: Record<FacultyLocation, Record<string, unknown>> = {
@@ -50,7 +50,7 @@ export function createOSMLink(
 ): string | null {
   room = ROOM_ALIASES[room] ?? room; // Use alias if available, otherwise use the original room name
 
-  const osmData = OSM_ROOMS[facultyLocation]?.[room];
+  const osmData = OSM_ROOMS[facultyLocation][room];
 
   /**
    * Check if we have OSM data for this room in the selected location

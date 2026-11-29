@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixture, mockFetch } from './helpers';
 
-type NewsApi = typeof import('../lib/NewsApi.js');
+import type * as NewsApi from '../lib/NewsApi';
 
 describe('Test NewsApi', () => {
-  let getNews: NewsApi['getNews'];
+  let getNews: typeof NewsApi.getNews;
   let fetchSpy: ReturnType<typeof mockFetch>;
 
   beforeEach(async () => {
@@ -88,7 +88,7 @@ describe('Test NewsApi', () => {
       ['Fakultät Recht'],
       ['Fakultät Recht'],
     ]);
-    expect(news[0].source).toBe('r');
+    expect(news[0]?.source).toBe('r');
   });
 
   it('should return no news if the page layout changed', async () => {
@@ -103,9 +103,9 @@ describe('Test NewsApi', () => {
 
   it('should sort the news of all sources by date', async () => {
     const news = await getNews(['campus', 'campus38'], 100);
-    const dates = news.map(({ date }) => new Date(date!).getTime());
+    const dates = news.map(({ date }) => Date.parse(date ?? ''));
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
-    expect(news[0].source).toBe('campus38');
+    expect(news[0]?.source).toBe('campus38');
   });
 
   it('should return at most limit news', async () => {

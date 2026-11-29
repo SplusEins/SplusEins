@@ -1,7 +1,7 @@
 /**
  * https://github.com/misterparser/cheerio-tableparser/blob/master/index.js
  */
-import { CheerioAPI } from 'cheerio';
+import type { CheerioAPI } from 'cheerio';
 
 const TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hour: 'numeric',
@@ -29,7 +29,9 @@ export default function parseTable(
       const content = $('td:first', row).html() ?? '';
       // Find time labels at the side of the timetable
       if (/^\d?\d:\d\d$/g.test(content)) {
-        const [hours, minutes] = content.split(':').map((x) => parseInt(x));
+        const [hours = 0, minutes = 0] = content
+          .split(':')
+          .map((x) => parseInt(x));
         times.push({
           index: rowIndex,
           time: new Date(0, 0, 0, hours, minutes),
@@ -37,12 +39,13 @@ export default function parseTable(
       }
     });
     // Calculate row length in minutes and start time of the timetable
-    if (times.length >= 2) {
+    const [first, second] = times;
+    if (first && second) {
       timeGrid =
-        (times[1].time.getTime() - times[0].time.getTime()) /
-        (times[1].index - times[0].index) /
+        (second.time.getTime() - first.time.getTime()) /
+        (second.index - first.index) /
         (60 * 1000);
-      startTime = addMinutes(times[0].time, -1 * timeGrid * times[0].index);
+      startTime = addMinutes(first.time, -1 * timeGrid * first.index);
     }
   }
 
@@ -81,18 +84,12 @@ export default function parseTable(
 
       for (let x = 0; x < rowspan; x++) {
         for (let y = 0; y < colspan; y++) {
-          if (columns[currY + y] === undefined) {
-            columns[currY + y] = [];
-          }
-
-          while (columns[currY + y][currX + x] !== undefined) {
+          let column = (columns[currY + y] ??= []);
+          while (column[currX + x] !== undefined) {
             currY += 1;
-            if (columns[currY + y] === undefined) {
-              columns[currY + y] = [];
-            }
+            column = columns[currY + y] ??= [];
           }
-
-          columns[currY + y][currX + x] = content;
+          column[currX + x] = content;
         }
       }
       currY += 1;

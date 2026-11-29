@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ParsedLecture } from '../model/SplusModel';
+import type { ParsedLecture } from '../model/SplusModel';
 import { createEvent } from '../model/SplusEinsModel';
 
 describe('Test Event', () => {

@@ -3,7 +3,8 @@ import { config } from '../config';
 import { cached } from '../lib/cache';
 import type { BusDepartures } from '../model/api';
 
-import { createClient, Journey } from '@motis-project/motis-fptf-client';
+import type { Journey } from '@motis-project/motis-fptf-client';
+import { createClient } from '@motis-project/motis-fptf-client';
 import { profile } from '@motis-project/motis-fptf-client/p/transitous';
 
 // create a client with Transitous profile (disable station enrichment to avoid import/path issues with db-hafas-stations)
@@ -41,8 +42,8 @@ router.get('/', async (req, res, next) => {
         const extractDateAndLine = (journeys: Journey[]) =>
           journeys
             .map(({ legs }) => legs)
-            .filter((legs) => legs.length === 1)
-            .map((legs) => legs[0])
+            // only direct connections
+            .flatMap((legs) => (legs.length === 1 ? legs : []))
             // walking-only journeys have no line
             .flatMap((leg) =>
               leg.line?.name

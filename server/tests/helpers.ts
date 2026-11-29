@@ -19,10 +19,14 @@ export function mockFetch(
     );
 }
 
-/* a timetable whose plan is parsed like tests/fixtures/graphical.html */
-export const graphicalTimetables = TIMETABLES.filter(
+/* two timetables whose plans are parsed like tests/fixtures/graphical.html */
+const [first, second] = TIMETABLES.filter(
   ({ type, faculty }) => type === 'graphical' && faculty === 'Bau-Wasser-Boden',
 );
+if (!first || !second) {
+  throw new Error('the tests need two graphical timetables');
+}
+export const graphicalTimetables = [first, second] as const;
 
 /* calendar week of the lectures in tests/fixtures/graphical.html */
 export const FIXTURE_WEEK = 46;

@@ -1,4 +1,4 @@
-import { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi';
 
 /**
  * Creates the address string of the building containing the given room.
@@ -46,8 +46,8 @@ function createRoomAddressWolfenbuettel(room: string): string | null {
   const mainRegexMatch = /^[A-Z]\d+/.exec(room);
 
   if (exerRegexMatch) {
-    const buildingNumber = exerRegexMatch ? exerRegexMatch[1] : '';
-    return `Am Exer ${buildingNumber}, 38302 Wolfenbüttel`;
+    // the group always matches
+    return `Am Exer ${exerRegexMatch[1] ?? ''}, 38302 Wolfenbüttel`;
   } else if (mainRegexMatch) {
     return 'Salzdahlumer Str. 46/48, 38302 Wolfenbüttel';
   }
