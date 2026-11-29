@@ -37,20 +37,21 @@
   </v-card>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
 import { departmentLabel, recentNews } from '../lib/news';
 import { useSplusStore } from '../stores/splus';
+import type { NewsElement } from '../types';
 
 /* emits the number of shown news, so that the page can hide the card */
-const emit = defineEmits(['loaded']);
+const emit = defineEmits<{ loaded: [count: number] }>();
 
 const splus = useSplusStore();
 
-const ostfaliaNews = ref([]);
-const campus38News = ref([]);
+const ostfaliaNews = ref<NewsElement[]>([]);
+const campus38News = ref<NewsElement[]>([]);
 
 const sections = computed(() =>
   [
@@ -68,11 +69,14 @@ const sections = computed(() =>
   ].filter(({ items }) => items.length > 0),
 );
 
-async function loadNews(selector) {
+async function loadNews(selector: string): Promise<NewsElement[]> {
   try {
-    return await apiGet(`/api/news/${selector}`);
+    return (await apiGet<NewsElement[]>(`/api/news/${selector}`)) ?? [];
   } catch (error) {
-    console.error('error during News API call', error.message);
+    console.error(
+      'error during News API call',
+      error instanceof Error ? error.message : error,
+    );
     return [];
   }
 }

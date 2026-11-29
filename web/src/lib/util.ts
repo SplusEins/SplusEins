@@ -39,7 +39,7 @@ export function timetablePlan(timetable: AnyTimetable): Plan {
  * @returns e.g. '3. Sem.', or '' for semesters like 'WPF' or 'Sonstige',
  * whose timetable labels already say what they contain
  */
-export function semesterLabel(semester: number | string): string {
+export function semesterLabel(semester?: number | string): string {
   return typeof semester === 'number' ? `${semester}. Sem.` : '';
 }
 
@@ -55,7 +55,7 @@ export function truncateText(text: string, maxLength: number): string {
 
 // e.g. "Digital Technologies 1. Sem."; maxLabelLength truncates the label only, so the suffix survives
 export function timetableDisplayName(
-  timetable: TimetableEntry,
+  timetable: { label: string; semester?: number | string },
   maxLabelLength = Infinity,
 ): string {
   const label = truncateText(timetable.label, maxLabelLength);

@@ -11,17 +11,12 @@
   </v-bottom-sheet>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { mdiContentCopy } from '@mdi/js';
 
-const props = defineProps({
-  textToCopy: {
-    type: String,
-    required: true,
-  },
-});
+const props = defineProps<{ textToCopy: string }>();
 /* v-model: whether the dialog is open */
-const open = defineModel({ type: Boolean, default: false });
+const open = defineModel<boolean>({ default: false });
 
 function copy() {
   navigator.clipboard.writeText(props.textToCopy);

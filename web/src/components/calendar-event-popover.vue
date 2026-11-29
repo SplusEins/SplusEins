@@ -90,16 +90,16 @@
             Kurs ausblenden
           </v-btn>
           <v-btn
-            v-if="addTargets.length === 1"
-            :prepend-icon="has(addTargets[0]) ? mdiCheck : mdiPlus"
-            :disabled="has(addTargets[0])"
+            v-if="onlyTarget"
+            :prepend-icon="has(onlyTarget) ? mdiCheck : mdiPlus"
+            :disabled="has(onlyTarget)"
             variant="outlined"
-            @click="addTo(addTargets[0])"
+            @click="addTo(onlyTarget)"
           >
             {{
-              has(addTargets[0])
-                ? `Schon in ${addTargets[0].label}`
-                : `Zu ${addTargets[0].label} hinzufügen`
+              has(onlyTarget)
+                ? `Schon in ${onlyTarget.label}`
+                : `Zu ${onlyTarget.label} hinzufügen`
             }}
           </v-btn>
           <v-menu v-else-if="addTargets.length > 1">
@@ -134,7 +134,7 @@
   </component>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
@@ -155,17 +155,19 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useSplusStore } from '../stores/splus';
-import { customTimetableToRoute, relativeDay } from '../lib/util';
+import {
+  customTimetableToRoute,
+  isCustomTimetable,
+  relativeDay,
+} from '../lib/util';
 import { useNow } from '../lib/now';
+import type { CalendarEvent, CustomTimetable, Plan } from '../types';
 
-const props = defineProps({
-  /* see getCalendarEvents in stores/splus.js, plan is only set in the agenda */
-  event: {
-    type: Object,
-    default: undefined,
-  },
-});
-const open = defineModel({ type: Boolean });
+const props = defineProps<{
+  /* see getCalendarEvents in stores/splus.ts, plan is only set in the agenda */
+  event?: CalendarEvent & { plan?: Plan };
+}>();
+const open = defineModel<boolean>();
 
 const splus = useSplusStore();
 const router = useRouter();
@@ -173,8 +175,8 @@ const { mobile } = useDisplay();
 
 const now = useNow();
 
-const start = computed(() => dayjs(props.event.start));
-const end = computed(() => dayjs(props.event.end));
+const start = computed(() => dayjs(props.event?.start));
+const end = computed(() => dayjs(props.event?.end));
 const running = computed(
   () => start.value.valueOf() <= now.value && now.value < end.value.valueOf(),
 );
@@ -189,36 +191,45 @@ const day = computed(() =>
 
 /* the open plan, the agenda has none */
 const openPlan = computed(() =>
-  props.event.plan ? undefined : splus.schedule,
+  props.event?.plan ? undefined : splus.schedule,
 );
-const customPlan = computed(
-  () =>
-    openPlan.value?.whitelist && splus.customSchedules[openPlan.value.label],
+const customPlan = computed(() =>
+  isCustomTimetable(openPlan.value)
+    ? splus.customSchedules[openPlan.value.label]
+    : undefined,
+);
+/* the normal plan that is open */
+const regularPlan = computed(() =>
+  isCustomTimetable(openPlan.value) ? undefined : openPlan.value,
 );
 /* custom plans the course of a normal plan can be added to */
 const addTargets = computed(() =>
-  openPlan.value && !openPlan.value.whitelist
-    ? Object.values(splus.customSchedules)
-    : [],
+  regularPlan.value ? Object.values(splus.customSchedules) : [],
 );
-const has = (plan) => plan.whitelist.includes(props.event.id);
+const onlyTarget = computed(() =>
+  addTargets.value.length === 1 ? addTargets.value[0] : undefined,
+);
+const has = (plan: CustomTimetable) =>
+  !!props.event && plan.whitelist.includes(props.event.id);
 
-function addTo(plan) {
+function addTo(plan: CustomTimetable) {
+  if (!regularPlan.value || !props.event) return;
   splus.addCourseToCustomSchedule(
     plan.label,
-    openPlan.value.id,
+    regularPlan.value.id,
     props.event.id,
   );
 }
 
 /* removes the course with all its lectures from the custom plan */
 function hideFromPlan() {
+  if (!customPlan.value || !props.event) return;
   const updated = splus.removeCourseFromCustomSchedule(
     customPlan.value.label,
     props.event.id,
   );
   open.value = false;
   // the new URL re-creates the plan page
-  router.replace(customTimetableToRoute(updated));
+  if (updated) router.replace(customTimetableToRoute(updated));
 }
 </script>

@@ -9,16 +9,16 @@
         <v-list-item
           v-bind="activator"
           :title="timetableDisplayName(schedule)"
-          :subtitle="`${selectedCounts[schedule.id]} von ${courses[schedule.id].length} ausgewählt`"
+          :subtitle="`${selectedCount(schedule.id)} von ${coursesOf(schedule.id).length} ausgewählt`"
         >
           <template #prepend>
             <v-checkbox-btn
               :model-value="
-                selectedCounts[schedule.id] === courses[schedule.id].length
+                selectedCount(schedule.id) === coursesOf(schedule.id).length
               "
               :indeterminate="
-                selectedCounts[schedule.id] > 0 &&
-                selectedCounts[schedule.id] < courses[schedule.id].length
+                selectedCount(schedule.id) > 0 &&
+                selectedCount(schedule.id) < coursesOf(schedule.id).length
               "
               :aria-label="`Alle Kurse von ${timetableDisplayName(schedule)}`"
               @click.stop
@@ -40,7 +40,7 @@
       </template>
 
       <v-list-item
-        v-for="course in courses[schedule.id]"
+        v-for="course in coursesOf(schedule.id)"
         :key="course.id"
         @click="toggle(course)"
       >
@@ -71,59 +71,52 @@
   </v-list>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { mdiDeleteOutline } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { overlappingCourses } from '../lib/overlaps';
 import { timetableDisplayName, uniq } from '../lib/util';
+import type { Lecture, Schedule } from '../types';
 
-const props = defineProps({
-  schedules: {
-    type: Array,
-    default: () => [],
-  },
+const { schedules = [], lectures = {} } = defineProps<{
+  schedules?: Schedule[];
   /* { timetable id: [lecture] }, sorted by title, each course once */
-  lectures: {
-    type: Object,
-    default: () => ({}),
-  },
-});
-const emit = defineEmits(['remove']);
+  lectures?: Partial<Record<string, Lecture[]>>;
+}>();
+const emit = defineEmits<{ remove: [schedule: Schedule] }>();
 /* v-model: ids of the selected courses */
-const selected = defineModel({ type: Array, default: () => [] });
+const selected = defineModel<string[]>({ default: () => [] });
 /* v-model:opened: ids of the timetables whose courses are shown */
-const opened = defineModel('opened', { type: Array, default: () => [] });
+const opened = defineModel<string[]>('opened', { default: () => [] });
 
-const courses = computed(() =>
-  Object.fromEntries(
-    props.schedules.map(({ id }) => [id, props.lectures[id] ?? []]),
-  ),
-);
+const coursesOf = (id: string) => lectures[id] ?? [];
 
 const overlapping = computed(() =>
-  overlappingCourses(Object.values(props.lectures).flat(), selected.value),
+  overlappingCourses(
+    Object.values(lectures).flatMap((list) => list ?? []),
+    selected.value,
+  ),
 );
 
 const selectedSet = computed(() => new Set(selected.value));
-const isSelected = (course) => selectedSet.value.has(course.id);
-const selectedCounts = computed(() =>
-  Object.fromEntries(
-    Object.entries(courses.value).map(([id, list]) => [
-      id,
-      list.filter(isSelected).length,
-    ]),
-  ),
+const isSelected = (course: Lecture) => selectedSet.value.has(course.id);
+const selectedCounts = computed(
+  () =>
+    new Map(
+      schedules.map(({ id }) => [id, coursesOf(id).filter(isSelected).length]),
+    ),
 );
+const selectedCount = (id: string) => selectedCounts.value.get(id) ?? 0;
 
-function toggle(course) {
+function toggle(course: Lecture) {
   selected.value = isSelected(course)
     ? selected.value.filter((id) => id !== course.id)
     : [...selected.value, course.id];
 }
 
-function toggleAll(schedule, select) {
-  const ids = courses.value[schedule.id].map(({ id }) => id);
+function toggleAll(schedule: Schedule, select: boolean | null) {
+  const ids = coursesOf(schedule.id).map(({ id }) => id);
   selected.value = select
     ? uniq([...selected.value, ...ids])
     : selected.value.filter((id) => !ids.includes(id));

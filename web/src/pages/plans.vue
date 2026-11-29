@@ -16,7 +16,7 @@
   </v-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { mdiPlus } from '@mdi/js';
 import TimetableSearch from '../components/timetable-search.vue';

@@ -19,21 +19,12 @@
   />
 </template>
 
-<script setup>
-defineProps({
+<script setup lang="ts">
+defineProps<{
   /* true: show icon and text */
-  breakpoint: {
-    required: true,
-    type: Boolean,
-  },
-  icon: {
-    required: true,
-    type: String,
-  },
-  text: {
-    required: true,
-    type: String,
-  },
-});
-defineEmits(['click']);
+  breakpoint: boolean;
+  icon: string;
+  text: string;
+}>();
+defineEmits<{ click: [] }>();
 </script>

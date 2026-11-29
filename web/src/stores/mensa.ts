@@ -4,6 +4,7 @@ import { apiGet } from '../lib/api';
 import { relativeDay } from '../lib/util';
 import { useAppStore } from './app';
 import { useSplusStore } from './splus';
+import type { Diet } from '../lib/mensa';
 import type { Mensa, MensaDayPlan, MensaMeal } from '../types';
 
 /* a day plan, or no meals if there is none */
@@ -22,7 +23,7 @@ export const useMensaStore = defineStore('mensa', {
     /**
      * meals to show: 'all', 'vegetarian' or 'vegan'
      */
-    diet: 'all',
+    diet: 'all' as Diet,
   }),
   getters: {
     /**

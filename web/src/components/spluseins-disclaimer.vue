@@ -24,7 +24,7 @@
   </v-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { useUiStore } from '../stores/ui';
 import { useSplusStore } from '../stores/splus';

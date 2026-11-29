@@ -23,22 +23,13 @@
   </v-bottom-sheet>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 import { mdiDownload, mdiContentCopy, mdiOpenInApp } from '@mdi/js';
 
-const props = defineProps({
-  timetableIds: {
-    type: Array,
-    required: true,
-  },
-  titleIds: {
-    type: Array,
-    required: true,
-  },
-});
+const props = defineProps<{ timetableIds: string[]; titleIds: string[] }>();
 /* v-model: whether the dialog is open */
-const open = defineModel({ type: Boolean, default: false });
+const open = defineModel<boolean>({ default: false });
 
 const httpLink = computed(() => {
   const path =

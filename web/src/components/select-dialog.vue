@@ -30,33 +30,24 @@
   </v-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts" generic="T">
 import { mdiClose, mdiCheck } from '@mdi/js';
 
-const props = defineProps({
-  title: {
-    type: String,
-    default: 'Titel',
-  },
-  items: {
-    type: Array,
-    default: () => [],
-  },
+const props = defineProps<{
+  title: string;
+  items: T[];
   /* text of an item */
-  itemTitle: {
-    type: Function,
-    default: (item) => item.description || item.label,
-  },
-});
+  itemTitle: (item: T) => string;
+}>();
 /* v-model:open: whether the dialog is open */
-const dialogOpen = defineModel('open', { type: Boolean, default: false });
+const dialogOpen = defineModel<boolean>('open', { default: false });
 /* v-model:selected: the chosen item */
-const selected = defineModel('selected', { type: Object, default: () => ({}) });
+const selected = defineModel<T>('selected');
 
-function itemText(item) {
+function itemText(item: T | undefined) {
   return item && props.itemTitle(item);
 }
-function select(item) {
+function select(item: T) {
   selected.value = item;
   close();
 }

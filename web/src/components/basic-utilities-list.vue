@@ -13,7 +13,7 @@
   </v-list>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { mdiHome, mdiPlus, mdiFoodForkDrink, mdiBus } from '@mdi/js';
 import CustomTimetableDialog from './custom-timetable-dialog.vue';

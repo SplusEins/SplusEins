@@ -3,7 +3,7 @@
   <not-found-page v-else message="Dieser Plan existiert nicht (mehr)" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useSplusStore } from '../stores/splus';

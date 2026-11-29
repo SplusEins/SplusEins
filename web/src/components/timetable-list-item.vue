@@ -24,25 +24,17 @@
   </v-list-item>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, inject } from 'vue';
 import { mdiCheck, mdiHeart, mdiHeartOutline } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
 import { timetableDisplayName, timetableSubtitle } from '../lib/util';
+import { TIMETABLE_PICKER } from '../lib/timetablePicker';
+import type { Schedule } from '../types';
 
-const props = defineProps({
-  timetable: {
-    type: Object,
-    required: true,
-  },
-  subtitle: {
-    type: Boolean,
-    default: false,
-  },
-});
+const props = defineProps<{ timetable: Schedule; subtitle?: boolean }>();
 
-/* provided by the custom timetable dialog: rows add the timetable instead of opening it */
-const picker = inject('timetablePicker', undefined);
+const picker = inject(TIMETABLE_PICKER, undefined);
 
 const splus = useSplusStore();
 

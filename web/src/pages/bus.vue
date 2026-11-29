@@ -54,16 +54,17 @@
   </v-container>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import dayjs from '../lib/dayjs';
 import { useBusStore } from '../stores/bus';
+import type { BusDeparture } from '../types';
 
 const bus = useBusStore();
 const { departures, lastUpdated } = storeToRefs(bus);
 
-const directions = ['exerToFh', 'fhToExer'];
+const directions = ['exerToFh', 'fhToExer'] as const;
 const directionLabel = {
   exerToFh: 'Exer zu Fachhochschule',
   fhToExer: 'Fachhochschule zu Exer',
@@ -73,7 +74,7 @@ const directionLabel = {
 function refresh() {
   if (document.visibilityState === 'visible') bus.load();
 }
-let refreshTimer;
+let refreshTimer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
   bus.load();
   refreshTimer = setInterval(refresh, 60000);
@@ -84,23 +85,23 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', refresh);
 });
 
-const relativeDate = (str) => dayjs(str).fromNow();
-const absoluteDate = (str) => dayjs(str).format('HH:mm');
-const formatTime = (str) => dayjs(str).format('HH:mm:ss');
-const minutesUntilDate = (str) => dayjs(str).diff(dayjs(), 'minutes');
-const SOON_CHIP = { color: 'accent', variant: 'flat' };
-const departsSoon = (date) => {
+const relativeDate = (date: string) => dayjs(date).fromNow();
+const absoluteDate = (date: string) => dayjs(date).format('HH:mm');
+const formatTime = (time: number) => dayjs(time).format('HH:mm:ss');
+const minutesUntilDate = (date: string) => dayjs(date).diff(dayjs(), 'minutes');
+const SOON_CHIP = { color: 'accent', variant: 'flat' } as const;
+const departsSoon = (date: string) => {
   const minutes = minutesUntilDate(date);
   return minutes >= 0 && minutes <= 5;
 };
 
-function departureLabel(date) {
+function departureLabel(date: string) {
   const minutes = minutesUntilDate(date);
   if (minutes < 0) return relativeDate(date);
   return minutes === 0 ? 'jetzt' : `in ${minutes} min`;
 }
 
-function removePastDepartures(departures) {
+function removePastDepartures(departures: BusDeparture[] | undefined) {
   // remove all departures older than 10 minutes ago
   return departures
     ? departures.filter((dep) => minutesUntilDate(dep.date) > -10)

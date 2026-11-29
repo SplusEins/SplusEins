@@ -19,6 +19,7 @@ import type {
   CalendarEvent,
   CustomTimetable,
   Event,
+  Lecture,
   Schedule,
   Timetable,
 } from '../types';
@@ -151,8 +152,8 @@ export async function loadEvents(
  */
 export async function loadUniqueLectures(
   timetable: Schedule,
-): Promise<Event[]> {
-  return (await apiGet<Event[]>(`/api/splus/${timetable.id}/lectures`)) ?? [];
+): Promise<Lecture[]> {
+  return (await apiGet<Lecture[]>(`/api/splus/${timetable.id}/lectures`)) ?? [];
 }
 
 /* all timetables of the Ostfalia, they do not change while the app runs */

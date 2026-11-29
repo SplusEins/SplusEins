@@ -18,6 +18,8 @@ export default defineConfig(
     // allows <script lang="ts"> in components
     files: ['**/*.vue'],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
+    // TypeScript already reports undefined names, also of global types
+    rules: { 'no-undef': 'off' },
   },
   prettier,
   {

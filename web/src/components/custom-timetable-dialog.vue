@@ -90,29 +90,28 @@
   </v-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, defineAsyncComponent, provide, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { mdiArrowLeft, mdiClose, mdiPlus } from '@mdi/js';
 import { courseCount, customTimetableToRoute, uniq } from '../lib/util';
 import { useSplusStore, loadUniqueLectures } from '../stores/splus';
 import { useAppStore } from '../stores/app';
+import { TIMETABLE_PICKER } from '../lib/timetablePicker';
 import TimetableSearch from './timetable-search.vue';
+import type { CustomTimetable, Lecture, Schedule } from '../types';
 
 // loaded when the dialog is opened for the first time
 const CourseMultiselect = defineAsyncComponent(
   () => import('./course-multiselect.vue'),
 );
 
-const props = defineProps({
+const props = defineProps<{
   /* custom timetable to edit, or one without label to start a new one from - leave empty to start empty */
-  customSchedule: {
-    type: Object,
-    default: () => undefined,
-  },
-});
+  customSchedule?: CustomTimetable;
+}>();
 /* v-model: whether the dialog is open */
-const dialogOpen = defineModel({ type: Boolean, default: false });
+const dialogOpen = defineModel<boolean>({ default: false });
 
 const router = useRouter();
 const splus = useSplusStore();
@@ -122,20 +121,22 @@ const maxSchedules = 8;
 
 /* user data */
 const selectedName = ref('');
-const selectedSchedules = ref([]);
-const selectedCourses = ref([]);
+const selectedSchedules = ref<Schedule[]>([]);
+const selectedCourses = ref<string[]>([]);
 const query = ref('');
 const addingPlan = ref(false);
-const openedSchedules = ref([]);
+const openedSchedules = ref<string[]>([]);
 /* lectures (events) of the selected timetables: { timetable id: [lecture] } */
-const lectures = ref({});
+const lectures = ref<Partial<Record<string, Lecture[]>>>({});
 const valid = ref(false);
 
 const isNew = computed(() => !props.customSchedule?.label);
 const saveable = computed(
   () => valid.value && selectedCourses.value.length > 0,
 );
-const allLectures = computed(() => Object.values(lectures.value).flat());
+const allLectures = computed(() =>
+  Object.values(lectures.value).flatMap((list) => list ?? []),
+);
 const loading = computed(() =>
   selectedSchedules.value.some(({ id }) => !lectures.value[id]),
 );
@@ -144,15 +145,15 @@ const adding = computed(
 );
 const title = computed(() => {
   if (addingPlan.value) return 'Plan hinzufügen';
-  return isNew.value ? 'Neuer Plan' : props.customSchedule.label;
+  return props.customSchedule?.label || 'Neuer Plan';
 });
 const selectedIds = computed(() => selectedSchedules.value.map(({ id }) => id));
 
 const rules = {
-  required: (value) => !!value || 'Pflichtfeld',
-  uniqueScheduleLabel: (value) =>
+  required: (value: string) => !!value || 'Pflichtfeld',
+  uniqueScheduleLabel: (value: string) =>
     !splus.timetableIds.includes(value) || 'Bereits vergeben',
-  uniqueCustomScheduleLabel: (value) =>
+  uniqueCustomScheduleLabel: (value: string) =>
     value === props.customSchedule?.label ||
     !splus.customTimetableLabels.includes(value) ||
     'Bereits vergeben',
@@ -160,7 +161,7 @@ const rules = {
 
 /* "Mein Plan", or "Mein Plan 2" etc. if that is taken */
 function defaultName() {
-  const taken = (name) =>
+  const taken = (name: string) =>
     splus.customTimetableLabels.includes(name) ||
     splus.timetableIds.includes(name);
   let name = 'Mein Plan';
@@ -169,9 +170,9 @@ function defaultName() {
 }
 
 /* adds the timetable and loads its courses */
-async function addSchedule(schedule) {
+async function addSchedule(schedule: Schedule) {
   selectedSchedules.value.push(schedule);
-  let loaded = [];
+  let loaded: Lecture[] = [];
   try {
     loaded = await loadUniqueLectures(schedule);
   } catch (error) {
@@ -186,7 +187,7 @@ async function addSchedule(schedule) {
 }
 
 /* chosen in the search: adds it with all its courses and shows them */
-async function pickSchedule(schedule) {
+async function pickSchedule(schedule: Schedule) {
   query.value = '';
   addingPlan.value = false;
   if (selectedSchedules.value.includes(schedule)) return;
@@ -196,9 +197,9 @@ async function pickSchedule(schedule) {
   const ids = (lectures.value[schedule.id] ?? []).map(({ id }) => id);
   selectedCourses.value = uniq([...selectedCourses.value, ...ids]);
 }
-provide('timetablePicker', { selectedIds, add: pickSchedule });
+provide(TIMETABLE_PICKER, { selectedIds, add: pickSchedule });
 
-function removeSchedule(schedule) {
+function removeSchedule(schedule: Schedule) {
   selectedSchedules.value = selectedSchedules.value.filter(
     (selected) => selected !== schedule,
   );
@@ -215,14 +216,14 @@ function removeSchedule(schedule) {
 function save() {
   dialogOpen.value = false;
 
-  const customSchedule = {
+  const customSchedule: CustomTimetable = {
     id: selectedIds.value,
     label: selectedName.value,
     whitelist: uniq(selectedCourses.value),
   };
   const route = customTimetableToRoute(customSchedule);
 
-  if (isNew.value) {
+  if (isNew.value || !props.customSchedule) {
     router.push(route);
   } else {
     splus.replaceCustomSchedule(props.customSchedule, customSchedule);
@@ -233,11 +234,11 @@ function save() {
 /**
  * Load the state from the passed schedule.
  */
-async function load() {
-  selectedName.value = props.customSchedule.label || defaultName();
+async function load(customSchedule: CustomTimetable) {
+  selectedName.value = customSchedule.label || defaultName();
 
   await Promise.all(
-    props.customSchedule.id
+    customSchedule.id
       .map((id) => splus.getTimetableById(id))
       // timetables which do not exist anymore
       .filter((schedule) => schedule !== undefined)
@@ -251,7 +252,7 @@ async function load() {
     openedSchedules.value = selectedIds.value;
   } else {
     // without courses which do not exist anymore
-    selectedCourses.value = props.customSchedule.whitelist.filter((id) =>
+    selectedCourses.value = customSchedule.whitelist.filter((id) =>
       loadedIds.includes(id),
     );
   }
@@ -274,7 +275,7 @@ watch(dialogOpen, () => {
   if (!dialogOpen.value) {
     reset();
   } else if (props.customSchedule) {
-    load();
+    load(props.customSchedule);
   } else {
     selectedName.value = defaultName();
   }

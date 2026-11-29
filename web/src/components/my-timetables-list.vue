@@ -19,7 +19,7 @@
   </v-list>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useSplusStore } from '../stores/splus';
 import { courseCount, customTimetableToRoute } from '../lib/util';
 import TimetableListItem from './timetable-list-item.vue';

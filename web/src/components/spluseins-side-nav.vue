@@ -18,7 +18,7 @@
   </v-navigation-drawer>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useUiStore } from '../stores/ui';
 import { useSplusStore } from '../stores/splus';
