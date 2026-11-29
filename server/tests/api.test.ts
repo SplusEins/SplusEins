@@ -51,7 +51,7 @@ describe('splus', () => {
     expect(response.headers['cache-control']).toBe('public, max-age=300');
     await request(app)
       .get(url)
-      .set('If-None-Match', response.headers.etag)
+      .set('If-None-Match', String(response.headers.etag))
       .expect(304);
   });
 

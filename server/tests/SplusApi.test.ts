@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { TimetableRequest } from '../model/SplusEinsModel';
+import type { TimetableRequest } from '../model/SplusEinsModel';
 import { fixture, FIXTURE_WEEK, mockFetch } from './helpers';
 
-type SplusApi = typeof import('../lib/SplusApi.js');
+import type * as SplusApi from '../lib/SplusApi';
 
 const request = (id: string): TimetableRequest => ({
   id,
@@ -15,7 +15,7 @@ const request = (id: string): TimetableRequest => ({
 });
 
 describe('Test SplusApi', () => {
-  let splusApi: SplusApi;
+  let splusApi: typeof SplusApi;
 
   beforeEach(async () => {
     mockFetch(async () => new Response(fixture('graphical.html')));
@@ -60,7 +60,7 @@ describe('Test SplusApi', () => {
         ),
     );
     const { events } = await splusApi.getEvents([request('a')], [FIXTURE_WEEK]);
-    expect(events[0].title).toBe('Zeile B & C & D');
+    expect(events[0]?.title).toBe('Zeile B & C & D');
   });
 
   it('should add the rooms with their maps', async () => {
@@ -71,8 +71,8 @@ describe('Test SplusApi', () => {
     const {
       events: [event],
     } = await splusApi.getEvents([request('a')], [FIXTURE_WEEK]);
-    expect(event.location).toBe('A012, X1');
-    expect(event.rooms).toEqual([
+    expect(event?.location).toBe('A012, X1');
+    expect(event?.rooms).toEqual([
       { name: 'A012', url: expect.stringContaining('indoorequal.org') },
       { name: 'X1' },
     ]);

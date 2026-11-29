@@ -7,16 +7,13 @@ import globals from 'globals';
 export default defineConfig(
   { ignores: ['dist/', 'assets/'] },
   js.configs.recommended,
-  tseslint.configs.recommendedTypeChecked,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
       globals: globals.node,
       parserOptions: { projectService: true },
     },
-  },
-  {
-    files: ['**/*.mjs'],
-    extends: [tseslint.configs.disableTypeChecked],
   },
   prettier,
   {
@@ -29,6 +26,20 @@ export default defineConfig(
       '@typescript-eslint/no-explicit-any': 'warn',
       // async handlers without await are fine, they still return a promise
       '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        { allowNumber: true },
+      ],
+      // `||` on strings deliberately treats '' as missing
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } },
+      ],
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreArrowShorthand: true },
+      ],
     },
   },
   {

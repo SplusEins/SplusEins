@@ -1,4 +1,4 @@
-import { ParsedLecture } from './SplusModel';
+import type { ParsedLecture } from './SplusModel';
 import { config } from '../config';
 import { shortHash } from '../lib/shortHash';
 import type { Event, MensaAddress, MensaOpening, MensaPrice } from './api';
@@ -44,7 +44,9 @@ function censorOrganiserName(name: string): string {
         .trim()
         .split(/\s+/)
         .map((word) =>
-          ACADEMIC_TITLES.test(word) || word.length < 3 ? word : word[0] + '.',
+          ACADEMIC_TITLES.test(word) || word.length < 3
+            ? word
+            : `${word.charAt(0)}.`,
         )
         .join(' '),
     )
