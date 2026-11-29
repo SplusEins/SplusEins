@@ -169,10 +169,7 @@ const EURO = new Intl.NumberFormat('de-DE', {
 
 function labelClass(lane) {
   if (isSide(lane)) return 'text-body-medium';
-  return [
-    'text-label-medium',
-    lane === 'Aktion' ? 'text-primary' : 'text-medium-emphasis',
-  ];
+  return 'text-label-medium text-medium-emphasis';
 }
 
 const meals = computed(() =>
