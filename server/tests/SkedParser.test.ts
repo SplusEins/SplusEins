@@ -180,6 +180,28 @@ describe('Test SkedParser', () => {
     });
   });
 
+  it('should not count holiday notes of Maschinenbau', () => {
+    const html =
+      '<table><tr><td></td><td>Mo, 21.12.2026</td></tr>' +
+      '<tr><td>20:00</td><td>23.12. Weihnachtsferien (vorlesungsfrei), ' +
+      '24.12. Heiligabend</td></tr>' +
+      '<tr><td>21:00</td><td></td></tr></table>';
+    expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
+      lectures: [],
+      skipped: [],
+    });
+  });
+
+  it('should drop Gesundheitswesen entries without a title', () => {
+    const html =
+      '<table><tr><td>Mo, 09.11.2026</td></tr>' +
+      '<tr><td>8:15 - 9:45 Uhr<br>.</td></tr></table>';
+    expect(parseSkedGraphical(html, 'Gesundheitswesen')).toEqual({
+      lectures: [],
+      skipped: [],
+    });
+  });
+
   it('should keep Gesundheitswesen entries with only a time and a title', () => {
     const html =
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
