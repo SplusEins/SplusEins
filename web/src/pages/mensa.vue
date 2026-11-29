@@ -4,11 +4,11 @@
       <template #activator="{ props }">
         <v-btn
           v-bind="props"
-          variant="tonal"
+          variant="text"
           color="primary"
           rounded="xl"
           size="large"
-          class="text-title-large"
+          class="text-title-large px-2 ms-n2"
           :prepend-icon="mdiMapMarker"
           :append-icon="mdiMenuDown"
         >
@@ -65,16 +65,16 @@
       </v-btn>
     </v-btn-toggle>
 
-    <v-alert v-if="mensa.plans && dayPlans.length === 0" type="info">
-      Aktuell sind keine Pläne verfügbar.
-    </v-alert>
-
-    <div
-      v-else
-      class="ga-3"
-      :style="`display: grid; align-items: start; grid-template-columns: repeat(${mdAndUp ? DESKTOP_DAYS : 1}, minmax(0, 1fr))`"
+    <empty-hint
+      v-if="mensa.plans && dayPlans.length === 0"
+      :icon="mdiFoodOffOutline"
+      class="py-4"
     >
-      <mensa-dayplan v-for="plan in days" :key="plan.date" :plan="plan" />
+      Aktuell sind keine Pläne verfügbar.
+    </empty-hint>
+
+    <div v-else class="days ga-3 pb-2" :class="{ 'days-row': mdAndUp }">
+      <mensa-dayplan v-for="plan in dayPlans" :key="plan.date" :plan="plan" />
     </div>
   </v-container>
 </template>
@@ -82,18 +82,22 @@
 <script setup>
 import { computed, onMounted } from 'vue';
 import { useDisplay } from 'vuetify';
-import { mdiMapMarker, mdiMenuDown, mdiOpenInNew } from '@mdi/js';
+import {
+  mdiFoodOffOutline,
+  mdiMapMarker,
+  mdiMenuDown,
+  mdiOpenInNew,
+} from '@mdi/js';
 import { DIET_ICONS } from '../lib/mensa';
 import { useMensaStore } from '../stores/mensa';
 import MensaDayplan from '../components/mensa-dayplan.vue';
+import EmptyHint from '../components/empty-hint.vue';
 
 const DIETS = [
   { value: 'all', title: 'Alle' },
   { value: 'vegetarian', title: 'Vegetarisch', icon: DIET_ICONS.Vegetarisch },
   { value: 'vegan', title: 'Vegan', icon: DIET_ICONS.Vegan },
 ];
-
-const DESKTOP_DAYS = 5;
 
 const mensa = useMensaStore();
 
@@ -102,9 +106,17 @@ onMounted(() => mensa.load());
 const { mdAndUp } = useDisplay();
 
 const dayPlans = computed(() => mensa.selectedPlan?.dayPlans ?? []);
-
-/* desktop shows the next days in one row */
-const days = computed(() =>
-  mdAndUp.value ? dayPlans.value.slice(0, DESKTOP_DAYS) : dayPlans.value,
-);
 </script>
+
+<style scoped>
+.days {
+  display: grid;
+  align-items: start;
+}
+/* desktop shows all days in one row and scrolls if they do not fit */
+.days-row {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  overflow-x: auto;
+}
+</style>
