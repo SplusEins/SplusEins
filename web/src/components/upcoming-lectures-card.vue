@@ -70,6 +70,9 @@
                   <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
                   {{ event.location }}
                 </v-list-item-subtitle>
+                <v-list-item-subtitle v-if="event.origin">
+                  {{ event.origin }}
+                </v-list-item-subtitle>
               </div>
             </div>
           </v-list-item>
@@ -110,8 +113,8 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { planColor, useSplusStore } from '../stores/splus';
-import { relativeDay } from '../lib/util';
-import { planLink } from '../lib/plans';
+import { relativeDay, timetableDisplayName } from '../lib/util';
+import { planLink, timetablesOf } from '../lib/plans';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
@@ -150,6 +153,11 @@ const events = computed(() => {
       return {
         ...event,
         agendaEvent: event,
+        // the timetables the event is in, unless the plan is just that one
+        origin: timetablesOf(event.sources)
+          .map((timetable) => timetableDisplayName(timetable))
+          .filter((name) => name !== event.plan.name)
+          .join(', '),
         key: `${event.name}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,

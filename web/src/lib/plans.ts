@@ -105,6 +105,14 @@ export function planKey(plan: Plan): string {
 }
 
 /* a link to the plan, e.g. for chips */
+/* the timetables with these ids, e.g. those an event is in */
+export function timetablesOf(ids: string[] = []) {
+  return ids.flatMap((id) => {
+    const timetable = TIMETABLES_BY_ID.get(id);
+    return timetable ? [timetable] : [];
+  });
+}
+
 export function planLink(plan: Plan, maxLength = Infinity) {
   return { name: planDisplayName(plan, maxLength), route: planRoute(plan) };
 }
