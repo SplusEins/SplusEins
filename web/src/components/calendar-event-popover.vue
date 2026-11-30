@@ -15,7 +15,34 @@
               size="10"
               class="mr-1 mb-1"
             />
-            {{ event.plan?.name ?? splus.scheduleDisplayName() }}
+            {{ planName }}
+            <template v-if="otherOrigins.length > 0">
+              ·
+              <template
+                v-for="(timetable, i) in otherOrigins"
+                :key="timetable.id"
+                >{{ i > 0 ? ', ' : ''
+                }}<router-link
+                  :to="planRoute({ sources: [{ id: timetable.id }] })"
+                  class="text-medium-emphasis"
+                  @click="open = false"
+                  >{{ timetableDisplayName(timetable) }}</router-link
+                ></template
+              >
+            </template>
+            <template v-else-if="ostfaliaUrl">
+              ·
+              <a
+                :href="ostfaliaUrl"
+                target="_blank"
+                rel="nofollow noopener"
+                class="text-medium-emphasis"
+                >bei der Ostfalia<v-icon
+                  :icon="mdiOpenInNew"
+                  size="x-small"
+                  class="ml-1"
+              /></a>
+            </template>
           </div>
           <div class="text-title-large text-wrap">{{ event.name }}</div>
         </div>
@@ -155,11 +182,12 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useSplusStore } from '../stores/splus';
-import { relativeDay } from '../lib/util';
+import { relativeDay, timetableDisplayName } from '../lib/util';
 import {
   includesCourse,
   planKey,
   planRoute,
+  timetablesOf,
   withoutCourse,
 } from '../lib/plans';
 import { useNow } from '../lib/now';
@@ -191,6 +219,23 @@ const day = computed(() =>
     .filter(Boolean)
     .join(', '),
 );
+
+const planName = computed(
+  () => props.event?.plan?.name ?? splus.scheduleDisplayName(),
+);
+/* the timetables the event is in, unless the plan is just that one */
+const otherOrigins = computed(() =>
+  timetablesOf(props.event?.sources).filter(
+    (timetable) => timetableDisplayName(timetable) !== planName.value,
+  ),
+);
+/* the timetable on the website of the Ostfalia, if the plan is just that one */
+const ostfaliaUrl = computed(() => {
+  const [timetable, ...others] = timetablesOf(props.event?.sources);
+  return timetable && others.length === 0 && otherOrigins.value.length === 0
+    ? timetable.timetablePath
+    : undefined;
+});
 
 /* the open plan, the agenda has none */
 const openPlan = computed(() =>
