@@ -48,12 +48,16 @@
               :style="{ width: '3px', background: event.color }"
             />
             <div>
-              <div
+              <v-chip
                 v-if="event.running"
-                class="text-label-medium font-weight-bold text-primary"
+                color="accent"
+                variant="flat"
+                size="small"
+                :label="false"
+                class="tabular-nums font-weight-bold my-1"
               >
                 Jetzt · noch {{ event.end.diff(now, 'minute') }} min
-              </div>
+              </v-chip>
               <v-list-item-title
                 class="text-wrap text-body-large font-weight-medium"
               >

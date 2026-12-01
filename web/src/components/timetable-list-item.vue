@@ -1,13 +1,11 @@
 <template>
   <v-list-item
     :to="picker ? undefined : timetable.route"
+    :title="timetable.label"
     :subtitle="subtitle ? timetableSubtitle(timetable) : undefined"
     :disabled="selected"
     @click="picker?.add(timetable)"
   >
-    <template #title>
-      <span class="text-wrap">{{ timetable.label }}</span>
-    </template>
     <template #append>
       <v-btn
         v-if="!picker"
