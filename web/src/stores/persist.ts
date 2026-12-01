@@ -5,7 +5,9 @@ import type { Pinia } from 'pinia';
 import { useUiStore } from './ui';
 import { subscriptionKey, useSplusStore } from './splus';
 import { useMensaStore } from './mensa';
+import { locationByKey } from '../lib/locations';
 import type { AnyTimetable, CustomTimetable, Schedule } from '../types';
+import type { Diet } from '../lib/mensa';
 
 interface SavedSplus {
   customSchedules?: Record<string, CustomTimetable>;
@@ -23,9 +25,9 @@ interface SavedSplus18 {
 /* the saved data may be of any older version, or broken */
 interface SavedState {
   version?: number;
-  ui?: { isDark?: boolean; hasSeenDisclaimer?: boolean };
+  ui?: { isDark?: boolean; hasSeenDisclaimer?: boolean; location?: string };
   splus?: SavedSplus;
-  mensa?: { location?: string; chosenLocation?: string };
+  mensa?: { diet?: Diet };
 }
 
 const errorMessage = (error: unknown) =>
@@ -82,11 +84,11 @@ export function persistStores(pinia: Pinia) {
 
   // restore
   const saved = readSavedState();
-  ui.$patch(saved.ui ?? {});
-  // older versions saved 'wf' even if nothing was chosen, other locations were chosen
-  const { location, ...savedMensa } = saved.mensa ?? {};
-  if (location && location !== 'wf') savedMensa.chosenLocation ??= location;
-  mensa.$patch(savedMensa);
+  const { location, ...savedUi } = saved.ui ?? {};
+  ui.$patch(savedUi);
+  ui.location = locationByKey(location)?.key ?? null;
+  const { diet } = saved.mensa ?? {};
+  if (diet) mensa.$patch({ diet });
   // broken saved timetables must not break the app
   try {
     if (saved.version === 18 && saved.splus) {
@@ -108,6 +110,7 @@ export function persistStores(pinia: Pinia) {
     ui: {
       isDark: ui.isDark,
       hasSeenDisclaimer: ui.hasSeenDisclaimer,
+      location: ui.location,
     },
     splus: {
       customSchedules: splus.customSchedules,
@@ -115,7 +118,6 @@ export function persistStores(pinia: Pinia) {
       subscribedKey: splus.subscribedKey,
     },
     mensa: {
-      chosenLocation: mensa.chosenLocation,
       diet: mensa.diet,
     },
   });
