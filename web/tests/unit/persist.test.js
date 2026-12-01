@@ -175,6 +175,21 @@ describe('persistStores', () => {
     expect(useUiStore(pinia).isDark).toBe(false);
   });
 
+  it('restores the location and drops unknown ones', () => {
+    stubLocalStorage({
+      [STORAGE_KEY]: JSON.stringify({ version: 19, ui: { location: 'sz' } }),
+    });
+    persistStores(pinia);
+    expect(useUiStore(pinia).location).toBe('sz');
+
+    pinia = createPinia();
+    stubLocalStorage({
+      [STORAGE_KEY]: JSON.stringify({ version: 19, ui: { location: 'xy' } }),
+    });
+    persistStores(pinia);
+    expect(useUiStore(pinia).location).toBeNull();
+  });
+
   it('saves changes of the selected values', async () => {
     const items = stubLocalStorage();
     persistStores(pinia);
@@ -184,7 +199,7 @@ describe('persistStores', () => {
     expect(saved(items)).toEqual(
       expect.objectContaining({
         version: 19,
-        ui: { isDark: true, hasSeenDisclaimer: false },
+        ui: { isDark: true, hasSeenDisclaimer: false, location: null },
         splus: expect.objectContaining({
           favoriteIds: [timetable.id],
           subscribedKey: timetable.id,

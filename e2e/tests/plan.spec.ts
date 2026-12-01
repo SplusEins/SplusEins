@@ -7,7 +7,8 @@ test.beforeEach(async ({ page }) => {
 
 async function openPlan(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Verstanden' }).click();
+  await page.getByRole('radio', { name: 'Suderburg' }).check();
+  await page.getByRole('button', { name: 'Weiter' }).click();
   await page
     .getByRole('main')
     .getByRole('textbox', { name: 'Plan suchen' })

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useMensaStore } from '../../src/stores/mensa';
-import { useSplusStore } from '../../src/stores/splus';
+import { useUiStore } from '../../src/stores/ui';
 import { matchesDiet, sortMeals, splitMealName } from '../../src/lib/mensa';
 
 const dayPlan = (date) => ({ date, meals: [{ name: `Essen am ${date}` }] });
@@ -46,22 +46,15 @@ describe('mensa store', () => {
     expect(mensa.getNextAvailablePlan.date).toBe('2026-11-10');
   });
 
-  it('uses the selected location', () => {
+  it('uses the mensa of the location', () => {
     vi.useFakeTimers({ now: new Date(2026, 10, 10, 12) });
-    mensa.setLocation('sz');
+    useUiStore().setLocation('sz');
+    expect(mensa.selectedPlan.key).toBe('sz');
     expect(mensa.getNextAvailablePlan.date).toBe('2026-11-12');
   });
 
-  it('uses the first mensa if the selected one is missing', () => {
-    vi.useFakeTimers({ now: new Date(2026, 10, 10, 12) });
-    mensa.setLocation('sud');
-    expect(mensa.selectedPlan.key).toBe('wf');
-  });
-
-  it('uses the mensa of the saved faculty until one is chosen', () => {
-    useSplusStore().favoriteIds = ['k_ap_1_ws26'];
-    expect(mensa.selectedPlan.key).toBe('sz');
-    mensa.setLocation('wf');
+  it('uses the first mensa if the one of the location is missing', () => {
+    useUiStore().setLocation('sud');
     expect(mensa.selectedPlan.key).toBe('wf');
   });
 

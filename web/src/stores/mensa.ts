@@ -3,7 +3,7 @@ import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
 import { relativeDay } from '../lib/util';
 import { useAppStore } from './app';
-import { useSplusStore } from './splus';
+import { useUiStore } from './ui';
 import type { Diet } from '../lib/mensa';
 import type { Mensa, MensaDayPlan, MensaMeal } from '../types';
 
@@ -17,10 +17,6 @@ export const useMensaStore = defineStore('mensa', {
      */
     plans: null as Mensa[] | null,
     /**
-     * key of the mensa chosen by the user, e.g. 'wf', or null to choose by faculty
-     */
-    chosenLocation: null as string | null,
-    /**
      * meals to show: 'all', 'vegetarian' or 'vegan'
      */
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Pinia infers the state type from it
@@ -28,16 +24,12 @@ export const useMensaStore = defineStore('mensa', {
   }),
   getters: {
     /**
-     * The chosen mensa, else the one of the first saved faculty, else the first one.
+     * The mensa of the user's location, else the first one.
      */
     selectedPlan(state): Mensa | undefined {
-      const faculty = useSplusStore().savedFaculties[0];
+      const location = useUiStore().location;
       return (
-        state.plans?.find((plan) => plan.key === state.chosenLocation) ??
-        state.plans?.find(
-          (plan) => faculty !== undefined && plan.faculties.includes(faculty),
-        ) ??
-        state.plans?.[0]
+        state.plans?.find((plan) => plan.key === location) ?? state.plans?.[0]
       );
     },
     getNextAvailablePlan(): NextPlan {
@@ -80,9 +72,6 @@ export const useMensaStore = defineStore('mensa', {
     },
   },
   actions: {
-    setLocation(location: string) {
-      this.chosenLocation = location;
-    },
     async load() {
       try {
         this.plans = await apiGet<Mensa[]>('/api/mensa');
