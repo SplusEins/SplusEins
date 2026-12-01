@@ -7,6 +7,15 @@
     @click="picker?.add(timetable)"
   >
     <template #append>
+      <v-chip
+        v-if="subtitle && otherLocation"
+        :prepend-icon="mdiMapMarkerOutline"
+        :aria-label="`Standort ${otherLocation.name}`"
+        size="small"
+        label
+      >
+        {{ otherLocation.short }}
+      </v-chip>
       <v-btn
         v-if="!picker"
         :icon="isFavorite ? mdiHeart : mdiHeartOutline"
@@ -24,8 +33,15 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue';
-import { mdiCheck, mdiHeart, mdiHeartOutline } from '@mdi/js';
+import {
+  mdiCheck,
+  mdiHeart,
+  mdiHeartOutline,
+  mdiMapMarkerOutline,
+} from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
+import { useUiStore } from '../stores/ui';
+import { locationByKey, locationOfFaculty } from '../lib/locations';
 import { timetableDisplayName, timetableSubtitle } from '../lib/util';
 import { TIMETABLE_PICKER } from '../lib/timetablePicker';
 import type { Schedule } from '../types';
@@ -41,4 +57,11 @@ const selected = computed(
 );
 const isFavorite = computed(() => splus.isFavoriteSchedule(props.timetable));
 const name = computed(() => timetableDisplayName(props.timetable));
+
+const ui = useUiStore();
+/* the location of the timetable if it is not the user's */
+const otherLocation = computed(() => {
+  const key = locationOfFaculty(props.timetable.faculty);
+  return key !== ui.location ? locationByKey(key) : undefined;
+});
 </script>
