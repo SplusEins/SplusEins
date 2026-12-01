@@ -15,14 +15,24 @@
       :timetable="schedule"
       subtitle
     />
-    <slot />
+    <v-list-item
+      :prepend-icon="mdiPlus"
+      base-color="primary"
+      title="Eigenen Plan zusammenstellen"
+      @click="customTimetableDialogOpen = true"
+    />
+    <custom-timetable-dialog v-model="customTimetableDialogOpen" />
   </v-list>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+import { mdiPlus } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
 import { courseCount, customTimetableToRoute } from '../lib/util';
 import TimetableListItem from './timetable-list-item.vue';
+import CustomTimetableDialog from './custom-timetable-dialog.vue';
 
 const splus = useSplusStore();
+const customTimetableDialogOpen = ref(false);
 </script>

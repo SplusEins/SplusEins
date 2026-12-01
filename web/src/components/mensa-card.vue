@@ -29,7 +29,10 @@
           <div class="text-body-small text-medium-emphasis">
             {{ item.lane }}
           </div>
-          <div>{{ item.title }}</div>
+          <div class="d-flex ga-4">
+            <div class="flex-1-1">{{ item.title }}</div>
+            <div class="font-weight-medium tabular-nums">{{ item.price }}</div>
+          </div>
           <div v-if="item.sides" class="text-body-small text-medium-emphasis">
             {{ item.sides }}
           </div>
@@ -64,7 +67,12 @@
 import { computed, ref } from 'vue';
 import { mdiChevronRight, mdiFoodOffOutline, mdiMenuDown } from '@mdi/js';
 import { useMensaStore } from '../stores/mensa';
-import { isMainDish, matchesDiet, splitMealName } from '../lib/mensa';
+import {
+  formatPrice,
+  isMainDish,
+  matchesDiet,
+  splitMealName,
+} from '../lib/mensa';
 import type { Diet } from '../lib/mensa';
 import SelectDialog from './select-dialog.vue';
 import EmptyHint from './empty-hint.vue';
@@ -83,6 +91,10 @@ const mensaMenus = computed(() =>
       (meal) =>
         isMainDish(meal.lane) && matchesDiet(mensa.diet, meal.categories),
     )
-    .map((meal) => ({ lane: meal.lane, ...splitMealName(meal.name) })),
+    .map((meal) => ({
+      lane: meal.lane,
+      price: formatPrice(meal.price.student),
+      ...splitMealName(meal.name),
+    })),
 );
 </script>
