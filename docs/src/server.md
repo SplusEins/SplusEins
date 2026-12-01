@@ -108,14 +108,17 @@ Mensen, die nicht geladen werden konnten, fehlen in der Antwort. Konnte keine Me
 
 ## Bus
 
-Der Endpunkt zum Abfragen des Bus-Plans befindet sich in der Datei `controller/bus.ts`.
+Der Endpunkt zum Abfragen der Abfahrten von Bus und Bahn befindet sich in der Datei `controller/bus.ts`, die Haltestellen in `assets/busLocations.ts`: je Standort der Campus und die Ziele. Die Daten werden mit Hilfe des Motis-Clients und der Transitous-API abgerufen.
 
-### GET `/bus`
+### GET `/bus/:location`
 
-**Parameter:** keine
+**Parameter:**
+
+- `location`: Key des Standorts (`wf`, `wob`, `sz`, `sud`)
 
 **Rückgabe:**
-Liefert einen Plan zurück der die 5 nächsten Abfahrten des Nahverkehrs in Wolfenbüttel zwischen den Standorten Exer (ID `de-DELFI_de:03158:599:0:1`) und Salzdahlumer Straße (ID `de-DELFI_de:03158:598:0:1`) enthält. Die Daten werden mit Hilfe des Motis-Clients und der Transitous-API abgerufen.
+Liefert die Abfahrten je Haltestelle, den Campus zuerst: vom Campus zu jedem Ziel und von jedem Ziel zum Campus, je Strecke die 5 nächsten Fahrten ohne Umstieg mit Abfahrt (inklusive Verspätung), Verspätung in Minuten, Ankunft, Linie, Verkehrsmittel und Ziel. Fußwege zu einer Haltestelle in der Nähe sind erlaubt, solange sie nicht länger dauern als die Fahrt, deren Name steht dann in `stop`. Endet die Fahrt an einer Haltestelle in der Nähe des Ziels, steht deren Name in `exitStop`. Rufbusse (Flexo) werden ausgelassen. Unbekannte Standorte liefern `404`.
+Die ID einer Haltestelle findet man über `https://api.transitous.org/api/v1/geocode?text=NAME&type=STOP`.
 
 ## News
 

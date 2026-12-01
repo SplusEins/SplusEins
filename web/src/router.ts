@@ -22,7 +22,7 @@ const routes = [
   {
     path: '/bus',
     component: () => import('./pages/bus.vue'),
-    meta: { title: 'Busplan' },
+    meta: { title: 'Bus & Bahn' },
   },
   {
     path: '/impressum',
