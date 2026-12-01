@@ -1,16 +1,17 @@
 import express from 'express';
 import { config } from '../config';
 import { cached } from '../lib/cache';
-import type { BusDepartures } from '../model/api';
+import type { BusDeparture, BusDepartures, BusStop } from '../model/api';
+import { BUS_LOCATIONS, type Stop } from '../assets/busLocations';
 
-import type { Journey } from '@motis-project/motis-fptf-client';
+import type { Journey, Leg } from '@motis-project/motis-fptf-client';
 import { createClient } from '@motis-project/motis-fptf-client';
 import { profile } from '@motis-project/motis-fptf-client/p/transitous';
 
 // create a client with Transitous profile (disable station enrichment to avoid import/path issues with db-hafas-stations)
 const motisClient = createClient(
   profile,
-  'spluseins.de/team@spluseins.de/05.11.25',
+  'spluseins.de/team@spluseins.de/30.11.26',
   { enrichStations: false },
 ); // in case of changes, adjust the version date accordingly
 
@@ -18,52 +19,111 @@ const CACHE_SECONDS = config.busCacheSeconds;
 
 const router = express.Router();
 
-router.get('/', async (req, res, next) => {
-  const motisOpts = {
-    results: 5,
+// e.g. 'Bus 420' => '420', 'RE2 (82812)' => 'RE2'
+const lineName = (name: string) =>
+  name.replace(/^Bus /, '').replace(/ \(\d+\)$/, '');
+
+// Flexo is an on-demand bus which has to be booked
+const ON_DEMAND = ['Flexo'];
+const RESULTS = 5;
+
+/* the stop of the ride if one walks there, not only to another platform */
+function walkedToStop(walk: Leg | undefined, ride: Leg) {
+  return walk?.walking && walk.origin?.name !== ride.origin?.name
+    ? ride.origin?.name
+    : undefined;
+}
+
+/* the stop to get off if one walks on from there */
+function walkedFromStop(walk: Leg | undefined, ride: Leg) {
+  return walk?.walking && walk.destination?.name !== ride.destination?.name
+    ? ride.destination?.name
+    : undefined;
+}
+
+const duration = ({ departure, arrival }: Leg) =>
+  departure && arrival ? Date.parse(arrival) - Date.parse(departure) : 0;
+
+/* only direct rides, walks between platforms or to a stop nearby are fine,
+   but not if one walks longer than one rides */
+function toDeparture({ legs }: Journey, to: string): BusDeparture | undefined {
+  const rides = legs.filter((leg) => !leg.walking && leg.line);
+  const [ride] = rides;
+  const [first] = legs;
+  const last = legs.at(-1);
+  const arrival = last?.arrival;
+  const walk = legs
+    .filter((leg) => leg.walking)
+    .reduce((sum, leg) => sum + duration(leg), 0);
+  if (
+    rides.length !== 1 ||
+    !ride?.line ||
+    ON_DEMAND.includes(ride.line.name) ||
+    ride.cancelled ||
+    !ride.departure ||
+    !arrival ||
+    walk > duration(ride)
+  ) {
+    return undefined;
+  }
+  return {
+    date: ride.departure,
+    delay: Math.round((ride.departureDelay ?? 0) / 60),
+    arrival,
+    line: lineName(ride.line.name),
+    mode: ride.line.mode ?? 'bus',
+    to,
+    stop: walkedToStop(first, ride),
+    exitStop: walkedFromStop(last, ride),
+  };
+}
+
+const byDate = (a: BusDeparture, b: BusDeparture) =>
+  Date.parse(a.date) - Date.parse(b.date);
+
+async function loadDepartures(from: Stop, to: Stop): Promise<BusDeparture[]> {
+  const { journeys } = await motisClient.journeys(from.id, to.id, {
+    // more than needed, because on-demand and cancelled rides are filtered
+    results: 2 * RESULTS,
+    transfers: 0,
     language: 'de',
     startWithWalking: false,
-  };
+  });
+  return journeys
+    .flatMap((journey) => toDeparture(journey, to.name) ?? [])
+    .sort(byDate)
+    .slice(0, RESULTS);
+}
 
-  const exer = 'de-DELFI_de:03158:599:0:1'; // await motisClient.locations('Wolfenbüttel Exer Süd')
-  const fh = 'de-DELFI_de:03158:598:0:1';
+/* departures from one stop to each destination, like the board at the stop */
+async function loadStop(from: Stop, destinations: Stop[]): Promise<BusStop> {
+  const departures: BusDeparture[] = [];
+  // one request after the other, Transitous answers 429 to parallel ones
+  for (const to of destinations) {
+    departures.push(...(await loadDepartures(from, to)));
+  }
+  return { name: from.name, departures: departures.sort(byDate) };
+}
+
+router.get('/:location', async (req, res, next) => {
+  const location = BUS_LOCATIONS.find(({ key }) => key === req.params.location);
+  if (!location) {
+    res.status(404).send('Standort existiert nicht');
+    return;
+  }
 
   try {
     const data = await cached(
-      'bus',
+      `bus-${location.key}`,
       CACHE_SECONDS,
       async (): Promise<BusDepartures> => {
-        console.log('bus cache miss for key bus');
-
-        const [exerToFh, fhToExer] = await Promise.all([
-          motisClient.journeys(exer, fh, motisOpts),
-          motisClient.journeys(fh, exer, motisOpts),
-        ]);
-        const extractDateAndLine = (journeys: Journey[]) =>
-          journeys
-            .map(({ legs }) => legs)
-            // only direct connections
-            .flatMap((legs) => (legs.length === 1 ? legs : []))
-            // walking-only journeys have no line
-            .flatMap((leg) =>
-              leg.line?.name
-                ? [
-                    {
-                      date: leg.departure,
-                      line: leg.line.name.replace('Bus ', ''),
-                    },
-                  ]
-                : [],
-            )
-            .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
-
-        return {
-          departures: {
-            exerToFh: extractDateAndLine(exerToFh.journeys),
-            fhToExer: extractDateAndLine(fhToExer.journeys),
-          },
-          lastUpdated: Date.now(),
-        };
+        console.log(`bus cache miss for key bus-${location.key}`);
+        const { campus, destinations } = location;
+        const stops = [await loadStop(campus, destinations)];
+        for (const destination of destinations) {
+          stops.push(await loadStop(destination, [campus]));
+        }
+        return { stops, lastUpdated: Date.now() };
       },
     );
 
