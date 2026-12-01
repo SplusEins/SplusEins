@@ -4,6 +4,8 @@ import dayjs from '../lib/dayjs';
 import { ApiError, apiGet } from '../lib/api';
 import TIMETABLES from '../assets/timetables.json';
 import { useAppStore } from './app';
+import { useUiStore } from './ui';
+import { locationOfFaculty } from '../lib/locations';
 import {
   isCustomTimetable,
   timetablePlan,
@@ -284,7 +286,8 @@ export const useSplusStore = defineStore('splus', {
     },
     /**
      * Timetables where every query word starts a word of label, faculty,
-     * degree or semester, those matching in the label first.
+     * degree or semester, those of the user's location first, then those
+     * matching in the label.
      */
     searchTimetables: () => (query: string) => {
       // skip "sem" or "semester" as in "3. Semester", but keep "se" for "SE"
@@ -300,9 +303,14 @@ export const useSplusStore = defineStore('splus', {
       };
       const inLabel = ({ label }: Schedule) =>
         Number(queryWords.some(matches(label)));
+      const { location } = useUiStore();
+      const atLocation = ({ faculty }: Schedule) =>
+        Number(locationOfFaculty(faculty) === location);
       return SCHEDULES.filter(({ label, faculty, degree, semester }) =>
         queryWords.every(matches(`${label} ${faculty} ${degree} ${semester}`)),
-      ).sort((a, b) => inLabel(b) - inLabel(a));
+      ).sort(
+        (a, b) => atLocation(b) - atLocation(a) || inLabel(b) - inLabel(a),
+      );
     },
     timetableIds: () => {
       return SCHEDULES.map(({ id }) => id);
