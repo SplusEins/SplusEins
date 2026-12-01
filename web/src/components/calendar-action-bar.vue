@@ -15,7 +15,7 @@
       :icon="mdiPencilOutline"
       :text="isCustomSchedule ? 'Bearbeiten' : 'Kurse auswählen'"
       color="primary"
-      variant="tonal"
+      variant="flat"
       @click="editTimetableDialogOpen = true"
     />
 
@@ -32,9 +32,9 @@
           @click="share()"
         />
         <v-list-item
-          :prepend-icon="mdiCalendarOutline"
-          title="Extern öffnen"
-          @click="openCalendarDialogOpen = true"
+          :prepend-icon="mdiCalendarSyncOutline"
+          title="Kalender abonnieren"
+          @click="subscribeSheetOpen = true"
         />
         <v-list-item
           v-if="isCustomSchedule"
@@ -60,12 +60,23 @@
         text="Löschen"
         @click="deleteTimetableDialogOpen = true"
       />
-      <responsive-icon-button
-        :breakpoint="$vuetify.display.lgAndUp"
-        :icon="mdiCalendarOutline"
-        text="Extern öffnen"
-        @click="openCalendarDialogOpen = true"
-      />
+      <v-menu location="bottom end">
+        <template #activator="{ props }">
+          <responsive-icon-button
+            v-bind="props"
+            :breakpoint="$vuetify.display.lgAndUp"
+            :icon="mdiCalendarSyncOutline"
+            text="Kalender abonnieren"
+          />
+        </template>
+        <v-card>
+          <calendar-subscribe-list
+            :timetable-ids="timetableIds"
+            :title-ids="titleIds"
+            @copy="copyLink"
+          />
+        </v-card>
+      </v-menu>
     </template>
 
     <custom-timetable-delete-dialog
@@ -78,12 +89,18 @@
       v-model="editTimetableDialogOpen"
       :custom-schedule="currentAsCustomSchedule"
     />
-    <copy-text-dialog v-model="shareDialogOpen" :text-to-copy="currentUrl()" />
-    <open-calendar-dialog
-      v-model="openCalendarDialogOpen"
-      :timetable-ids="timetableIds"
-      :title-ids="titleIds"
-    />
+    <v-snackbar v-model="linkCopied" :timeout="3000">
+      Link in die Zwischenablage kopiert
+    </v-snackbar>
+    <v-bottom-sheet v-if="isMobile" v-model="subscribeSheetOpen" inset>
+      <calendar-subscribe-list
+        :timetable-ids="timetableIds"
+        :title-ids="titleIds"
+        subheader="Kalender abonnieren"
+        @done="subscribeSheetOpen = false"
+        @copy="copyFromSheet"
+      />
+    </v-bottom-sheet>
   </div>
 </template>
 
@@ -99,12 +116,12 @@ import {
   mdiShareVariantOutline,
   mdiDeleteOutline,
   mdiPencilOutline,
-  mdiCalendarOutline,
+  mdiCalendarSyncOutline,
 } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
+import { useAppStore } from '../stores/app';
 import { isCustomTimetable } from '../lib/util';
-import CopyTextDialog from './copy-text-dialog.vue';
-import OpenCalendarDialog from './open-calendar-dialog.vue';
+import CalendarSubscribeList from './calendar-subscribe-list.vue';
 import ResponsiveIconButton from './responsive-icon-button.vue';
 import CustomTimetableDeleteDialog from './custom-timetable-delete-dialog.vue';
 import CustomTimetableDialog from './custom-timetable-dialog.vue';
@@ -122,9 +139,9 @@ const regularSchedule = computed(() =>
 const { mobile: isMobile } = useDisplay();
 
 const editTimetableDialogOpen = ref(false);
-const openCalendarDialogOpen = ref(false);
+const subscribeSheetOpen = ref(false);
 const deleteTimetableDialogOpen = ref(false);
-const shareDialogOpen = ref(false);
+const linkCopied = ref(false);
 
 const isFavorite = computed(
   () =>
@@ -166,7 +183,19 @@ async function share() {
       if (!(error instanceof Error && error.name === 'AbortError')) throw error;
     }
   } else {
-    shareDialogOpen.value = true;
+    copyLink(currentUrl());
   }
+}
+function copyLink(link: string) {
+  navigator.clipboard.writeText(link).then(
+    () => (linkCopied.value = true),
+    () => {
+      useAppStore().enqueueError('Link konnte nicht kopiert werden.');
+    },
+  );
+}
+function copyFromSheet(link: string) {
+  subscribeSheetOpen.value = false;
+  copyLink(link);
 }
 </script>

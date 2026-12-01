@@ -8,6 +8,10 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+  /* 1rem clips the descenders of Inter */
+  .v-list-item-subtitle {
+    line-height: 1.25rem;
+  }
   .v-btn:not(.v-btn--icon, .v-btn-group .v-btn, .v-bottom-navigation .v-btn) {
     border-radius: 8px;
   }

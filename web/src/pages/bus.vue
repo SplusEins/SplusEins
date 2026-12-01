@@ -100,7 +100,7 @@ onUnmounted(() => {
 
 const relativeDate = (date: string) => dayjs(date).fromNow();
 const absoluteDate = (date: string) => dayjs(date).format('HH:mm');
-const formatTime = (time: number) => dayjs(time).format('HH:mm:ss');
+const formatTime = (time: number) => dayjs(time).format('HH:mm');
 const minutesUntilDate = (date: string) => dayjs(date).diff(dayjs(), 'minutes');
 const SOON_CHIP = { color: 'accent', variant: 'flat' } as const;
 const departsSoon = (date: string) => {

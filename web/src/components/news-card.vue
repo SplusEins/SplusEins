@@ -1,7 +1,8 @@
 <template>
   <v-card>
     <v-card-title>Neuigkeiten</v-card-title>
-    <v-card-text>
+    <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
+    <v-card-text v-else>
       <template v-for="(section, idx) in sections" :key="section.title">
         <v-divider v-if="idx > 0" class="my-3" />
         <div v-if="section.title" class="text-body-large font-weight-semibold">
@@ -51,6 +52,7 @@ const splus = useSplusStore();
 
 const ostfaliaNews = ref<NewsElement[]>([]);
 const campus38News = ref<NewsElement[]>([]);
+const loading = ref(true);
 
 const sections = computed(() =>
   [
@@ -85,6 +87,7 @@ onMounted(async () => {
     loadNews('campus'),
     loadNews('campus38'),
   ]);
+  loading.value = false;
   emit(
     'loaded',
     sections.value.reduce((count, { items }) => count + items.length, 0),

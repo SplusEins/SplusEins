@@ -1,5 +1,5 @@
 <template>
-  <v-container class="pa-0 bg-surface">
+  <v-container class="pa-0 bg-surface" max-width="none">
     <timetable-search>
       <my-timetables-list>
         <v-list-item

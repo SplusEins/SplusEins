@@ -4,7 +4,7 @@
       right: () => splus.moveWeek(-1),
       left: () => splus.moveWeek(1),
     }"
-    fluid
+    max-width="none"
     class="pa-1 pa-md-3 position-relative"
   >
     <v-toolbar flat density="compact" color="transparent" class="mb-2">
@@ -27,7 +27,7 @@
           aria-label="Heute"
           @click="splus.showWeek()"
         />
-        <v-btn v-else variant="outlined" class="ml-2" @click="splus.showWeek()">
+        <v-btn v-else variant="outlined" class="mx-2" @click="splus.showWeek()">
           Heute
         </v-btn>
       </template>
