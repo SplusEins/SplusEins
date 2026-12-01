@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Structure
 
-Three independent npm packages, each with its own `package.json`, `.nvmrc` (Node 24) and ESLint/Prettier config. There is no root `package.json`, so `cd` into one first.
+Three independent npm packages, each with its own `package.json`, `.nvmrc` and ESLint/Prettier config. There is no root `package.json`, so `cd` into one first.
 
 - `server/`: Express 5 API in TypeScript, served at `/api`
 - `web/`: Vue 3 SPA in TypeScript (Vite, Vuetify, Pinia, PWA)
