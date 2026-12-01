@@ -55,15 +55,13 @@
         <v-list-item-title class="text-wrap">{{
           course.title
         }}</v-list-item-title>
-        <div
-          class="text-body-medium"
-          :class="
-            overlapping.has(course.id) ? 'text-warning' : 'text-medium-emphasis'
-          "
-        >
+        <div class="text-body-medium text-medium-emphasis">
           {{ dayjs(course.start).format('dd HH:mm') }}
           <template v-if="overlapping.has(course.id)">
-            · überschneidet sich mit {{ overlapping.get(course.id) }}
+            ·
+            <span class="text-warning">
+              überschneidet sich mit {{ overlapping.get(course.id) }}
+            </span>
           </template>
         </div>
       </v-list-item>

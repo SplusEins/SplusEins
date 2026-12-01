@@ -5,7 +5,7 @@
         <upcoming-lectures-card />
       </v-col>
 
-      <v-col v-show="displayMensaCard || newsCount > 0" cols="12" lg="5">
+      <v-col v-show="displayMensaCard || newsCount !== 0" cols="12" lg="5">
         <v-row density="compact">
           <v-col v-show="displayMensaCard" cols="12">
             <v-card v-if="mensa.plans === null">
@@ -13,7 +13,7 @@
             </v-card>
             <mensa-card v-else />
           </v-col>
-          <v-col v-show="newsCount > 0" cols="12">
+          <v-col v-show="newsCount !== 0" cols="12">
             <news-card @loaded="newsCount = $event" />
           </v-col>
         </v-row>
@@ -30,7 +30,8 @@ import MensaCard from '../components/mensa-card.vue';
 import NewsCard from '../components/news-card.vue';
 
 const mensa = useMensaStore();
-const newsCount = ref(0);
+// null while the news are loading
+const newsCount = ref<number | null>(null);
 
 const displayMensaCard = computed(
   () => mensa.plans === null || mensa.nextPlanDay !== undefined,
