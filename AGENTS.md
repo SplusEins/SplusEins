@@ -9,6 +9,7 @@ Three independent npm packages, each with its own `package.json`, `.nvmrc` and E
 - `server/`: Express 5 API in TypeScript, served at `/api`
 - `web/`: Vue 3 SPA in TypeScript (Vite, Vuetify, Pinia, PWA)
 - `docs/`: VitePress docs in German, served at `/docs`. `konfiguration.md` documents every env var, `server.md` the API, `deployment.md` the Dokku setup.
+- `e2e/`: Playwright tests of the built server and web, upstreams faked by `server/e2e/fake-upstream.mts`
 - `app/`: generated Android TWA wrapper, not maintained by hand
 
 Each package is its own Dokku app (`.dokku-monorepo`). `deploy.yml` deploys all of them on push to `master`, `deploy-dev.yml` deploys the staging apps on demand.
