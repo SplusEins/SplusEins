@@ -1,7 +1,9 @@
-import * as express from 'express';
-import * as cacheManager from 'cache-manager';
-import * as fsStore from 'cache-manager-fs-hash';
+import express from 'express';
+import { config } from '../config';
+import { cached } from '../lib/cache';
+import type { BusDepartures } from '../model/api';
 
+import type { Journey } from '@motis-project/motis-fptf-client';
 import { createClient } from '@motis-project/motis-fptf-client';
 import { profile } from '@motis-project/motis-fptf-client/p/transitous';
 
@@ -12,24 +14,9 @@ const motisClient = createClient(
   { enrichStations: false },
 ); // in case of changes, adjust the version date accordingly
 
-// default must be in /tmp because the rest is RO on AWS Lambda
-const CACHE_PATH = process.env.CACHE_PATH || '/tmp/spluseins-cache';
-const CACHE_DISABLE = !!process.env.CACHE_DISABLE;
-const CACHE_SECONDS = parseInt(process.env.BUS_CACHE_SECONDS || '60');
+const CACHE_SECONDS = config.busCacheSeconds;
 
 const router = express.Router();
-const cache = CACHE_DISABLE
-  ? cacheManager.caching({ store: 'memory', max: 0 })
-  : cacheManager.caching({
-      store: fsStore,
-      options: {
-        path: CACHE_PATH,
-        ttl: 60,
-        subdirs: true,
-      },
-    });
-
-router.options('/');
 
 router.get('/', async (req, res, next) => {
   const motisOpts = {
@@ -42,23 +29,33 @@ router.get('/', async (req, res, next) => {
   const fh = 'de-DELFI_de:03158:598:0:1';
 
   try {
-    const data = await cache.wrap(
+    const data = await cached(
       'bus',
-      async () => {
+      CACHE_SECONDS,
+      async (): Promise<BusDepartures> => {
         console.log('bus cache miss for key bus');
 
-        const exerToFh = await motisClient.journeys(exer, fh, motisOpts);
-        const fhToExer = await motisClient.journeys(fh, exer, motisOpts);
-        const extractDateAndLine = (journeys) =>
+        const [exerToFh, fhToExer] = await Promise.all([
+          motisClient.journeys(exer, fh, motisOpts),
+          motisClient.journeys(fh, exer, motisOpts),
+        ]);
+        const extractDateAndLine = (journeys: Journey[]) =>
           journeys
             .map(({ legs }) => legs)
-            .filter((legs) => legs.length === 1)
-            .map((legs) => legs[0])
-            .map((leg) => ({
-              date: leg.departure,
-              line: leg.line.name.replace('Bus ', ''), // remove Bus string at start
-            }))
-            .sort((a, b) => Date.parse(a) - Date.parse(b));
+            // only direct connections
+            .flatMap((legs) => (legs.length === 1 ? legs : []))
+            // walking-only journeys have no line
+            .flatMap((leg) =>
+              leg.line?.name
+                ? [
+                    {
+                      date: leg.departure,
+                      line: leg.line.name.replace('Bus ', ''),
+                    },
+                  ]
+                : [],
+            )
+            .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
 
         return {
           departures: {
@@ -68,10 +65,10 @@ router.get('/', async (req, res, next) => {
           lastUpdated: Date.now(),
         };
       },
-      { ttl: CACHE_SECONDS },
     );
 
-    res.set('Cache-Control', `public, max-age=${CACHE_SECONDS}`);
+    // departures change every minute; the file cache above still applies
+    res.set('Cache-Control', 'no-cache');
     res.json(data);
   } catch (error) {
     next(error);

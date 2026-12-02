@@ -1,12 +1,13 @@
-import * as OSM_ROOMS_DATA_WF from '../../assets/overpass_osm/WF.json';
-import * as OSM_ROOMS_DATA_SZ from '../../assets/overpass_osm/SZ.json';
-import * as OSM_ROOMS_DATA_WOB from '../../assets/overpass_osm/WOB.json';
-import * as OSM_ROOMS_DATA_SUD from '../../assets/overpass_osm/SUD.json';
-import * as ROOM_ALIASES from '../../assets/roomAliases.json';
+import OSM_ROOMS_DATA_WF from '../../assets/overpass_osm/WF.json';
+import OSM_ROOMS_DATA_SZ from '../../assets/overpass_osm/SZ.json';
+import OSM_ROOMS_DATA_WOB from '../../assets/overpass_osm/WOB.json';
+import OSM_ROOMS_DATA_SUD from '../../assets/overpass_osm/SUD.json';
+import ROOM_ALIASES_JSON from '../../assets/roomAliases.json';
 
-import { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi';
+import { isRecord } from '../isRecord';
 
-export type OSMRoomEntry = {
+export interface OSMRoomEntry {
   id: number;
   level: string;
   'building:name'?: string | null;
@@ -17,6 +18,14 @@ export type OSMRoomEntry = {
     maxlat: number;
     maxlon: number;
   };
+}
+
+const ROOM_ALIASES: Record<string, string> = ROOM_ALIASES_JSON;
+const OSM_ROOMS: Record<FacultyLocation, Record<string, unknown>> = {
+  WF: OSM_ROOMS_DATA_WF,
+  SZ: OSM_ROOMS_DATA_SZ,
+  WOB: OSM_ROOMS_DATA_WOB,
+  SUD: OSM_ROOMS_DATA_SUD,
 };
 
 /**
@@ -24,13 +33,11 @@ export type OSMRoomEntry = {
  * so make sure invalid data doesn't break the system.
  */
 function isOSMRoomData(data: unknown): data is OSMRoomEntry {
-  if (typeof data !== 'object' || data === null) return false;
-  const d = data as Record<string, unknown>;
   return (
-    typeof d.id === 'number' &&
-    typeof d.level === 'string' &&
-    typeof d.bounds === 'object' &&
-    d.bounds !== null
+    isRecord(data) &&
+    typeof data.id === 'number' &&
+    typeof data.level === 'string' &&
+    isRecord(data.bounds)
   );
 }
 
@@ -42,22 +49,6 @@ export function getOSMRoom(
   facultyLocation: FacultyLocation,
 ): OSMRoomEntry | null {
   room = ROOM_ALIASES[room] ?? room;
-
-  let osmData: unknown = null;
-  switch (facultyLocation) {
-    case 'WF':
-      osmData = OSM_ROOMS_DATA_WF?.[room];
-      break;
-    case 'SZ':
-      osmData = OSM_ROOMS_DATA_SZ?.[room];
-      break;
-    case 'WOB':
-      osmData = OSM_ROOMS_DATA_WOB?.[room];
-      break;
-    case 'SUD':
-      osmData = OSM_ROOMS_DATA_SUD?.[room];
-      break;
-  }
-
+  const osmData = OSM_ROOMS[facultyLocation][room];
   return isOSMRoomData(osmData) ? osmData : null;
 }

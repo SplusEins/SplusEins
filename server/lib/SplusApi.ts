@@ -1,41 +1,52 @@
-import fetch, { Headers } from 'node-fetch';
-import * as cacheManager from 'cache-manager';
-import * as fsStore from 'cache-manager-fs-hash';
-import * as moment from 'moment';
-import { Event, TimetableRequest } from '../model/SplusEinsModel';
+import sanitize from 'sanitize-html';
+import { config } from '../config';
+import iconv from 'iconv-lite';
+import dayjs from './dayjs';
+import { cached } from './cache';
+import type { Event, Lecture, Slot } from '../model/api';
+import type { TimetableRequest } from '../model/SplusEinsModel';
+import { createEvent } from '../model/SplusEinsModel';
 import {
   parseSkedCSV,
   parseSkedGraphical,
   parseTimetableIntranet,
   parseSkedList,
 } from './SkedParser';
-import * as sanitize from 'sanitize-html';
-import { ParsedLecture } from '../model/SplusModel';
-import * as iconv from 'iconv-lite';
+import type { ParseResult } from '../model/SplusModel';
 import { getLectureRoomLocations } from './Room/RoomLocationApi';
 
-const flatten = <T>(arr: T[][]) => [].concat(...arr) as T[];
+const CACHE_SECONDS = config.splusCacheSeconds;
+const TIMEOUT_MILLISECONDS = 20 * 1000;
 
-const SKED_USER = process.env.SKED_USER;
-const SKED_PASSWORD = process.env.SKED_PASSWORD;
+// The client renders the info as HTML, so only plain links are allowed
+const ALLOW_LINKS: sanitize.IOptions = {
+  allowedTags: ['a'],
+  allowedAttributes: { a: ['href', 'target'] },
+};
+const STRIP_HTML: sanitize.IOptions = {
+  allowedTags: [],
+  allowedAttributes: {},
+};
 
-// default must be in /tmp because the rest is RO on AWS Lambda
-const CACHE_PATH = process.env.CACHE_PATH || '/tmp/spluseins-cache';
-const CACHE_DISABLE = !!process.env.CACHE_DISABLE;
-const CACHE_SECONDS = parseInt(process.env.SPLUS_CACHE_SECONDS || '10800');
+function clean(html: string, options: sanitize.IOptions): string {
+  return sanitize(html, options).replaceAll('&amp;', '&');
+}
 
-const cache = CACHE_DISABLE
-  ? cacheManager.caching({ store: 'memory', max: 0 })
-  : cacheManager.caching({
-      store: fsStore,
-      options: {
-        path: CACHE_PATH,
-        ttl: 60,
-        subdirs: true,
-      },
-    });
+export const stripHtml = (html: string) => clean(html, STRIP_HTML);
 
-function sleep(ms) {
+/**
+ * The Ostfalia server answered with an error status.
+ */
+export class SkedError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
@@ -45,35 +56,59 @@ function sleep(ms) {
  * @returns HTML-string
  */
 async function timetableRequest(timetable: TimetableRequest): Promise<string> {
-  const token = Buffer.from(SKED_USER + ':' + SKED_PASSWORD).toString('base64');
+  try {
+    return await fetchWithRetries(timetable);
+  } catch (e) {
+    // the timeout also covers reading the body
+    if (e instanceof Error && e.name === 'TimeoutError') {
+      const error = new SkedError(504, `Sked timed out for ${timetable.id}`);
+      console.error(error.message);
+      throw error;
+    }
+    throw e;
+  }
+}
+
+async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
+  const token = Buffer.from(
+    `${String(config.skedUser)}:${String(config.skedPassword)}`,
+  ).toString('base64');
   const headers = new Headers();
-  headers.append('Authorization', 'Basic ' + token);
+  headers.append('Authorization', `Basic ${token}`);
 
   const url = timetable.timetablePath;
   console.log(`Url for ${timetable.id} is ${url}`);
-  let errorMsg = '';
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(url, { headers });
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
+    });
     if (res.ok) {
       if (timetable.type === 'csv') {
         // CSV files are stored windows1252 encoded, convert them
-        return iconv.decode(await res.buffer(), 'windows1252');
+        return iconv.decode(
+          Buffer.from(await res.arrayBuffer()),
+          'windows1252',
+        );
       }
-      return res.text();
+      return await res.text();
     }
 
     if (res.status < 500) {
       // Client side error, throw directly
-      throw new Error(
+      throw new SkedError(
+        res.status,
         `${res.status}: Ostfalia Sked replied "${res.statusText}"`,
       );
     }
-    errorMsg = `${res.status} Sked error for ${timetable.id}: ${res.statusText} (attempt ${attempt})`;
-    console.error(errorMsg);
+    const error = new SkedError(
+      res.status,
+      `${res.status} Sked error for ${timetable.id}: ${res.statusText} (attempt ${attempt})`,
+    );
+    console.error(error.message);
+    if (attempt === 2) throw error;
     await sleep(100);
   }
-
-  throw new Error(errorMsg);
 }
 
 /**
@@ -82,64 +117,81 @@ async function timetableRequest(timetable: TimetableRequest): Promise<string> {
  * @param timetable request
  * @returns parsed Events
  */
-async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
-  const key = `lectures-${timetable.id}`;
+async function parseTimetable(
+  timetable: TimetableRequest,
+): Promise<{ events: Event[]; skippedEntries: number }> {
+  const key = `lectures-v3-${timetable.id}`;
 
-  return await cache.wrap(
-    key,
-    async () => {
-      console.log(`Lectures cache miss for key ${key}`);
-      const data = await timetableRequest(timetable);
-      let lectures: ParsedLecture[];
-      switch (timetable.type) {
-        case 'graphical':
-          lectures = parseSkedGraphical(data, timetable.faculty);
-          break;
-        case 'list':
-          lectures = parseSkedList(data);
-          break;
-        case 'csv':
-          lectures = parseSkedCSV(data);
-          break;
-        case 'intranet':
-          lectures = parseTimetableIntranet(data);
-          break;
-        default:
-          throw new Error(
-            `Unsupported timetable type detected: ${timetable.type}.`,
-          );
-      }
-      lectures = lectures.map((lecture) => {
-        const allowLinksConfig: sanitize.IOptions = {
-          allowedTags: ['a'],
-          allowedAttributes: { a: ['href', 'target'] },
-        };
-        // Allow only specific HTML attributes for the room since we directly render the HTML in the client
-        // Not doing this could lead to XSS possibilities, or some weird rendering if classes or styles are present in the tag
-        lecture.room = sanitize(lecture.room, allowLinksConfig).replace(
-          '&amp;',
-          '&',
+  return await cached(key, CACHE_SECONDS, async () => {
+    console.log(`Lectures cache miss for key ${key}`);
+    const data = await timetableRequest(timetable);
+    let result: ParseResult;
+    switch (timetable.type) {
+      case 'graphical':
+        result = parseSkedGraphical(data, timetable.faculty);
+        break;
+      case 'list':
+        result = parseSkedList(data);
+        break;
+      case 'csv':
+        result = parseSkedCSV(data);
+        break;
+      case 'intranet':
+        result = parseTimetableIntranet(data);
+        break;
+      default:
+        throw new Error(
+          `Unsupported timetable type detected: ${timetable.type}.`,
         );
-        lecture.room = getLectureRoomLocations(
-          lecture.room.split(','),
-          timetable.faculty,
-        );
-        lecture.info = sanitize(lecture.info, allowLinksConfig).replace(
-          '&amp;',
-          '&',
-        );
-        // Strip all html
-        lecture.lecturer = sanitize(lecture.lecturer, {}).replace('&amp;', '&');
-        lecture.title = sanitize(lecture.title, {}).replace('&amp;', '&');
-        return lecture;
-      });
-      console.log(
-        `Storing ${lectures.length} parsed lectures for ${key} in cache`,
+    }
+    const { skipped } = result;
+    if (skipped.length > 0) {
+      const texts = skipped.map((text) => text.slice(0, 80)).join(' / ');
+      console.warn(
+        `Skipped ${skipped.length} entries of ${timetable.id}: ${texts}`,
       );
-      return lectures.map((lecture) => new Event(lecture));
-    },
-    { ttl: CACHE_SECONDS },
-  );
+    }
+    const lectures = result.lectures.map((lecture) => ({
+      ...lecture,
+      room: clean(lecture.room, STRIP_HTML),
+      info: clean(lecture.info, ALLOW_LINKS),
+      lecturer: clean(lecture.lecturer, STRIP_HTML),
+      title: clean(lecture.title, STRIP_HTML),
+    }));
+    console.log(
+      `Storing ${lectures.length} parsed lectures for ${key} in cache`,
+    );
+    const events = lectures.map((lecture) => ({
+      ...createEvent(lecture),
+      rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
+    }));
+    return { events, skippedEntries: skipped.length };
+  });
+}
+
+interface Times {
+  start: string;
+  end: string;
+}
+
+const inGermany = (date: string) => dayjs(date).tz('Europe/Berlin');
+
+const slotOf = ({ start, end }: Times): Slot => ({
+  day: inGermany(start).isoWeekday(),
+  start: inGermany(start).format('HH:mm'),
+  end: inGermany(end).format('HH:mm'),
+});
+
+/**
+ * @param events all events of one course
+ * @returns the weekly times at which the course takes place in at least two
+ * weeks, so a block course has none
+ */
+export function weeklySlots(events: Times[]): Slot[] {
+  const eventsBySlot = Map.groupBy(events, (e) => JSON.stringify(slotOf(e)));
+  return [...eventsBySlot.values()]
+    .filter((group) => new Set(group.map(({ start }) => start)).size >= 2)
+    .flatMap(([first]) => (first ? [slotOf(first)] : []));
 }
 
 /**
@@ -147,60 +199,90 @@ async function parseTimetable(timetable: TimetableRequest): Promise<Event[]> {
  *
  * Uniqueness is determined by the ID field (which is derived from the title of the event/lecture).
  *
- * @param timetable request, the week field will be ignored.
- * @returns An array of the unique events. Parameters for a specific event (like start and end date) are set to null.
+ * @param timetable request
+ * @returns The first event of each lecture with its weekly times.
  */
 export async function getUniqueEvents(
   timetable: TimetableRequest,
-): Promise<Event[]> {
-  const allEvents = await parseTimetable(timetable);
-  // Filter unique events
-  const uniqueEvents = [...new Set(allEvents.map((obj) => obj.id))] // search all unique IDs
-    .map((id) => {
-      // map IDs back to events, but copy by value first so we don't modify existing cache objects!
-      const matchingEvent = allEvents.slice().find((evt) => evt.id == id);
-      // TODO uncomment this, but make sure the events pass by value works
-      // For some reason https://github.com/SplusEins/SplusEins/pull/466 was NOT enough
-      // clear end and start since this is just one of the random events for this ID
-      // matchingEvent.start = null;
-      // matchingEvent.end = null;
-      return matchingEvent;
-    });
+): Promise<Lecture[]> {
+  const { events: allEvents } = await parseTimetable(timetable);
+  const eventsById = Map.groupBy(allEvents, ({ id }) => id);
+  const uniqueEvents: Lecture[] = [];
+  for (const events of eventsById.values()) {
+    const [first] = events;
+    if (first) uniqueEvents.push({ ...first, slots: weeklySlots(events) });
+  }
   console.log(
     `Returning ${uniqueEvents.length} unique lecture metadata for ${timetable.id}`,
   );
   return uniqueEvents;
 }
 
+/* e.g. ['2026-09-21', '2026-09-29'] for lectures from Monday and from Tuesday a week later */
+function firstLectureDays(events: Event[]): string[] {
+  const days = [
+    ...new Set(
+      events.map(({ start }) =>
+        dayjs(start).tz('Europe/Berlin').format('YYYY-MM-DD'),
+      ),
+    ),
+  ].sort();
+  return days.filter(
+    (day, i) => i === 0 || !dayjs(day).isSame(days[i - 1], 'isoWeek'),
+  );
+}
+
 /**
- * Manages multiple TimetableRequests
- *
- * @param timetables request
- * @returns requested Events
+ * @param timetables the timetables to merge
+ * @param weeks ISO weeks to return events of
+ * @param titleIds return only events with these ids, or all if empty
+ * @returns the events, each only once even if it is in several timetables,
+ *   and the day of the first lecture of each week of the semester with lectures
  */
 export async function getEvents(
   timetables: TimetableRequest[],
-): Promise<Event[]> {
-  const allEvents = await Promise.all(
-    timetables.map((timetable: TimetableRequest) =>
-      parseTimetable(timetable).then((events) => {
-        // Return only events for the correct week of a single request
-        events = events.filter(
-          (lecture) => moment(lecture.start).isoWeek() == timetable.week,
+  weeks: number[],
+  titleIds: string[] = [],
+): Promise<{
+  events: Event[];
+  weeksWithLectures: string[];
+  skippedEntries: number;
+}> {
+  const weekSet = new Set(weeks);
+  let skippedEntries = 0;
+  const lectures = (
+    await Promise.all(
+      timetables.map(async (timetable) => {
+        const { events: parsed, skippedEntries: skipped } =
+          await parseTimetable(timetable);
+        skippedEntries += skipped;
+        // index over the whole semester so a course keeps its color every week
+        const titles = [...new Set(parsed.map(({ title }) => title))].sort();
+        parsed.forEach((event) => {
+          event.colorIndex = titles.indexOf(event.title);
+        });
+        return parsed.filter(
+          (event) => titleIds.length === 0 || titleIds.includes(event.id),
         );
-        console.log(`Serving ${events.length} lectures for ${timetable.id}`);
-        return events;
       }),
-    ),
-  ).then(flatten);
+    )
+  ).flat();
+  const events = lectures.filter((event) =>
+    weekSet.has(dayjs(event.start).isoWeek()),
+  );
+  console.log(
+    `Serving ${events.length} lectures for ${timetables.map(({ id }) => id).join(',')}`,
+  );
 
   // filter duplicates
   const key = (event: Event) =>
     `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
     `${event.start} ${event.end}`;
   const eventsByKey = new Map<string, Event>();
-  allEvents.forEach((event) => eventsByKey.set(key(event), event));
-  const events = [...eventsByKey.values()];
-
-  return events;
+  events.forEach((event) => eventsByKey.set(key(event), event));
+  return {
+    events: [...eventsByKey.values()],
+    weeksWithLectures: firstLectureDays(lectures),
+    skippedEntries,
+  };
 }

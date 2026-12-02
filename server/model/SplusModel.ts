@@ -1,12 +1,3 @@
-export interface ParsedBlock {
-  title: string;
-  durationHours: number;
-  durationSlots: number;
-  info: string;
-  room: string;
-  lecturer: string;
-}
-
 export interface ParsedLecture {
   title: string;
   start: Date;
@@ -15,4 +6,10 @@ export interface ParsedLecture {
   info: string;
   room: string;
   lecturer: string;
+}
+
+export interface ParseResult {
+  lectures: ParsedLecture[];
+  /** texts of the entries that could not be read */
+  skipped: string[];
 }

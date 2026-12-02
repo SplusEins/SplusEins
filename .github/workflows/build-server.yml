@@ -1,9 +1,8 @@
 name: "Server Build"
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the master branch
 on:
   push:
+    branches: [master, "renovate/**"]
   pull_request:
   merge_group:
 
@@ -20,9 +19,12 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: "server/.nvmrc"
+          cache: npm
+          cache-dependency-path: "server/package-lock.json"
       - run: npm ci
       - run: npm run lint
       - run: npm run fmt:check
+      - run: npm run typecheck
       - run: npm run build
       - run: npm run test
         env:

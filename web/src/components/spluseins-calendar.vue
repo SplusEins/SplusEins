@@ -1,0 +1,277 @@
+<template>
+  <v-container
+    v-touch="{
+      right: () => splus.moveWeek(-1),
+      left: () => splus.moveWeek(1),
+    }"
+    fluid
+    class="pa-1 pa-md-3 position-relative"
+  >
+    <v-toolbar flat density="compact" class="inherit-background-color mb-2">
+      <responsive-icon-button
+        :breakpoint="!$vuetify.display.mobile"
+        :icon="mdiCalendarToday"
+        text="Heute"
+        @click="splus.showWeek()"
+      />
+      <v-btn
+        v-tooltip:bottom="'Vorherige Woche'"
+        :icon="mdiChevronLeft"
+        aria-label="Vorherige Woche"
+        @click="splus.moveWeek(-1)"
+      />
+      <v-btn
+        v-tooltip:bottom="'Nächste Woche'"
+        :icon="mdiChevronRight"
+        aria-label="Nächste Woche"
+        @click="splus.moveWeek(1)"
+      />
+
+      <v-toolbar-title class="ml-2">
+        {{ monthSummary }}
+      </v-toolbar-title>
+
+      <calendar-action-bar />
+    </v-toolbar>
+
+    <v-calendar
+      class="inherit-background-color"
+      type="custom-daily"
+      :events="events"
+      :start="week"
+      :end="calendarEndDate"
+      :interval-width="$vuetify.display.mobile ? 25 : 50"
+      :interval-format="formatInterval"
+      first-time="07:00"
+      interval-count="15"
+      interval-height="50"
+      event-overlap-mode="column"
+      event-color="transparent"
+      @click:event="showEvent"
+    >
+      <template #day-label-header="{ day, present }">
+        <span
+          :class="['text-headline-small', present ? 'font-weight-bold' : '']"
+        >
+          {{ day }}
+        </span>
+      </template>
+      <template #event="{ event }">
+        <div
+          :class="[
+            'pa-md-1',
+            'custom-event',
+            { 'mini-padding': $vuetify.display.mobile },
+          ]"
+          :style="{ '--course': event.color }"
+        >
+          <div class="font-weight-bold">
+            {{ event.name }}
+          </div>
+          <div v-if="!$vuetify.display.mobile" class="pt-1">
+            {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }} Uhr
+          </div>
+        </div>
+      </template>
+    </v-calendar>
+
+    <v-overlay
+      :model-value="events.length === 0 && splus.planHasLectures !== undefined"
+      contained
+      persistent
+      no-click-animation
+      :transition="false"
+      :scrim="false"
+      scroll-strategy="none"
+      style="z-index: 1"
+      class="align-center justify-center"
+    >
+      <v-card
+        class="pa-6 text-center"
+        width="300"
+        max-width="calc(100vw - 32px)"
+        rounded="xl"
+        elevation="6"
+      >
+        <template v-if="nextLecture">
+          <div class="text-title-medium font-weight-bold">
+            Keine Vorlesungen für diese Woche gefunden
+          </div>
+          <div class="text-body-medium text-medium-emphasis mt-2">
+            Die nächste ist am
+            <span class="text-primary font-weight-bold">
+              {{ nextLecture.format('dddd, DD.MM.') }}
+            </span>
+          </div>
+        </template>
+        <div v-else class="text-title-medium font-weight-bold">
+          Der Plan enthält keine weiteren Vorlesungen
+        </div>
+        <div class="text-body-medium text-medium-emphasis mt-2">
+          Prüfe im Zweifel den
+          <a
+            :href="timetablePath ?? 'https://stundenplan.ostfalia.de/'"
+            class="text-medium-emphasis"
+            target="_blank"
+            rel="nofollow noopener"
+            >offiziellen Stundenplan</a
+          >.
+        </div>
+        <v-btn
+          v-if="nextLecture"
+          class="mt-4"
+          color="primary"
+          variant="flat"
+          :append-icon="mdiArrowRight"
+          text="Zur Woche springen"
+          @click="
+            splus.showWeek(nextLecture.startOf('isoWeek').format('YYYY-MM-DD'))
+          "
+        />
+      </v-card>
+    </v-overlay>
+
+    <calendar-event-popover v-model="selectedOpen" :event="selectedEvent" />
+
+    <div
+      v-if="splus.skippedEntries > 0"
+      class="pt-1 d-flex flex-wrap justify-end ga-1 text-body-small text-warning"
+    >
+      {{ skippedText }}
+      <a
+        v-if="timetablePath"
+        :href="timetablePath"
+        target="_blank"
+        rel="nofollow noopener"
+      >
+        Originalen Stundenplan anzeigen
+      </a>
+    </div>
+    <a
+      v-else-if="timetablePath"
+      :href="timetablePath"
+      class="pt-1 d-flex justify-end text-body-small text-medium-emphasis"
+      target="_blank"
+      rel="nofollow noopener"
+    >
+      Originalen Stundenplan anzeigen
+    </a>
+  </v-container>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useDisplay } from 'vuetify';
+import {
+  mdiArrowRight,
+  mdiChevronLeft,
+  mdiChevronRight,
+  mdiCalendarToday,
+} from '@mdi/js';
+import dayjs from '../lib/dayjs';
+import { useSplusStore } from '../stores/splus';
+import { isCustomTimetable } from '../lib/util';
+import type { CalendarEvent } from '../types';
+import CalendarActionBar from './calendar-action-bar.vue';
+import CalendarEventPopover from './calendar-event-popover.vue';
+import ResponsiveIconButton from './responsive-icon-button.vue';
+
+const splus = useSplusStore();
+const { schedule, week, getCalendarEvents: events } = storeToRefs(splus);
+const { mobile } = useDisplay();
+
+const calendarEndDate = computed(() =>
+  dayjs(week.value)
+    .add(splus.lastWeekday - 1, 'days')
+    .format('YYYY-MM-DD'),
+);
+const nextLecture = computed(
+  () => splus.nextLectureDay && dayjs(splus.nextLectureDay),
+);
+const monthSummary = computed(() => {
+  const startDate = dayjs(week.value);
+  const endDate = dayjs(calendarEndDate.value);
+  if (startDate.isSame(endDate, 'month')) {
+    return startDate.format('MMM YYYY');
+  } else {
+    return startDate.format('MMM') + '/' + endDate.format('MMM YYYY');
+  }
+});
+
+const skippedText = computed(() =>
+  splus.skippedEntries === 1
+    ? '1 Eintrag konnte nicht gelesen werden.'
+    : `${splus.skippedEntries} Einträge konnten nicht gelesen werden.`,
+);
+
+const timetablePath = computed(() =>
+  isCustomTimetable(schedule.value) ? undefined : schedule.value?.timetablePath,
+);
+
+onMounted(() => splus.showWeek(splus.week));
+
+function formatInterval(interval: { hour: number; time: string }) {
+  if (mobile.value) {
+    return interval.hour.toString().padStart(2, '0');
+  } else {
+    return interval.time;
+  }
+}
+
+/* event whose details are shown in the dialog */
+const selectedEvent = ref<CalendarEvent>();
+const selectedOpen = ref(false);
+
+// Vuetify passes the event as an untyped object
+function showEvent(_: Event, { event }: { event: object }) {
+  selectedEvent.value = events.value.find((e) => e === event);
+  selectedOpen.value = true;
+}
+</script>
+
+<style>
+/* grey out the days before today */
+.v-calendar .v-calendar-daily_head-day.v-past > * {
+  opacity: 0.38;
+}
+.v-calendar .v-calendar-daily_head-day-label {
+  cursor: auto;
+}
+.v-calendar .v-calendar-daily__scroll-area {
+  overflow-y: hidden;
+}
+.v-calendar.v-calendar-daily {
+  border-left: none !important;
+  border-top: none !important;
+}
+.v-calendar .v-event-timed-container {
+  margin-right: -1px;
+}
+
+.inherit-background-color {
+  background: inherit !important;
+}
+.custom-event {
+  height: 100%;
+  white-space: normal;
+  word-wrap: break-word;
+  line-height: normal;
+  border-top: 3px solid var(--course);
+  background: oklch(from var(--course) 0.95 0.03 h);
+  color: oklch(from var(--course) 0.4 c h);
+}
+.v-theme--dark .custom-event {
+  background: oklch(from var(--course) 0.32 0.05 h);
+  color: oklch(from var(--course) 0.9 0.05 h);
+}
+.mini-padding {
+  padding-top: 2px;
+  padding-left: 2px;
+  padding-right: 1px;
+}
+
+.v-calendar .v-event-timed {
+  overflow: hidden;
+}
+</style>

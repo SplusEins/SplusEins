@@ -1,0 +1,89 @@
+<template>
+  <v-card>
+    <v-card-title class="d-flex align-center">
+      <div class="text-title-large text-wrap mr-1">
+        {{ mensa.selectedPlan?.name }}
+      </div>
+      <v-btn
+        v-if="(mensa.plans?.length ?? 0) > 1"
+        v-tooltip:end="'Mensa auswählen'"
+        :icon="mdiMenuDown"
+        variant="text"
+        density="compact"
+        aria-label="Mensa auswählen"
+        @click="dialogOpen = true"
+      />
+    </v-card-title>
+    <v-card-text class="pb-0">
+      <div class="text-body-large font-weight-bold">
+        {{ mensa.nextPlanDay }}
+      </div>
+      <div
+        v-if="DIET_NOTES[mensa.diet]"
+        class="text-body-small text-medium-emphasis"
+      >
+        {{ DIET_NOTES[mensa.diet] }}
+      </div>
+      <template v-if="mensaMenus.length > 0">
+        <div v-for="(item, idx) in mensaMenus" :key="idx" class="py-2">
+          <div class="text-body-small text-medium-emphasis">
+            {{ item.lane }}
+          </div>
+          <div>{{ item.title }}</div>
+          <div v-if="item.sides" class="text-body-small text-medium-emphasis">
+            {{ item.sides }}
+          </div>
+        </div>
+      </template>
+      <div v-else>
+        <i>Kein Menü verfügbar.</i>
+      </div>
+    </v-card-text>
+    <v-card-actions class="px-4">
+      <v-chip
+        to="/mensa"
+        :append-icon="mdiChevronRight"
+        variant="outlined"
+        label
+      >
+        Speiseplan
+      </v-chip>
+    </v-card-actions>
+    <select-dialog
+      v-model:open="dialogOpen"
+      :selected="mensa.selectedPlan"
+      :items="mensa.plans ?? []"
+      :item-title="(plan) => plan.name"
+      title="Standort auswählen"
+      @update:selected="(plan) => plan && mensa.setLocation(plan.key)"
+    />
+  </v-card>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { mdiChevronRight, mdiMenuDown } from '@mdi/js';
+import { useMensaStore } from '../stores/mensa';
+import { isMainDish, matchesDiet, splitMealName } from '../lib/mensa';
+import type { Diet } from '../lib/mensa';
+import SelectDialog from './select-dialog.vue';
+
+const DIET_NOTES: Partial<Record<Diet, string>> = {
+  vegetarian: 'Nur vegetarisch',
+  vegan: 'Nur vegan',
+};
+
+const mensa = useMensaStore();
+const dialogOpen = ref(false);
+
+const mensaMenus = computed(() =>
+  mensa.getNextAvailablePlan.meals
+    .filter(
+      (meal) =>
+        isMainDish(meal.lane) && matchesDiet(mensa.diet, meal.categories),
+    )
+    .map((meal) => ({ lane: meal.lane, ...splitMealName(meal.name) })),
+);
+
+onMounted(() => mensa.load());
+</script>

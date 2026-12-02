@@ -1,5 +1,5 @@
 import { getOSMRoom } from './RoomOSMData';
-import { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi';
 
 /**
  * Creates the address string of the building containing the given room.

@@ -1,107 +1,119 @@
-import * as cacheManager from 'cache-manager';
-import * as fsStore from 'cache-manager-fs-hash';
-import * as moment from 'moment';
 import * as cheerio from 'cheerio';
-import fetch from 'node-fetch';
-import { URLSearchParams } from 'url';
 
-import { NewsElement } from '../model/SplusEinsModel';
+import { config } from '../config';
+import dayjs from './dayjs';
+import { cached } from './cache';
+import type { NewsElement } from '../model/api';
+import { isRecord } from './isRecord';
 
-// default must be in /tmp because the rest is RO on AWS Lambda
-const CACHE_PATH = process.env.CACHE_PATH || '/tmp/spluseins-cache';
-const CACHE_DISABLE = !!process.env.CACHE_DISABLE;
-const CACHE_SECONDS = parseInt(process.env.NEWS_CACHE_SECONDS || '1800');
+const CACHE_SECONDS = config.newsCacheSeconds;
 
-const cache = CACHE_DISABLE
-  ? cacheManager.caching({ store: 'memory', max: 0 })
-  : cacheManager.caching({
-      store: fsStore,
-      options: {
-        path: CACHE_PATH,
-        ttl: 60,
-        subdirs: true,
-      },
-    });
-
-const flatten = <T>(arr: T[][]) => [].concat(...arr) as T[];
+const OSTFALIA_URL = 'https://www.ostfalia.de/';
+const CENTRAL_NEWS_URL = OSTFALIA_URL + 'hochschule/nachrichten';
 
 /**
- * Fetch and parse ostfalia news from internal ostfalia endpoint they use for openCMS
- *
- * @param newsSelector News type to load
- * @returns NewsElement[]
+ * Faculty news are the central news that name the faculty, as the faculty
+ * pages only repeat them
  */
-async function ostfaliaNewsRequest(
-  newsSelector: string,
-): Promise<NewsElement[]> {
-  if (['wob', 'wf', 'sud', 'sz'].includes(newsSelector)) {
-    // prepend standort/campus selectors with necceassary prefix
-    newsSelector = 'campus/' + newsSelector;
-  }
-  const query = new URLSearchParams();
-  query.append('itemsPerPage', '30');
-  // Syntax of collectorParam very similar to https://documentation.opencms.org/opencms-documentation/more-opencms-features/solr-search-integration
-  // so that param will probably be forwarded to Apache SOLR
-  query.append(
-    'collectorParam',
-    'fq=type:of-news' + // not stricly neccessary, but kept here just in case
-      '&fq=parent-folders:"/sites/default/de/' +
-      newsSelector +
-      '/.content/"' + // .content could be removed as well
-      '&sort=newsdate_de_dt desc' + // order the articles by date in the SOLR requests
-      '&rows=25',
-  ); // limit the number of requested rows, otherwise server error
-  query.append('showDate', 'true'); // always show dates on articles
-  query.append('currPage', '1'); // pagination, we always need the first page
-  query.append('teaserLength', '250'); // cut off descriptions longer than x characters, doesn't always work?
+const FACULTIES: Record<string, string> = {
+  b: 'Bau-Wasser-Boden',
+  e: 'Elektro- und Informationstechnik',
+  f: 'Fahrzeugtechnik',
+  g: 'Gesundheitswesen',
+  h: 'Handel und Soziale Arbeit',
+  i: 'Informatik',
+  k: 'Verkehr-Sport-Tourismus-Medien',
+  m: 'Maschinenbau',
+  r: 'Recht',
+  s: 'Soziale Arbeit',
+  v: 'Versorgungstechnik',
+  w: 'Wirtschaft',
+};
+const SELECTORS = ['campus', 'campus38', ...Object.keys(FACULTIES)];
 
-  const response = await fetch(
-    'https://www.ostfalia.de/cms/system/modules/de.ostfalia.module.template/elements/renderNewsList.jsp',
-    {
-      method: 'POST',
-      body: query,
-    },
-  ).then((res) => res.text());
+async function fetchOk(url: string): Promise<Response> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  return response;
+}
 
-  const $ = cheerio.load(response);
-  const elements: NewsElement[] = $('article')
-    .map(function () {
-      return <NewsElement>{
-        title: $('a', this).text().trim(),
-        link: 'https://www.ostfalia.de' + $('a', this).attr('href'),
-        text: $('p', this).last().text().trim(),
-        date: moment($('p', this).first().text().trim(), 'DD.MM.YY')
-          .utcOffset('+0100')
-          .toDate(),
+/* the central news have about 10 news a week on each page */
+const CENTRAL_NEWS_PAGES = 3;
+
+/**
+ * Scrape the first pages of the central news of the Ostfalia website (TYPO3)
+ */
+async function centralNewsRequest(): Promise<NewsElement[]> {
+  const htmls = await Promise.all(
+    Array.from({ length: CENTRAL_NEWS_PAGES }, async (_, i) => {
+      const url = `${CENTRAL_NEWS_URL}?tx_solr%5Bpage%5D=${i + 1}`;
+      return (await fetchOk(url)).text();
+    }),
+  );
+  const $ = cheerio.load(htmls.join(''));
+  const elements = $('.teaser-wall__item')
+    .map((_, item): NewsElement => {
+      // "Aktuelles | 20.11.2026 | Fakultät Maschinenbau, Fakultät Wirtschaft"
+      const [, , departments = ''] = $('.teaser__meta', item).text().split('|');
+      const href = $('.teaser__title-link', item).attr('href');
+      const date = $('time.teaser__date', item).attr('datetime');
+      return {
+        title: $('.teaser__title-text', item).text().trim(),
+        link: href ? new URL(href, OSTFALIA_URL).href : CENTRAL_NEWS_URL,
+        text: $('.teaser__snippet', item).text().trim(),
+        date: date ? dayjs(date).toISOString() : undefined,
+        departments: departments
+          .split(',')
+          .map((department) => department.trim())
+          .filter(Boolean),
       };
     })
-    .get();
-  console.log(`Fetched ${elements.length} news for "${newsSelector}"`);
+    .get()
+    .filter((article) => article.title);
+  if (elements.length === 0) {
+    throw new Error('No central news found, did the page layout change?');
+  }
   return elements;
 }
 
+interface WordpressPost {
+  date_gmt: string;
+  link: string;
+  title: { rendered: string };
+  excerpt: { rendered: string };
+}
+
+function isWordpressPost(post: unknown): post is WordpressPost {
+  return (
+    isRecord(post) &&
+    typeof post.date_gmt === 'string' &&
+    typeof post.link === 'string' &&
+    isRecord(post.title) &&
+    typeof post.title.rendered === 'string' &&
+    isRecord(post.excerpt) &&
+    typeof post.excerpt.rendered === 'string'
+  );
+}
+
+const htmlToText = (html: string) => cheerio.load(html).text().trim();
+
 /**
- * Fetch and parse campus38 news
- * @returns NewsElement[]
+ * Fetch campus38 news from the WordPress REST API
  */
 async function campus38NewsRequest(): Promise<NewsElement[]> {
-  const response = await fetch('https://www.campus38.de/newsfeed.xml').then(
-    (res) => res.text(),
+  const response = await fetchOk(
+    'https://campus38.de/wp-json/wp/v2/posts?per_page=10&_fields=date_gmt,link,title,excerpt',
   );
-  const $ = cheerio.load(response, { xmlMode: true });
-  return $('entry')
-    .map(function () {
-      return <NewsElement>{
-        title: $('title', this).text().trim(),
-        link: $('link', this).attr('href'),
-        text: $('summary', this).text().trim(),
-        date: moment($('published', this).text().trim().split('T')[0])
-          .utcOffset('+0100')
-          .toDate(),
-      };
-    })
-    .slice(0, 10)
-    .get();
+  const posts: unknown = await response.json();
+  if (!Array.isArray(posts)) {
+    throw new Error('campus38 did not return a list of posts');
+  }
+  return posts.filter(isWordpressPost).map((post) => ({
+    title: htmlToText(post.title.rendered),
+    link: post.link,
+    text: htmlToText(post.excerpt.rendered),
+    date: new Date(post.date_gmt + 'Z').toISOString(),
+  }));
 }
 
 /**
@@ -117,15 +129,14 @@ function truncateAndSortNews(
   // don't show articles that are more than x days in the future,
   // can happen in some rare cases where news items = calendar items (like faculty S)
   news = news.filter(
-    (article) => moment(article.date).diff(moment(), 'days') < 3,
+    (article) => dayjs(article.date).diff(dayjs(), 'days') < 3,
   );
   // Filter any duplicate entries (based on title+desc)
   news = news.filter(
     (v, i, a) =>
       a.findIndex((t) => t.title === v.title && t.text === v.text) === i,
   );
-  // a simple hack to filter out any job adverts
-  // todo one day fix it with a better collectorParam above
+  // filter out job adverts
   news = news.filter((article) => !article.title.includes('(m/w/d)'));
 
   // Truncate article descriptions
@@ -136,8 +147,8 @@ function truncateAndSortNews(
     if (text.length > MAX_LEN) {
       const lastDotIndex = text.lastIndexOf('.', MAX_LEN);
       if (lastDotIndex > MAX_LEN / 2)
-        text = text.substr(0, lastDotIndex + 1); // cut text at end of sentence
-      else text = text.substr(0, text.lastIndexOf(' ', MAX_LEN)) + '...'; // no end of sentence exists or it's too early, cut text at end of word and add ...
+        text = text.slice(0, lastDotIndex + 1); // cut text at end of sentence
+      else text = text.slice(0, text.lastIndexOf(' ', MAX_LEN)) + '...'; // no end of sentence exists or it's too early, cut text at end of word and add ...
     }
     return {
       ...article,
@@ -145,18 +156,22 @@ function truncateAndSortNews(
     };
   });
 
-  // Sort articles by date, but rank "campus38" lower because they have much more news
-  const scoreArticle = (article: NewsElement) => {
-    const date = new Date(article.date).getTime();
-    const now = new Date().getTime();
-    const age = now - date;
-    const boost = article.source === 'campus38' ? 0.35 : 1.0;
-    return age / boost;
-  };
-  news = news.sort((a1, a2) => scoreArticle(a1) - scoreArticle(a2));
-  // Cut array after limit (yes this is legit javascript: https://stackoverflow.com/a/31560542/4026792)
-  if (news.length > limit) news.length = limit;
-  return news;
+  // newest first, news without a date last
+  const time = ({ date }: NewsElement) => (date ? new Date(date).getTime() : 0);
+  return news.sort((a1, a2) => time(a2) - time(a1)).slice(0, limit);
+}
+
+async function loadNews(newsSelector: string): Promise<NewsElement[]> {
+  if (newsSelector === 'campus38') {
+    return cached('news-campus38', CACHE_SECONDS, campus38NewsRequest);
+  }
+  const news = await cached('news-campus', CACHE_SECONDS, centralNewsRequest);
+  const faculty = FACULTIES[newsSelector];
+  return faculty
+    ? news.filter(({ departments }) =>
+        departments?.includes(`Fakultät ${faculty}`),
+      )
+    : news;
 }
 
 /**
@@ -166,40 +181,18 @@ function truncateAndSortNews(
  * @param limit Maximum number of news to return
  * @returns NewsElement[] Sorted news for the specified `newsSelectors`
  */
-export default async function getNews(
+export async function getNews(
   newsSelectors: string[],
   limit: number,
 ): Promise<NewsElement[]> {
-  const facultySelectors = ['r', 'b', 'k', 'h', 'f', 'g', 'w', 'e', 's']; // all allowed faculties
-  const campusSelectors = ['wob', 'wf', 'sud', 'sz']; // all allowed campuses/standorte
-  const otherSelectors = ['campus', 'campus38']; // currently only ostfalia global news and Campus 38 news.
-  const allowedSelectors = facultySelectors.concat(
-    campusSelectors,
-    otherSelectors,
-  );
+  const unknown = newsSelectors.find((s) => !SELECTORS.includes(s));
+  if (unknown) throw new Error(`Selector "${unknown}" not supported`);
 
   const news = await Promise.all(
     newsSelectors.map(async (newsSelector) => {
-      if (!allowedSelectors.includes(newsSelector)) {
-        throw new Error(`Selector "${newsSelector}" not supported`);
-      }
       try {
-        const key = 'news-' + newsSelector;
-        return (await cache.wrap(
-          key,
-          async () => {
-            let newsEls: NewsElement[] =
-              newsSelector !== 'campus38'
-                ? await ostfaliaNewsRequest(newsSelector)
-                : await campus38NewsRequest();
-            newsEls = newsEls.map((article) => ({
-              ...article,
-              source: newsSelector,
-            }));
-            return newsEls;
-          },
-          { ttl: CACHE_SECONDS },
-        )) as Promise<NewsElement[]>;
+        const news = await loadNews(newsSelector);
+        return news.map((article) => ({ ...article, source: newsSelector }));
       } catch (e) {
         if (!(e instanceof Error)) throw e;
         console.log(
@@ -208,6 +201,6 @@ export default async function getNews(
         return [];
       }
     }),
-  ).then(flatten);
-  return truncateAndSortNews(news, limit);
+  );
+  return truncateAndSortNews(news.flat(), limit);
 }

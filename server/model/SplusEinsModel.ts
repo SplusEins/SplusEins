@@ -1,58 +1,17 @@
-import { ParsedLecture } from './SplusModel';
-import * as crypto from 'crypto';
+import type { ParsedLecture } from './SplusModel';
+import { config } from '../config';
+import { shortHash } from '../lib/shortHash';
+import type { Event, MensaAddress, MensaOpening, MensaPrice } from './api';
 
-const CENSOR_DISABLE = !!process.env.CENSOR_DISABLE;
+const CENSOR_DISABLE = config.censorDisable;
+const ACADEMIC_TITLES =
+  /^(Prof\.?|Dr\.?|Dipl\.?|Ing\.?|Inform\.?|Herr|Frau|MA|BA|rer\.|nat\.|Master|Bachelor)$/i;
 
-export interface NewsElement {
-  title: string;
-  link: string;
-  text: string;
-  date?: Date;
-  source?: string;
-}
-
-export interface MensaPrice {
-  student: string;
-  employee: string;
-  guest: string;
-}
-
-export interface MensaMeal {
-  name: string;
-  date: string;
-  price: MensaPrice;
-  lane: string;
-  categories: string[];
-}
-
-export interface MensaDayPlan {
-  date: string;
-  meals: MensaMeal[];
-}
-
-export interface MensaAddress {
-  line1: string;
-  line2: string;
-  street: string;
-  zip: number;
-  city: string;
-}
-
-export interface MensaOpening {
-  time: 'morning' | 'noon' | 'evening';
-  start_day: number;
-  end_day: number;
-  start_time: string;
-  end_time: string;
-}
-
-export interface Mensa {
-  name: string;
+export interface StwLocation {
   id: number;
-  opening_hours: MensaOpening[];
+  name: string;
   address: MensaAddress;
-  dayPlans: MensaDayPlan[];
-  url: string;
+  opening_hours: MensaOpening[];
 }
 
 export interface StwMensaTags {
@@ -72,111 +31,67 @@ export interface StwMensaMeal {
 
 export interface TimetableRequest {
   id: string;
-  week: number;
   timetablePath: string;
   faculty: string;
   type: string;
 }
 
-export interface EventMetadata {
-  organiserShortname: string;
-  organiserName: string;
-  description: string;
+function censorOrganiserName(name: string): string {
+  return name
+    .split(',')
+    .map((part) =>
+      part
+        .trim()
+        .split(/\s+/)
+        .map((word) =>
+          ACADEMIC_TITLES.test(word) || word.length < 3
+            ? word
+            : `${word.charAt(0)}.`,
+        )
+        .join(' '),
+    )
+    .join(', ');
 }
 
-export interface TimetableMetadata {
-  id: string | string[];
-  faculty: string | string[];
-  degree: string | string[];
-  specialisation: string | string[];
-  semester: number | number[];
+function generateOrganiserShortname(lecturer: string): string {
+  return lecturer
+    .split(',')
+    .map((part) =>
+      part
+        .trim()
+        .split(/\s+/)
+        .filter((word) => !ACADEMIC_TITLES.test(word) && word.length > 0)
+        .map((word) =>
+          word
+            .replace(/[äÄ]/g, 'ae')
+            .replace(/[öÖ]/g, 'oe')
+            .replace(/[üÜ]/g, 'ue')
+            .replace(/ß/g, 'ss')
+            .replace(/[^a-zA-Z]/g, ''),
+        )
+        .filter(Boolean)
+        .map((word) => word[0])
+        .join(' '),
+    )
+    .join(', ');
 }
 
-export interface Timetable {
-  name?: string;
-  // eslint-disable-next-line no-use-before-define
-  events: Event[];
-  meta: TimetableMetadata;
-}
-
-export class Event {
-  id: string;
-  title: string;
-  start: Date;
-  end: Date;
-  duration: number;
-  location: string;
-  meta: EventMetadata;
-
-  private generateId(title: string): string {
-    // since the id is part of the url it should not contain /, + or =
-    return crypto
-      .createHash('sha1')
-      .update(title)
-      .digest('base64')
-      .replace(/[/+=]/g, '')
-      .slice(0, 5);
-  }
-
-  private censorOrganiserName(name: string): string {
-    const titles =
-      /^(Prof\.?|Dr\.?|Dipl\.?|Ing\.?|Inform\.?|Herr|Frau|MA|BA|rer\.|nat\.|Master|Bachelor)$/i;
-    return name
-      .split(',')
-      .map((part) =>
-        part
-          .trim()
-          .split(/\s+/)
-          .map((word) =>
-            titles.test(word) || word.length < 3 ? word : word[0] + '.',
-          )
-          .join(' '),
-      )
-      .join(', ');
-  }
-
-  private generateOrganiserShortname(lecturer: string): string {
-    const titles =
-      /^(Prof\.?|Dr\.?|Dipl\.?|Ing\.?|Inform\.?|Herr|Frau|MA|BA|rer\.|nat\.|Master|Bachelor)$/i;
-    return lecturer
-      .split(',')
-      .map((part) =>
-        part
-          .trim()
-          .split(/\s+/)
-          .filter((word) => !titles.test(word) && word.length > 0)
-          .map((word) =>
-            word
-              .replace(/[äÄ]/g, 'ae')
-              .replace(/[öÖ]/g, 'oe')
-              .replace(/[üÜ]/g, 'ue')
-              .replace(/ß/g, 'ss')
-              .replace(/[^a-zA-Z]/g, ''),
-          )
-          .filter(Boolean)
-          .map((word) => word[0])
-          .join(' '),
-      )
-      .join(', ');
-  }
-
-  constructor(lecture: ParsedLecture) {
-    this.id = this.generateId(lecture.title);
-    this.title = lecture.title;
-    this.start = lecture.start;
-    this.end = lecture.end;
-    this.duration = lecture.duration;
-    this.location = lecture.room;
-    this.meta = {
-      organiserShortname: this.generateOrganiserShortname(
-        CENSOR_DISABLE
-          ? lecture.lecturer
-          : this.censorOrganiserName(lecture.lecturer),
-      ),
-      organiserName: CENSOR_DISABLE
-        ? lecture.lecturer
-        : this.censorOrganiserName(lecture.lecturer),
+export function createEvent(lecture: ParsedLecture): Omit<Event, 'rooms'> {
+  const organiserName = CENSOR_DISABLE
+    ? lecture.lecturer
+    : censorOrganiserName(lecture.lecturer);
+  return {
+    // the id is part of the url, so it must not contain /, + or =
+    id: shortHash(lecture.title, 5),
+    title: lecture.title,
+    start: lecture.start.toISOString(),
+    end: lecture.end.toISOString(),
+    duration: lecture.duration,
+    location: lecture.room,
+    meta: {
+      organiserShortname: generateOrganiserShortname(organiserName),
+      organiserName,
       description: lecture.info,
-    };
-  }
+    },
+  };
 }

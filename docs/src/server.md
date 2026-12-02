@@ -9,11 +9,15 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 - `/lib`: beinhaltet Implementierung von verschiedenen Tools wie den Parser für die Stundenpläne
 - `/controllers`: beinhaltet die Controller für die einzelnen Endpunkte des Servers
 - `/model`: beinhaltet die Implementierung des Typescript Interfaces und Klassen
-- `/tests`: beinhaltet Unit- und Integrationstests
+- `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `npm test` führt sie aus
+- `/types`: Typen für Bibliotheken, die selbst keine mitbringen
+- `config.ts`: liest alle Umgebungsvariablen, siehe [Konfiguration](konfiguration.md#backend)
 - `App.ts`: beinhaltet Implementierung der App-Klasse in welcher die verschiedenen Controller integriert werden
-- `server.ts`: Skript welcher eine Instanz der App-Klasse erstellt und startet (alternativ siehe: `serverless.ts`)
-- `serverless.ts`: Skript welcher eine Instanz der Klasse erstellt, welche kompatibel für der serverlosen Betrieb unter [Netlify](https://www.netlify.com) ist
-- `webpack.config.js` Konfigurationsdatei für [Webpack](https://webpack.js.org) für den Build des Servers
+- `server.ts`: Skript welcher eine Instanz der App-Klasse erstellt und startet
+- `lib/cache.ts`: speichert Antworten langsamer Anfragen (z.B. an die Ostfalia-Server) als Dateien zwischen
+- `lib/dayjs.ts`: konfiguriert die Datumsbibliothek [Day.js](https://day.js.org)
+
+Im Entwicklungsmodus (`npm run dev`) wird der Server mit [tsx](https://tsx.is) direkt aus den TypeScript-Dateien gestartet. Für den produktiven Betrieb übersetzt `npm run build` den Code mit dem TypeScript-Compiler nach `dist/`, `npm start` startet ihn.
 
 # API
 
@@ -33,11 +37,14 @@ Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Date
 
 **Rückgabe:**
 Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) in diesem Plan in den angeforderten Wochen enthält.
+`weeksWithLectures` enthält für jede Woche des Semesters mit Vorlesungen den Tag der ersten Vorlesung, damit das Frontend bei einer leeren Woche auf die nächsten Vorlesungen hinweisen kann.
+
+`skippedEntries` zählt die Einträge des Plans, die nicht gelesen werden konnten.
 
 **Beispiel:**
 `/splus/informatik-wpf/33,34`
 
-### GET `/splus/:timetables/:weeks/:lectures?/:name`
+### GET `/splus/:timetables/:weeks{/:lectures}/:name`
 
 **Parameter:**
 
@@ -49,6 +56,7 @@ Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Even
 **Rückgabe:**
 Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
 Der Stundenplan hat den übergebenen Namen.
+`weeksWithLectures` berücksichtigt nur die übergebenen Veranstaltungen. `skippedEntries` zählt die nicht lesbaren Einträge aller übergebenen Pläne.
 
 **Beispiel:**
 `/splus/informatik-wpf,informatik-1/33,34/D123A,GA31R/MeinPlan`
@@ -60,7 +68,9 @@ Der Stundenplan hat den übergebenen Namen.
 - timetable: Stundenplan-ID wie in `assets/timetables.json`
 
 **Rückgabe:**
-Liefert ein `Event`-Array (siehe `model/SplusEinsModel.ts`), welches aus den einzelnen Vorlesungen dieses Stundenplans besteht. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
+Liefert ein `Event`-Array (siehe `model/SplusEinsModel.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
+
+Jede Vorlesung enthält zusätzlich `slots`, die Zeiten, zu denen sie in mindestens zwei Wochen stattfindet, z. B. `{ "day": 1, "start": "08:00", "end": "09:30" }` für montags (Wochentag nach ISO, Uhrzeit in deutscher Zeit). Blockveranstaltungen haben keine. Das Frontend erkennt daran Überschneidungen.
 
 **Beispiel:**
 `/splus/informatik-wpf/lectures`
@@ -93,8 +103,8 @@ Der Endpunkt zum Abfragen der Mensa-Plan Daten befindet sich in der Datei `contr
 **Parameter:** keine
 
 **Rückgabe:**
-Liefert ein Mensa Objekt mit einem MensaDayPlan-Array (siehe `model/SplusEinsModel.ts`), aus 6 Tagesplänen (falls verfügbar) der aller eingetragenden Mensen. Die Pläne werden von der OpenMensa-API abgerufen.
-Die Mensa in Wolfenbüttel besitzt die ID `166`.
+Liefert ein Array von Mensa-Objekten mit jeweils bis zu 6 Tagesplänen (siehe `model/SplusEinsModel.ts`), für alle eingetragenen Mensen. Die Daten kommen von der API des Studentenwerks (STW-ON), die Mensa in Wolfenbüttel besitzt dort die ID `130`. Jede Mensa hat zusätzlich einen festen `key` (`wf`, `wob`, `sz`, `sud`), über den das Frontend die gewählte Mensa speichert, und in `url` den Link zur Seite beim Studentenwerk.
+Mensen, die nicht geladen werden konnten, fehlen in der Antwort. Konnte keine Mensa geladen werden, antwortet der Server mit `504` (Zeitüberschreitung bei STW-ON) bzw. `500`.
 
 ## Bus
 
@@ -115,11 +125,11 @@ Die Endpunkte zum Abfragen der News-Daten befinden sich in der Datei `controller
 
 **Parameter:**
 
-- newstypes: Komma getrennte Liste von News-Quellen. Unterstützte Quellen sind die meisten Fakultäten: `r`, `b`, `k`, `h`, `f`, `g`, `w`, `e`, `s`. Weiterhin unterstützt sind alle Ostfalia-Standorte (`wob`, `wf`, `sud`, `sz`) sowie die Ostfalia-globalen News `campus` und die Campus38-News mittels `campus38`.
+- newstypes: Komma getrennte Liste von News-Quellen. `campus` liefert die zentralen Nachrichten der Ostfalia-Website, davon die ersten drei Seiten, etwa drei Wochen. Die Fakultäten `b`, `e`, `f`, `g`, `h`, `i`, `k`, `m`, `r`, `s`, `v` und `w` liefern die zentralen Nachrichten, die die jeweilige Fakultät nennen. Die Campus38-News kommen über die WordPress-API mittels `campus38`. Andere Quellen werden mit 404 beantwortet.
 - limit: Optional, limitiert die zurückgegebenen News auf diese Anzahl. Maximal zurückgegeben werden die 100 letzten News.
 
 **Rückgabe:**
-Liefert ein NewsElement-Array (siehe `model/SplusEinsModel.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert. Einzige Ausnahme bei der Sortierung sind die `campus38`-News. Diese werden etwas geringer gewichtet, da diese deutlich häufiger erscheinen als die sonstigen News.
+Liefert ein NewsElement-Array (siehe `model/SplusEinsModel.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert, die neuesten zuerst. `departments` enthält, wer eine Ostfalia-News veröffentlicht hat, z. B. `Fakultät Recht` oder `Sprachenzentrum`.
 
 ### GET `/news/:newstypes.rss?limit=NUMBER`
 
@@ -153,7 +163,7 @@ Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedLecture_
 
 ## Struktur der Stundenpläne
 
-Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/server/assets/timetables.json` sowie `/web/assets/timetables.json` abgelegt werden.
+Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/server/assets/timetables.json` sowie `/web/src/assets/timetables.json` abgelegt werden.
 Diese müssen folgende Struktur besitzen:
 
 ```json

@@ -1,0 +1,3638 @@
+[
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_1.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_1.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_1.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_2.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_2.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_2.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_3.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_3.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bauip_3.html",
+    "label": "Bauingenieurwesen im Praxisverbund",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bauip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_3.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_4.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_4.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_4.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_5.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_5.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bauip_5.html",
+    "label": "Bauingenieurwesen im Praxisverbund",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bauip_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_5.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ai_6.html",
+    "label": "Angewandte Informatik",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ai_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_6.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_u_6.html",
+    "label": "Wasser- und Bodenmanagement (Umweltingenieurwesen)",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_u_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bauip_7.html",
+    "label": "Bauingenieurwesen im Praxisverbund",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bauip_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ma_glob_1.html",
+    "label": "Wasserwirtschaft im globalen Wandel - PO 2025",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ma_glob_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_ma_glob_2.html",
+    "label": "Wasserwirtschaft im globalen Wandel - PO 2025",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_ma_glob_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT-GS-Sem1.html",
+    "label": "EIT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_gs_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EITiP-GS-Sem1.html",
+    "label": "EITiP",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eitip_gs_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT-Sem1.html",
+    "label": "WEIT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEITiP-Sem1.html",
+    "label": "WEITiP",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weitip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)-GS-Sem2.html",
+    "label": "EIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_gs_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-Sem2.html",
+    "label": "WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)-GS-Sem3.html",
+    "label": "EIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_gs_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-Sem3.html",
+    "label": "WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_AT-Sem4.html",
+    "label": "EIT(iP) AT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_at_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_EE-Sem4.html",
+    "label": "EIT(iP) EE",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ee_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_IT-Sem4.html",
+    "label": "EIT(iP) IT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_it_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_TI-Sem4.html",
+    "label": "EIT(iP) TI",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ti_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-Sem4.html",
+    "label": "WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_AT-Sem5.html",
+    "label": "EIT(iP) AT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_at_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_EE-Sem5.html",
+    "label": "EIT(iP) EE",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ee_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_IT-Sem5.html",
+    "label": "EIT(iP) IT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_it_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_TI-Sem5.html",
+    "label": "EIT(iP) TI",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ti_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-Sem5.html",
+    "label": "WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_AT-Sem6.html",
+    "label": "EIT(iP) AT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_at_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_EE-Sem6.html",
+    "label": "EIT(iP) EE",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ee_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_IT-Sem6.html",
+    "label": "EIT(iP) IT",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_it_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-EIT(iP)_TI-Sem6.html",
+    "label": "EIT(iP) TI",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_eit_ip_ti_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-Sem6.html",
+    "label": "WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-WEIT(iP)-WPF.html",
+    "label": "Vertiefungs-/Wahlpflichtfächer WEIT(iP)",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_weit_ip_wpf_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/e/semester/E-IST.html",
+    "label": "IST",
+    "faculty": "Elektro- und Informationstechnik",
+    "type": "graphical",
+    "id": "e_ist_ws26",
+    "semester": "Sonstige",
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/1_Sem_AE.html",
+    "label": "Automotive Engineering",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/1_Sem_FIF.html",
+    "label": "Fahrzeuginformatik",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/1_Sem_MuTD.html",
+    "label": "Material + Technisches Design",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_mutd_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/1_Sem_SVS.html",
+    "label": "Smart Vehicle Systems",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/2_Sem_AE.html",
+    "label": "Automotive Engineering",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/2_Sem_FIF.html",
+    "label": "Fahrzeuginformatik",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/2_Sem_SVS.html",
+    "label": "Smart Vehicle Systems",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/3_Sem_AE.html",
+    "label": "Automotive Engineering",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/3_Sem_FIF.html",
+    "label": "Fahrzeuginformatik",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/3_Sem_MuTD.html",
+    "label": "Material + Technisches Design",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_mutd_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/3_Sem_SVS.html",
+    "label": "Smart Vehicle Systems",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_AE-ASM.html",
+    "label": "Automotive Engineering After Sales, Service and Mobility (ASM)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_asm_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_AE-PCS.html",
+    "label": "Automotive Engineering Powertrain and Chassis Systems (PCS)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_pcs_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_AE-SAD.html",
+    "label": "Automotive Engineering Smart Automotive Development (SAD)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_sad_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_AE-SPIE.html",
+    "label": "Automotive Engineering Smart Production and Industrial Engineering (SPIE)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_ae_spie_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_FIF-ASO.html",
+    "label": "Fahrzeuginformatik Automotive Software (ASO)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_aso_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_FIF-ASY.html",
+    "label": "Fahrzeuginformatik Automotive Systems (ASY)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_asy_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_FIF-AMO.html",
+    "label": "Fahrzeuginformatik Autonome Mobilität (AMO)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_amo_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_FIF-IOT.html",
+    "label": "Fahrzeuginformatik Industrial IOT (IOT)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_fif_iot_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_MuTD.html",
+    "label": "Material + Technisches Design",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_mutd_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_SVS-EMO.html",
+    "label": "Smart Vehicle Systems Elektromobilität (EMO)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_emo_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_SVS-IAS.html",
+    "label": "Smart Vehicle Systems Intelligente autonome Systeme (IAS)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_ias_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_SVS-MSY.html",
+    "label": "Smart Vehicle Systems Mechatronische Systeme (MSY)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_msy_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/5_Sem_SVS-MKA.html",
+    "label": "Smart Vehicle Systems Mobilitätskonzepte im Aftersales (MKA)",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_svs_mka_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/f/wp/2_Semester_Master_EMO.html",
+    "label": "Fahrzeugtechnik - Elektromobilität",
+    "faculty": "Fahrzeugtechnik",
+    "type": "graphical",
+    "id": "f_master_emo_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD1_WS2627.html",
+    "label": "BMRD",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/GM1_WS2627.html",
+    "label": "GM",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_gm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/IVMG1_WS2627.html",
+    "label": "IVMG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_ivmg_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG1_WS2627.html",
+    "label": "KPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG1_E_WS2627.html",
+    "label": "KPG - Erzieher & Erzieherinnen",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_e_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/APWP2_WS2627.html",
+    "label": "APWP",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_apwp_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMPF2_B_WS2627.html",
+    "label": "BMPF - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmpf_b_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMPF2_M_WS2627.html",
+    "label": "BMPF - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmpf_m_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD2_B_WS2627.html",
+    "label": "BMRD - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_b_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD2_M_WS2627.html",
+    "label": "BMRD - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_m_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BPG2_WS2627.html",
+    "label": "BPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bpg_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD3_B_WS2627.html",
+    "label": "BMRD - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_b_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD3_M_WS2627.html",
+    "label": "BMRD - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_m_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/IVMG3_WS2627.html",
+    "label": "IVMG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_ivmg_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG3_WS2627.html",
+    "label": "KPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG3_E_WS2627.html",
+    "label": "KPG - Erzieher & Erzieherinnen",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_e_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/MAG3_WS2627.html",
+    "label": "MAG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_mag_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/APWP4_WS2627.html",
+    "label": "APWP",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_apwp_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMPF4_B_WS2627.html",
+    "label": "BMPF - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmpf_b_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMPF4_M_WS2627.html",
+    "label": "BMPF - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmpf_m_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD4_B_WS2627.html",
+    "label": "BMRD - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_b_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD4_M_WS2627.html",
+    "label": "BMRD - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_m_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BPG4_WS2627.html",
+    "label": "BPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bpg_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD5_B_WS2627.html",
+    "label": "BMRD - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_b_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMRD5_M_WS2627.html",
+    "label": "BMRD - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmrd_m_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG5_WS2627.html",
+    "label": "KPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG5_E_WS2627.html",
+    "label": "KPG - Erzieher & Erzieherinnen",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_e_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/MAG5_KH_WS2627.html",
+    "label": "MAG - Schwerpunkt KH",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_mag_kh_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/MAG5_KV_WS2627.html",
+    "label": "MAG - Schwerpunkt KV",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_mag_kv_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/MAG5_PH_WS2627.html",
+    "label": "MAG - Schwerpunkt PH",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_mag_ph_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/APP_6_WS2627.html",
+    "label": "APP",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_app_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMP_6_B_WS2627.html",
+    "label": "BMP - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmp_b_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMP_6_M_WS2627.html",
+    "label": "BMP - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmp_m_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMR6_B_WS2627.html",
+    "label": "BMR - Studienprofil B",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmr_b_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/BMR6_M_WS2627.html",
+    "label": "BMR - Studienprofil M",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_bmr_m_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG7_WS2627.html",
+    "label": "KPG",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/KPG7_E_WS2627.html",
+    "label": "KPG - Erzieher & Erzieherinnen",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_kpg_e_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/g/wp/APP_8_WS2627.html",
+    "label": "APP",
+    "faculty": "Gesundheitswesen",
+    "type": "graphical",
+    "id": "g_app_8_ws26",
+    "semester": 8,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_1.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soao_1.html",
+    "label": "Soziale Arbeit - Online",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soao_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_1.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_2.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_3.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_3.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_4.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_hul_5.html",
+    "label": "Handel und Logistik",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_hul_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_5.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_hul_6.html",
+    "label": "Handel und Logistik",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_hul_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_soa_6.html",
+    "label": "Soziale Arbeit - Präsenz",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_soa_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwl.html",
+    "label": "Online-BA-Studiengang BWL",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwl_ws26",
+    "semester": "Sonstige",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/161901.html",
+    "label": "Digital Technologies",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_digital_technologies_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261480.html",
+    "label": "Elektrotechnik und Informationstechnik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_elektrotechnik_und_informationstechnik_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261426.html",
+    "label": "IT-Sicherheit (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_it_sicherheit_vfh_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261448.html",
+    "label": "Informatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261469.html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261453.html",
+    "label": "Informatik - DS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ds_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261461.html",
+    "label": "Informatik - ITS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_its_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261457.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sce_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261449.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_se_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/161903.html",
+    "label": "Digital Technologies - DITR",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_digital_technologies_ditr_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261423.html",
+    "label": "IT-Sicherheit (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_it_sicherheit_vfh_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111813.html",
+    "label": "Informatik - CE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ce_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261454.html",
+    "label": "Informatik - DS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ds_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111823.html",
+    "label": "Informatik - IE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ie_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261462.html",
+    "label": "Informatik - ITS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_its_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111833.html",
+    "label": "Informatik - MI",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_mi_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261458.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sce_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261450.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_se_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111853.html",
+    "label": "Informatik - SYS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sys_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261466.html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/231403.html",
+    "label": "Wirtschaftsinformatik (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_vfh_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261424.html",
+    "label": "IT-Sicherheit (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_it_sicherheit_vfh_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111814.html",
+    "label": "Informatik - CE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ce_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111824.html",
+    "label": "Informatik - IE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ie_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111834.html",
+    "label": "Informatik - MI",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_mi_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261459.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sce_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261451.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_se_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111854.html",
+    "label": "Informatik - SYS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sys_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/161905.html",
+    "label": "Digital Technologies - DITR",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_digital_technologies_ditr_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261425.html",
+    "label": "IT-Sicherheit (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_it_sicherheit_vfh_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111815.html",
+    "label": "Informatik - CE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ce_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261456.html",
+    "label": "Informatik - DS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ds_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111825.html",
+    "label": "Informatik - IE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_ie_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261464.html",
+    "label": "Informatik - ITS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_its_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111835.html",
+    "label": "Informatik - MI",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_mi_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261460.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sce_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261452.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_se_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/111855.html",
+    "label": "Informatik - SYS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_sys_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261468.html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/18_optional.html",
+    "label": "IT-Sicherheit (VFH) - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_it_sicherheit_vfh_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/2_optional.html",
+    "label": "Informatik - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_informatik_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/11_optional.html",
+    "label": "Wirtschaftsinformatik (VFH) - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_vfh_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/4_optional.html",
+    "label": "Wirtschaftsinformatik - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/182111.html",
+    "label": "Digital Technologies - CHMI",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_digital_technologies_chmi_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/182161.html",
+    "label": "Digital Technologies - DITR",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_digital_technologies_ditr_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/182131.html",
+    "label": "Digital Technologies - MLBD",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_digital_technologies_mlbd_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/182141.html",
+    "label": "Digital Technologies - SCPS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_digital_technologies_scps_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261473.html",
+    "label": "Informatik - DS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_ds_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/171911.html",
+    "label": "Informatik - IE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_ie_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261476.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_sce_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261470.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_se_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/251301.html",
+    "label": "Medieninformatik (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_medieninformatik_vfh_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261401.html",
+    "label": "Wirtschaftsinformatik (VFH)",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_wirtschaftsinformatik_vfh_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261475.html",
+    "label": "Informatik - DS",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_ds_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261478.html",
+    "label": "Informatik - SCE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_sce_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261472.html",
+    "label": "Informatik - SE",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_se_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/8_optional.html",
+    "label": "Informatik - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_informatik_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/13_optional.html",
+    "label": "Wirtschaftsinformatik (VFH) - WPF und Zusatzangebote",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_master_wirtschaftsinformatik_vfh_wpf_und_zusatzangebote_ws26",
+    "semester": "WPF",
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE1+.html",
+    "label": "BDE (PO2025) - BDE1+",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE1a%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE1a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde1a_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE1b%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE1b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde1b_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM1+.html",
+    "label": "BM (PO2025) - BM1+",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM1a%20(PO2025).html",
+    "label": "BM (PO2025) - BM1a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm1a_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM1b%20(PO2025).html",
+    "label": "BM (PO2025) - BM1b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm1b_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi1+.html",
+    "label": "BWi (PO2025) - BWi1+",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi1a%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi1a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi1a_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi1b%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi1b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi1b_po2025_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE2%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE2",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_po2025_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM2a%20(PO2025).html",
+    "label": "BM (PO2025) - BM2a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm2a_po2025_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM2b%20(PO2025).html",
+    "label": "BM (PO2025) - BM2b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm2b_po2025_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi2a%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi2a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi2a_po2025_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi2b%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi2b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi2b_po2025_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE3%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE3",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_po2021_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE3%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE3",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_po2025_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM3%20(PO2018).html",
+    "label": "BM (PO2018) - BM3",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_po2018_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM3a%20(PO2025).html",
+    "label": "BM (PO2025) - BM3a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm3a_po2025_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM3b%20(PO2025).html",
+    "label": "BM (PO2025) - BM3b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm3b_po2025_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi3%20(PO2018).html",
+    "label": "BWi (PO2018) - BWi3",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2018_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi3%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi3",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2025_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE4.html",
+    "label": "BDE (PO2021) - BDE4",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM4a%20(PO2018).html",
+    "label": "BM (PO2018) - BM4a",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm4a_po2018_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM4b%20(PO2018).html",
+    "label": "BM (PO2018) - BM4b",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm4b_po2018_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi4%20(PO2018).html",
+    "label": "BWi (PO2018) - BWi4",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2018_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_DPD%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE6_DPD",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_dpd_po2021_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_M&D%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE6_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_m_d_po2021_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_SP%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE6_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_sp_po2021_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_DPD%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE6_DPD",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_dpd_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_M&D%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE6_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_m_d_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE6_SP%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE6_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_sp_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_A&F%20(PO2018).html",
+    "label": "BM (PO2018) - BM6A&F",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_a_f_po2018_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_K&E%20(PO2018).html",
+    "label": "BM (PO2018) - BM6_K&E",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_k_e_po2018_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_Mec%20(PO2018).html",
+    "label": "BM (PO2018) - BM6_Mec",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_mec_po2018_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_P&L%20(PO2018).html",
+    "label": "BM (PO2018) - BM6_P&L",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_p_l_po2018_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_A&F%20(PO2025).html",
+    "label": "BM (PO2025) - BM6_A&F",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_a_f_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_K&E%20(PO2025).html",
+    "label": "BM (PO2025) - BM6_K&E",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_k_e_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_M&D%20(PO2025).html",
+    "label": "BM (PO2025) - BM6_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_m_d_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM6_SP%20(PO2025).html",
+    "label": "BM (PO2025) - BM6_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_sp_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi6%20(PO2018).html",
+    "label": "BWi (PO2018) - BWi6",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2018_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi6%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi6",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2025_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_DPD%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE7_DPD",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_dpd_po2021_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_M&D%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE7_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_m_d_po2021_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_SP%20(PO2021).html",
+    "label": "BDE (PO2021) - BDE7_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_sp_po2021_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_DPD%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE7_DPD",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_dpd_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_M&D%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE7_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_m_d_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BDE7_SP%20(PO2025).html",
+    "label": "BDE (PO2025) - BDE7_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bde_sp_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_A&F%20(PO2018).html",
+    "label": "BM (PO2018) - BM7_A&F",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_a_f_po2018_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_K&E%20(PO2018).html",
+    "label": "BM (PO2018) - BM7_K&E",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_k_e_po2018_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_Mec%20(PO2018).html",
+    "label": "BM (PO2018) - BM7_Mec",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_mec_po2018_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_P&L%20(PO2018).html",
+    "label": "BM (PO2018) - BM7_P&L",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_p_l_po2018_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_A&F%20(PO2025).html",
+    "label": "BM (PO2025) - BM7_A&F",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_a_f_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_K&E%20(PO2025).html",
+    "label": "BM (PO2025) - BM7_K&E",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_k_e_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_M&D%20(PO2025).html",
+    "label": "BM (PO2025) - BM7_M&D",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_m_d_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BM7_SP%20(PO2025).html",
+    "label": "BM (PO2025) - BM7_SP",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bm_sp_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi7%20(PO2018).html",
+    "label": "BWi (PO2018) - BWi7",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2018_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/BWi7%20(PO2025).html",
+    "label": "BWi (PO2025) - BWi7",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_bwi_po2025_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BDE_PO2021.html",
+    "label": "BDE (PO2021) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bde_po2021_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BDE_PO2025.html",
+    "label": "BDE (PO2025) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bde_po2025_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BM_PO2018.html",
+    "label": "BM (PO2018) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bm_po2018_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BM_PO2025.html",
+    "label": "BM (PO2025) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bm_po2025_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BWi_PO2018.html",
+    "label": "BWi (PO2018) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bwi_po2018_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/WPF_BWi_PO2025.html",
+    "label": "BWi (PO2025) - WPF",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_wpf_bwi_po2025_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/m/sem/MSE.html",
+    "label": "MSE - MSE",
+    "faculty": "Maschinenbau",
+    "type": "graphical",
+    "id": "m_mse_ws26",
+    "semester": "Sonstige",
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-1.html",
+    "label": "RFS (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rpp-1.html",
+    "label": "RPP (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rpp_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wr-1.html",
+    "label": "WR (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wr_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-2.html",
+    "label": "RFS (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rpp-2.html",
+    "label": "RPP (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rpp_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wr-2.html",
+    "label": "WR (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wr_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-3.html",
+    "label": "RFS (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rpp-3.html",
+    "label": "RPP (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rpp_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wr-3.html",
+    "label": "WR (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wr_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-4.html",
+    "label": "RFS (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rpp-5.html",
+    "label": "RPP (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rpp_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wr-5.html",
+    "label": "WR (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wr_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-6.html",
+    "label": "RFS (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rpp-6.html",
+    "label": "RPP (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rpp_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wr-6.html",
+    "label": "WR (PO 2022)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wr_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-erstsemesterveranstaltungen.html",
+    "label": "Erstsemesterveranstaltungen alt",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_erstsemesterveranstaltungen_ws26",
+    "semester": "Sonstige",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-wpf.html",
+    "label": "Wahlpflichtfächer und Tutorien",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_wpf_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-m-ftc-1.html",
+    "label": "FTC (PO 2022) - nur im Wintersemester",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_m_ftc_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-m-ilb-1.html",
+    "label": "ILB (PO 2025) - nur im Wintersemester",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_m_ilb_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-m-rpp-1.html",
+    "label": "RPP-M (PO 2022) - nur im Wintersemester",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_m_rpp_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_1_1.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit%20Dual_1_1.%20Sem.html",
+    "label": "Soziale Arbeit Dual",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_dual_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_2_2.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_3_3.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_4_4.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_5_5.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/WS202627/Bachelor%20Soziale%20Arbeit_6_6.%20Sem.html",
+    "label": "Soziale Arbeit",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_6_ws26",
+    "semester": 6,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_1_1.%20Sem.%20-%20Schwerpunkt%201.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 1",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_1_1.%20Sem.%20-%20Schwerpunkt%202.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 2",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_2_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_2_2.%20Sem.%20-%20Schwerpunkt%201.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 1",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_1_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_2_2.%20Sem.%20-%20Schwerpunkt%202.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 2",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_3_3.%20Sem.%20-%20Schwerpunkt%201.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 1",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_1_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_3_3.%20Sem.%20-%20Schwerpunkt%202.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 2",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_2_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_4_4.%20Sem.%20-%20Schwerpunkt%201.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 1",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_1_4_ws26",
+    "semester": 4,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/s/wp/MA/MA%20PSA_4_4.%20Sem.%20-%20Schwerpunkt%202.html",
+    "label": "Präventive Soziale Arbeit - Schwerpunkt 2",
+    "faculty": "Soziale Arbeit",
+    "type": "graphical",
+    "id": "s_ma_psa_schwerpunkt_2_4_ws26",
+    "semester": 4,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_ap_1.html",
+    "label": "Angewandte Psychologie",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_ap_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_ds_1.html",
+    "label": "Digitales Storytelling",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_ds_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lim_1.html",
+    "label": "Logistik und Informationsmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lim_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lip_1.html",
+    "label": "Logistik und Informationsmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lom_1.html",
+    "label": "Logistikmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lom_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lop_1.html",
+    "label": "Logistikmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lop_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mkt_1.html",
+    "label": "Marketing",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mkt_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_md_1.html",
+    "label": "Mediendesign",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_md_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mk_1.html",
+    "label": "Medienkommunikation",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mk_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mm_1.html",
+    "label": "Medienmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_namo_1.html",
+    "label": "Nachhaltige Mobilität",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_namo_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_sts_1.html",
+    "label": "Smart Transportatation Systems - Intelligente Verkehrssysteme",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_sts_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_spm_1.html",
+    "label": "Sportmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_spm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_srm_1.html",
+    "label": "Stadt- und Regionalmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_srm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_tm_1.html",
+    "label": "Tourismusmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_tm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_namo_2.html",
+    "label": "Nachhaltige Mobilität",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_namo_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_sts_2.html",
+    "label": "Smart Transportatation Systems - Intelligente Verkehrssysteme",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_sts_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_ap_3.html",
+    "label": "Angewandte Psychologie",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_ap_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_ds_3.html",
+    "label": "Digitales Storytelling",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_ds_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lim_3.html",
+    "label": "Logistik und Informationsmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lim_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lip_3.html",
+    "label": "Logistik und Informationsmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lom_3.html",
+    "label": "Logistikmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lom_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lop_3.html",
+    "label": "Logistikmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lop_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mkt_3.html",
+    "label": "Marketing",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mkt_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_md_3.html",
+    "label": "Mediendesign",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_md_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mk_3.html",
+    "label": "Medienkommunikation",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mk_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mm_3.html",
+    "label": "Medienmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_namo_3.html",
+    "label": "Nachhaltige Mobilität",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_namo_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_sts_3.html",
+    "label": "Smart Transportatation Systems - Intelligente Verkehrssysteme",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_sts_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_spm_3.html",
+    "label": "Sportmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_spm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_srm_3.html",
+    "label": "Stadt- und Regionalmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_srm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_tm_3.html",
+    "label": "Tourismusmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_tm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_namo_4.html",
+    "label": "Nachhaltige Mobilität",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_namo_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_sts_4.html",
+    "label": "Smart Transportatation Systems - Intelligente Verkehrssysteme",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_sts_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_ds_5.html",
+    "label": "Digitales Storytelling",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_ds_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lim_5.html",
+    "label": "Logistik und Informationsmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lim_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lom_5.html",
+    "label": "Logistikmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lom_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_md_5.html",
+    "label": "Mediendesign",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_md_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mk_5.html",
+    "label": "Medienkommunikation",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mk_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_mm_5.html",
+    "label": "Medienmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_mm_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_namo_5.html",
+    "label": "Nachhaltige Mobilität",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_namo_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_sts_5.html",
+    "label": "Smart Transportatation Systems - Intelligente Verkehrssysteme",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_sts_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_spm_5.html",
+    "label": "Sportmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_spm_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_srm_5.html",
+    "label": "Stadt- und Regionalmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_srm_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_tm_5.html",
+    "label": "Tourismusmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_tm_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lip_7.html",
+    "label": "Logistik und Informationsmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lip_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_lop_7.html",
+    "label": "Logistikmanagement im Praxisverbund",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_lop_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_fdu_1.html",
+    "label": "Führung in Dienstleistungsunternehmen",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_fdu_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_km_1.html",
+    "label": "Kommunikationsmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_km_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_md_1.html",
+    "label": "Mediendesign",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_md_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_mvl_1.html",
+    "label": "Verkehr und Logistik",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_mvl_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_mvl_2.html",
+    "label": "Verkehr und Logistik",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_mvl_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_fdu_3.html",
+    "label": "Führung in Dienstleistungsunternehmen",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_fdu_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_km_3.html",
+    "label": "Kommunikationsmanagement",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_km_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/k/prod/vorlesungsplaene/wp/ws/stjg_m_md_3.html",
+    "label": "Mediendesign",
+    "faculty": "Verkehr-Sport-Tourismus-Medien",
+    "type": "graphical",
+    "id": "k_m_md_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BEE%20-%20BEEiP)_1_1.%20Semester.html",
+    "label": "BUT/ BUTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_bee_beeip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BUT-%20BUTiP)_1_1.%20Semester%20(PO%202018).html",
+    "label": "BUT/ BUTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_but_butip_po_2018_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_1_1.%20Semester.html",
+    "label": "EGT / EGTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_1_1.%20Semester%20(PO%202018).html",
+    "label": "EGT / EGTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_po_2018_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_1_1.%20Semester.html",
+    "label": "Green Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ksm/Klimaschutzmanagement%20(KSM)_1_1.%20Semester.html",
+    "label": "KSM",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_klimaschutzmanagement_ksm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/sce/Smart%20City%20Engineering_1_1.%20Semester.html",
+    "label": "Smart City Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_smart_city_engineering_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/B/Wirtschaftsingenieur%20Biooekonomie%20(WING%20B-WINGBiP)_1_1.%20Semester.html",
+    "label": "WING B/WINGBiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_biooekonomie_wing_b_wingbip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E%20-%20WINGSiP)_1_1.%20Semester.html",
+    "label": "WING E / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_wingsip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E%20-%20WINGSiP)_1_1.%20Semester%20(PO%202018).html",
+    "label": "WING E / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_wingsip_po_2018_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/G/Wirtschaftsingenieur%20Gebaeude%20(WING%20G-WINGGiP)_1_1.%20Semester.html",
+    "label": "WING G/WINGGiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_gebaeude_wing_g_winggip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U%20-%20WINGSiP)_1_1.%20Semester.html",
+    "label": "WING U / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_wingsip_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U%20-%20WINGSiP)_1_1.%20Semester%20(PO%202018).html",
+    "label": "WING U / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_wingsip_po_2018_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BUT-%20BUTiP)_2_2.%20Semester.html",
+    "label": "BUT/ BUTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_but_butip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_2_2.%20Semester.html",
+    "label": "EGT / EGTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_2_2.%20Semester.html",
+    "label": "Green Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ksm/Klimaschutzmanagement%20(KSM)_2_2.%20Semester.html",
+    "label": "KSM",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_klimaschutzmanagement_ksm_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/sce/Smart%20City%20Engineering_2_2.%20Semester.html",
+    "label": "Smart City Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_smart_city_engineering_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/B/Wirtschaftsingenieur%20Biooekonomie%20(WING%20B-WINGBiP)_2_2.%20Semester.html",
+    "label": "WING B/WINGBiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_biooekonomie_wing_b_wingbip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E%20-%20WINGSiP)_2_2.%20Semester.html",
+    "label": "WING E / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_wingsip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/G/Wirtschaftsingenieur%20Gebaeude%20(WING%20G-WINGGiP)_2_2.%20Semester.html",
+    "label": "WING G/WINGGiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_gebaeude_wing_g_winggip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U%20-%20WINGSiP)_2_2.%20Semester.html",
+    "label": "WING U / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_wingsip_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BUT-%20BUTiP)_3_3.%20Semester.html",
+    "label": "BUT/ BUTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_but_butip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BEE%20)_3_3.%20Sem.html",
+    "label": "BUT/ BUTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_bee_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_3_3.%20%20Semester.html",
+    "label": "EGT / EGTiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_3_3.%20Sem.html",
+    "label": "EGT / EGTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_3_ws26_2",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_3_3.%20Semester.html",
+    "label": "Green Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_3_ws26_2",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_3_3.%20Sem.html",
+    "label": "Green Engineering (PO 2020)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ksm/Klimaschutzmanagement%20(KSM)_3_3.%20Sem.html",
+    "label": "KSM",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_klimaschutzmanagement_ksm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/sce/Smart%20City%20Engineering_3_3.%20Semester.html",
+    "label": "Smart City Engineering",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_smart_city_engineering_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/B/Wirtschaftsingenieur%20Biooekonomie%20(WING%20B-WINGBiP)_3_3.%20Semester.html",
+    "label": "WING B/WINGBiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_biooekonomie_wing_b_wingbip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E%20-%20WINGSiP)_3_3.%20Semester.html",
+    "label": "WING E / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_wingsip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E)_3_3.%20Sem.html",
+    "label": "WING E / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/G/Wirtschaftsingenieur%20Gebaeude%20(WING%20G-WINGGiP)_3_3.%20Semester.html",
+    "label": "WING G/WINGGiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_gebaeude_wing_g_winggip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U%20-%20WINGSiP)_3_3.%20Semester.html",
+    "label": "WING U / WINGSiP",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_wingsip_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U)_3_3.%20Sem.html",
+    "label": "WING U / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BEE%20)_5_5.%20Semester.html",
+    "label": "BUT/ BUTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_bee_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_5_5.%20Sem.2.html",
+    "label": "EGT / EGTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_2_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_5_5.%20Sem.html",
+    "label": "Green Engineering (PO 2020)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ksm/Klimaschutzmanagement%20(KSM)_5_5.%20Sem.%20(PO%202024).html",
+    "label": "KSM (PO 2024)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_klimaschutzmanagement_ksm_po_2024_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/sce/Smart%20City%20Engineering_5_5.%20Sem.html",
+    "label": "Smart City Engineering (PO 2020)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_smart_city_engineering_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E)_5_5.%20Sem.html",
+    "label": "WING E / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U)_5_5.%20Semester.html",
+    "label": "WING U / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/but/Bio-%20und%20Umwelttechnik%20(BEE%20)_7_7.%20Sem.html",
+    "label": "BUT/ BUTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_bee_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/egt/Energie-%20und%20Gebaeudetechnik%20(EGT%20-%20EGTiP)_7_7.%20Sem.html",
+    "label": "EGT / EGTiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_egt_egtip_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/ge/Green%20Engineering_7_7.%20Sem.%20(PO%202020).html",
+    "label": "Green Engineering (PO 2020)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_green_engineering_po_2020_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/sce/Smart%20City%20Engineering_7_7.%20Sem.%20(PO%202020).html",
+    "label": "Smart City Engineering (PO 2020)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_smart_city_engineering_po_2020_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/E/Wirtschaftsingenieur%20Energie%20(WING%20E)_7_7.%20Sem.html",
+    "label": "WING E / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_e_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/wing/U/Wirtschaftsingenieur%20Umwelt%20(WING%20U)_7_7.%20Sem.html",
+    "label": "WING U / WINGSiP (PO 2018)",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_wing_u_7_ws26",
+    "semester": 7,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/esut/Master%20ESUT_2_2.%20Semester%20Energie%20und%20Gebaeude.html",
+    "label": "ESUT Energie und Gebäude",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_master_esut_und_gebaeude_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/v/stundenplan/esut/Master%20ESUT_2_2.%20Semester%20Netze%20und%20Umwelt.html",
+    "label": "ESUT Netze und Umwelt",
+    "faculty": "Versorgungstechnik",
+    "type": "graphical",
+    "id": "v_master_esut_netze_und_umwelt_2_ws26",
+    "semester": 2,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_1_2026-27%20WS%20BWL%201.%20Sem.%20-%20Gr.%201.html",
+    "label": "Betriebswirtschaftslehre Gruppe",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_gr_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_1_2026-27%20WS%20BWL%201.%20Sem.%20-%20Gr.%202.html",
+    "label": "Betriebswirtschaftslehre Gruppe 2",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_gr_2_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20WI_1_2026-27%20WS%20WI%201.%20Sem..html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wi_2026_27_ws_wi_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20Wing_1_2026-27%20WS%20WIng%201.%20Sem.%20-%20Gr.%201.html",
+    "label": "Wirtschaftsingenieurwesen Gruppe",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wing_2026_27_ws_wing_gr_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20Wing_1_2026-27%20WS%20WIng%201.%20Sem.%20-%20Gr.%202.html",
+    "label": "Wirtschaftsingenieurwesen Gruppe 2",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wing_2026_27_ws_wing_gr_2_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_2_2026-27%20WS%20BWL%202.%20Sem..html",
+    "label": "Betriebswirtschaftslehre",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_3_2026-27%20WS%20BWL%203.%20Sem.%20-%20Gr.%201.html",
+    "label": "Betriebswirtschaftslehre Gruppe 1",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_gr_1_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_3_2026-27%20WS%20BWL%203.%20Sem.%20-%20Gr.%202.html",
+    "label": "Betriebswirtschaftslehre Gruppe 2",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_gr_2_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20WI_3_2026-27%20WS%20WI%203.%20Sem..html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wi_2026_27_ws_wi_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20Wing_3_2026-27%20WS%20WIng%203.%20Sem.%20-%20Gr.%201.html",
+    "label": "Wirtschaftsingenieurwesen Gruppe 1",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wing_2026_27_ws_wing_gr_1_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20Wing_3_2026-27%20WS%20WIng%203.%20Sem.%20-%20Gr.%202.html",
+    "label": "Wirtschaftsingenieurwesen Gruppe 2",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wing_2026_27_ws_wing_gr_2_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_4_2026-27%20WS%20BWL%204.%20Sem..html",
+    "label": "Betriebswirtschaftslehre",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20BWL_5_2026-27%20WS%20BWL%205.%20Sem..html",
+    "label": "Betriebswirtschaftslehre",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_bwl_2026_27_ws_bwl_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20WI_5_2026-27%20WS%20WI%205.%20Sem..html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wi_2026_27_ws_wi_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20Wing_5_2026-27%20WS%20WIng%205.%20Sem..html",
+    "label": "Wirtschaftsingenieurwesen",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wing_2026_27_ws_wing_5_ws26",
+    "semester": 5,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Bachelor%20WPF_1_2026-27%20WS.html",
+    "label": "Wahlpflichtfächer",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_wpf_1_2026_27_ws_ws26",
+    "semester": "WPF",
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Master%20SM_1_2026-27%20WS%20SM%201.%20Sem..html",
+    "label": "Strategisches Management",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_master_sm_2026_27_ws_sm_1_ws26",
+    "semester": 1,
+    "degree": "Master"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/w/Master%20SM_3_2026-27%20WS%20SM%203.%20Sem..html",
+    "label": "Strategisches Management",
+    "faculty": "Wirtschaft",
+    "type": "graphical",
+    "id": "w_master_sm_2026_27_ws_sm_3_ws26",
+    "semester": 3,
+    "degree": "Master"
+  }
+]

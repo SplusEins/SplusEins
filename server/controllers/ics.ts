@@ -1,37 +1,38 @@
-import * as moment from 'moment';
-import * as express from 'express';
+import express from 'express';
+import { BROWSER_CACHE } from '../lib/browserCache';
 import ical from 'ical-generator';
 import { createHash } from 'crypto';
 
-import * as TIMETABLES from '../assets/timetables.json';
-import { Event, TimetableRequest } from '../model/SplusEinsModel';
-import { getEvents } from '../lib/SplusApi';
+import { config } from '../config';
+import { upcomingIsoWeeks } from '../lib/dayjs';
+import type { Event } from '../model/api';
+import { getEvents, stripHtml } from '../lib/SplusApi';
+import { roomsToText } from '../lib/Room/RoomLocationApi';
+import { findTimetables, splitList } from '../lib/timetables';
 
 const router = express.Router();
-const sha256 = (x) => createHash('sha256').update(x, 'utf8').digest('hex');
-const range = (lower: number, upper: number) =>
-  Array.from(Array(upper - lower), (x, i) => lower + i);
-
-const ICS_PRELOAD_WEEKS = parseInt(process.env.ICS_PRELOAD_WEEKS || '4');
-const CACHE_SECONDS = parseInt(process.env.ICS_CACHE_SECONDS || '600');
+const sha256 = (x: string) =>
+  createHash('sha256').update(x, 'utf8').digest('hex');
 
 /**
  * @param lecture lecture
  * @returns ical event
  */
 function eventToICSEvent(lecture: Event) {
-  const uid = sha256(JSON.stringify(lecture)).substr(0, 16);
+  // the uid must not change with the room data
+  const stable = { ...lecture, rooms: undefined };
+  const uid = sha256(JSON.stringify(stable)).slice(0, 16);
   return {
     uid,
     start: lecture.start,
     end: lecture.end,
-    timestamp: moment().toDate(),
+    timestamp: new Date(),
     summary: lecture.title,
     description:
       lecture.meta.organiserName +
-      (lecture.meta.description != '' ? ' - ' : '') +
-      lecture.meta.description,
-    location: lecture.location,
+      (lecture.meta.description !== '' ? ' - ' : '') +
+      stripHtml(lecture.meta.description),
+    location: roomsToText(lecture.rooms),
   };
 }
 
@@ -44,53 +45,29 @@ function eventToICSEvent(lecture: Event) {
  * @param lectures Comma-separated list of lecture title IDs
  * @return An ICS calendar
  */
-router.get('/:version/:timetables/:lectures?', async (req, res, next) => {
-  const timetableIds = <string[]>req.params.timetables.split(',');
-  const titleIds = <string[]>(
-    (req.params.lectures || '')
-      .split(',')
-      .filter((titleId) => titleId.length > 0)
-  );
+router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
+  const timetables = findTimetables(req.params.timetables);
 
-  const timetables = timetableIds
-    .map((timetableId) => TIMETABLES.find(({ id }) => id == timetableId))
-    .filter((timetable) => timetable != undefined);
-
-  if (timetables.length == 0) {
-    res.set('Cache-Control', `public, max-age=${CACHE_SECONDS}`);
+  if (timetables.length === 0) {
+    res.set('Cache-Control', BROWSER_CACHE);
     res.sendStatus(404);
     return;
   }
 
-  const thisWeek = moment().week();
-  const weeks = range(thisWeek, thisWeek + ICS_PRELOAD_WEEKS);
+  // the timetables cover one semester, so a week number is never ambiguous
+  const weeks = upcomingIsoWeeks(config.icsPreloadWeeks);
 
   try {
-    const requests: TimetableRequest[] = [];
-    weeks.forEach((week) =>
-      timetables.forEach((timetable) =>
-        requests.push(<TimetableRequest>{
-          id: timetable.id,
-          week,
-          type: timetable.type,
-          faculty: timetable.faculty,
-          timetablePath: timetable.timetablePath,
-        }),
-      ),
+    const { events } = await getEvents(
+      timetables,
+      weeks,
+      splitList(req.params.lectures),
     );
-
-    const allEvents: Event[] = await getEvents(requests);
-    const filteredEvents =
-      titleIds.length > 0
-        ? allEvents.filter(({ id }) => titleIds.includes(id))
-        : allEvents;
-    const events = filteredEvents.map((event) => eventToICSEvent(event));
-
-    const cal = ical({ events });
+    const cal = ical({ events: events.map(eventToICSEvent) });
 
     res.set('Content-Type', 'text/plain');
     res.set('Content-Disposition', 'attachment;filename="spluseins.ics"');
-    res.set('Cache-Control', `public, max-age=${CACHE_SECONDS}`);
+    res.set('Cache-Control', BROWSER_CACHE);
     res.send(cal.toString());
   } catch (error) {
     next(error);

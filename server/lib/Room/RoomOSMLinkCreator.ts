@@ -1,5 +1,5 @@
 import { getOSMRoom } from './RoomOSMData';
-import { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi';
 
 /**
  * Creates an OSM link for the given room if available.

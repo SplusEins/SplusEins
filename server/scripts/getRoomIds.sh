@@ -74,7 +74,7 @@ fetch_osm_data() {
       --data-urlencode "data=${query}" "https://overpass-api.de/api/interpreter") || true
 
     # Valid JSON UND .elements vorhanden (Overpass liefert bei Timeouts teils JSON mit "remark")
-    if echo "$response" | jq -e '.elements' >/dev/null 2>&1; then
+    if echo "$response" | jq -e '.elements and .remark == null' >/dev/null 2>&1; then
       echo "$response" | jq "$JQ_ROOMS" > "$output_file"
       echo "✓ Successfully saved room data to ${output_file}"
       return 0
