@@ -1,0 +1,38 @@
+name: "E2E"
+
+on:
+  push:
+    branches: [master, "renovate/**"]
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: "e2e/.nvmrc"
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+      - run: npm ci && npm run build
+        working-directory: ./server
+      - run: npm ci && npm run build
+        working-directory: ./web
+      - run: npm ci && npm run fmt:check
+        working-directory: ./e2e
+      - run: npx playwright install chromium
+        working-directory: ./e2e
+      - run: npx playwright test
+        working-directory: ./e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+          retention-days: 14

@@ -6,6 +6,7 @@
   "exclude": [
     "node_modules",
     "dist",
+    "e2e",
     "tests",
     "vitest.config.ts",
     "eslint.config.ts"

@@ -1,0 +1,15 @@
+{
+  "name": "spluseins-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "fmt": "prettier . --write",
+    "fmt:check": "prettier . --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "prettier": "3.9.10"
+  }
+}
