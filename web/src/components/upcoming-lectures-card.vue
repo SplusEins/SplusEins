@@ -11,67 +11,71 @@
       <timetable-search />
     </template>
 
-    <v-skeleton-loader v-else-if="loading" type="list-item-two-line@3" />
+    <v-fade-transition v-else mode="out-in">
+      <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
 
-    <v-card-text v-else-if="events.length === 0 && splus.agendaFailed">
-      <empty-hint :icon="mdiCloudOffOutline">
-        Vorlesungen konnten nicht geladen werden.
-      </empty-hint>
-    </v-card-text>
+      <v-card-text v-else-if="events.length === 0 && splus.agendaFailed">
+        <empty-hint :icon="mdiCloudOffOutline">
+          Vorlesungen konnten nicht geladen werden.
+        </empty-hint>
+      </v-card-text>
 
-    <v-card-text v-else-if="events.length === 0">
-      <empty-hint :icon="mdiCalendarCheckOutline">
-        Keine Vorlesungen in den nächsten zwei Wochen.
-      </empty-hint>
-    </v-card-text>
+      <v-card-text v-else-if="events.length === 0">
+        <empty-hint :icon="mdiCalendarCheckOutline">
+          Keine Vorlesungen in den nächsten zwei Wochen.
+        </empty-hint>
+      </v-card-text>
 
-    <v-list v-else class="agenda pt-0">
-      <template v-for="(event, i) in events" :key="event.key">
-        <template v-if="i === 0 || event.day !== events[i - 1]?.day">
-          <v-divider v-if="i > 0" class="mx-4 my-3" />
-          <div class="text-body-large font-weight-semibold px-4 py-1">
-            {{ event.day }}
-          </div>
+      <v-list v-else class="agenda pt-0">
+        <template v-for="(event, i) in events" :key="event.key">
+          <template v-if="i === 0 || event.day !== events[i - 1]?.day">
+            <v-divider v-if="i > 0" class="mx-4 my-3" />
+            <div class="text-body-large font-weight-semibold px-4 py-1">
+              {{ event.day }}
+            </div>
+          </template>
+          <v-list-item @click="showEvent(event.agendaEvent)">
+            <div class="d-flex align-start">
+              <div
+                class="d-flex flex-column mr-4 text-body-medium tabular-nums"
+              >
+                <span class="font-weight-medium">
+                  {{ event.start.format('HH:mm') }}
+                </span>
+                <span class="text-medium-emphasis">
+                  {{ event.end.format('HH:mm') }}
+                </span>
+              </div>
+              <div
+                class="rounded-pill align-self-stretch mr-3"
+                :style="{ width: '3px', background: event.color }"
+              />
+              <div>
+                <v-chip
+                  v-if="event.running"
+                  color="accent"
+                  variant="flat"
+                  size="small"
+                  :label="false"
+                  class="tabular-nums font-weight-bold my-1"
+                >
+                  Jetzt · noch {{ event.end.diff(now, 'minute') }} min
+                </v-chip>
+                <v-list-item-title
+                  class="text-wrap text-body-large font-weight-medium"
+                >
+                  {{ event.name }}
+                </v-list-item-title>
+                <v-list-item-subtitle v-if="event.location">
+                  <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
+                  {{ event.location }}
+                </v-list-item-subtitle>
+              </div>
+            </div>
+          </v-list-item>
         </template>
-        <v-list-item @click="showEvent(event.agendaEvent)">
-          <div class="d-flex align-start">
-            <div class="d-flex flex-column mr-4 text-body-medium tabular-nums">
-              <span class="font-weight-medium">
-                {{ event.start.format('HH:mm') }}
-              </span>
-              <span class="text-medium-emphasis">
-                {{ event.end.format('HH:mm') }}
-              </span>
-            </div>
-            <div
-              class="rounded-pill align-self-stretch mr-3"
-              :style="{ width: '3px', background: event.color }"
-            />
-            <div>
-              <v-chip
-                v-if="event.running"
-                color="accent"
-                variant="flat"
-                size="small"
-                :label="false"
-                class="tabular-nums font-weight-bold my-1"
-              >
-                Jetzt · noch {{ event.end.diff(now, 'minute') }} min
-              </v-chip>
-              <v-list-item-title
-                class="text-wrap text-body-large font-weight-medium"
-              >
-                {{ event.name }}
-              </v-list-item-title>
-              <v-list-item-subtitle v-if="event.location">
-                <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
-                {{ event.location }}
-              </v-list-item-subtitle>
-            </div>
-          </div>
-        </v-list-item>
-      </template>
-    </v-list>
+      </v-list>
+    </v-fade-transition>
 
     <calendar-event-popover v-model="selectedOpen" :event="selected" />
 

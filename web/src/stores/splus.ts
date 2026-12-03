@@ -66,7 +66,7 @@ function toCalendarEvent(
     rooms: event.rooms,
     lecturer: event.meta.organiserName,
     info: event.meta.description,
-    color: courseColor(event, timetable),
+    courseColor: courseColor(event, timetable),
   };
 }
 

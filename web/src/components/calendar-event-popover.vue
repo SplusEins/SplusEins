@@ -161,11 +161,11 @@ import {
   relativeDay,
 } from '../lib/util';
 import { useNow } from '../lib/now';
-import type { CalendarEvent, CustomTimetable, Plan } from '../types';
+import type { AgendaEvent, CalendarEvent, CustomTimetable } from '../types';
 
 const props = defineProps<{
   /* see getCalendarEvents in stores/splus.ts, plan is only set in the agenda */
-  event?: CalendarEvent & { plan?: Plan };
+  event?: CalendarEvent & Partial<AgendaEvent>;
 }>();
 const open = defineModel<boolean>();
 
