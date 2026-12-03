@@ -26,7 +26,8 @@ export default createVuetify({
     VToolbarTitle: { class: 'font-weight-semibold' },
     VChip: { label: true },
     VDialog: { VCard: { flat: false, border: false } },
-    VMenu: { VCard: { flat: false, border: false } },
+    VMenu: { VCard: { flat: false, border: false }, VList: { rounded: 'lg' } },
+    VSnackbar: { rounded: 'lg' },
     VList: { color: 'primary', VListItemTitle: { class: 'text-wrap' } },
     VTextField: { variant: 'outlined', rounded: 'lg' },
     VSelect: { variant: 'outlined', rounded: 'lg' },
@@ -43,6 +44,7 @@ export default createVuetify({
         colors: {
           background: '#F6F8FB',
           'surface-light': '#EEF2F7',
+          'surface-variant': '#0F1B2D',
           'on-background': '#0F1B2D',
           'on-surface': '#0F1B2D',
           primary: '#1A5FC4',
@@ -53,7 +55,10 @@ export default createVuetify({
           success: '#15703A',
           warning: '#8F4E00',
         },
-        variables: { 'border-color': '#0F1B2D' },
+        variables: {
+          'border-color': '#0F1B2D',
+          'medium-emphasis-opacity': 0.65,
+        },
       },
       dark: {
         colors: {

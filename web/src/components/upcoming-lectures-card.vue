@@ -122,7 +122,7 @@ const CHIP_LABEL_LENGTH = 24;
 
 const splus = useSplusStore();
 const { mobile } = useDisplay();
-const loading = ref(false);
+const loading = ref(splus.agendaEvents.length === 0);
 const selected = ref<AgendaEvent>();
 const selectedOpen = ref(false);
 

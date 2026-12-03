@@ -248,19 +248,21 @@ describe('splus store', () => {
       expect(splus.week).toBe('2026-11-16');
     });
 
-    it('changes the week only after the events are loaded', async () => {
+    it('shows the week right away and its events once loaded', async () => {
       let respond;
       vi.stubGlobal(
         'fetch',
         vi.fn(() => new Promise((resolve) => (respond = resolve))),
       );
       splus.week = '2026-11-09';
+      splus.events = [{ title: 'old' }];
 
       const loading = splus.showWeek('2026-11-16');
-      expect(splus.week).toBe('2026-11-09');
-      respond(Response.json({ events: [] }));
-      await loading;
       expect(splus.week).toBe('2026-11-16');
+      expect(splus.events).toEqual([]);
+      respond(Response.json({ events: [{ title: 'new' }] }));
+      await loading;
+      expect(splus.events).toEqual([{ title: 'new' }]);
     });
 
     it('adds up quick moves to other weeks', async () => {

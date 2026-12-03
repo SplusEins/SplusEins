@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title>Neuigkeiten</v-card-title>
     <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
-    <v-card-text v-else>
+    <v-card-text v-else class="pb-3">
       <template v-for="(section, idx) in sections" :key="section.title">
         <v-divider v-if="idx > 0" class="my-3" />
         <div v-if="section.title" class="text-body-large font-weight-semibold">
