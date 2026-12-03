@@ -1,6 +1,6 @@
 <template>
   <v-dialog :model-value="dialogOpen" persistent width="500">
-    <v-card title="Hinweis">
+    <v-card title="Willkommen bei SplusEins">
       <v-card-text class="pb-0">
         <p class="mb-4">
           SplusEins ist ein inoffizielles Projekt, erstellt von Studis.

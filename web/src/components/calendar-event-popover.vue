@@ -105,11 +105,11 @@
           <v-menu v-else-if="addTargets.length > 1">
             <template #activator="{ props: menu }">
               <v-btn v-bind="menu" :prepend-icon="mdiPlus" variant="outlined">
-                Hinzufügen
+                Zu Plan hinzufügen
               </v-btn>
             </template>
             <v-list>
-              <v-list-subheader>Hinzufügen zu</v-list-subheader>
+              <v-list-subheader>Kurs hinzufügen zu</v-list-subheader>
               <v-list-item
                 v-for="plan in addTargets"
                 :key="plan.label"

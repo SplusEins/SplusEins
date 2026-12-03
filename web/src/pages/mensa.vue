@@ -1,5 +1,5 @@
 <template>
-  <v-container max-width="1400">
+  <v-container max-width="1440">
     <v-menu v-if="mensa.selectedPlan">
       <template #activator="{ props }">
         <v-btn
@@ -52,7 +52,7 @@
       size="small"
       rounded="xl"
       color="primary"
-      class="mb-6"
+      class="mb-6 bg-surface"
     >
       <v-btn v-for="option in DIETS" :key="option.value" :value="option.value">
         <template v-if="option.icon" #prepend>

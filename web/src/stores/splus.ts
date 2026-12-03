@@ -189,8 +189,6 @@ function strings(value: LocationQuery[string] | undefined): string[] {
 /* the running requests, a newer one aborts them */
 let weekRequest: AbortController | undefined;
 let agendaRequest: AbortController | undefined;
-/* week of the last showWeek() call, which may still be loading */
-let requestedWeek: string | undefined;
 
 export const useSplusStore = defineStore('splus', {
   state: () => ({
@@ -457,12 +455,15 @@ export const useSplusStore = defineStore('splus', {
     },
 
     /**
-     * Load the events of the current timetable in the given week and show
-     * both together afterwards, so that the calendar does not flicker.
+     * Show the given week right away and its events once they are loaded.
      * @param week first day of the week, e.g. '2026-11-16'
      */
     async showWeek(week = defaultWeek()) {
-      requestedWeek = week;
+      if (week !== this.week) {
+        this.week = week;
+        this.events = [];
+        this.planHasLectures = undefined;
+      }
       weekRequest?.abort();
       weekRequest = new AbortController();
       const { signal } = weekRequest;
@@ -498,13 +499,12 @@ export const useSplusStore = defineStore('splus', {
           useAppStore().reportLoadError('Stundenplan', error);
         }
       }
-      this.week = week;
     },
     /**
-     * Show the week `weeks` weeks after the last requested one, so that quick clicks add up.
+     * Show the week `weeks` weeks after the shown one.
      */
     moveWeek(weeks: number) {
-      const week = dayjs(requestedWeek ?? this.week).add(weeks, 'week');
+      const week = dayjs(this.week).add(weeks, 'week');
       return this.showWeek(formatDayjs(week));
     },
     /**
@@ -553,7 +553,6 @@ export const useSplusStore = defineStore('splus', {
     }) {
       // never show events of the timetable opened before
       weekRequest?.abort();
-      requestedWeek = undefined;
       this.events = [];
       this.nextLectureDay = undefined;
       this.planHasLectures = undefined;

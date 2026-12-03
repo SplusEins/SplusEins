@@ -5,7 +5,8 @@
       left: () => splus.moveWeek(1),
     }"
     max-width="none"
-    class="pa-1 pa-md-3 position-relative"
+    class="pa-0 pa-md-3 position-relative"
+    :class="{ 'bg-surface': mobile }"
   >
     <v-toolbar flat density="compact" color="transparent" class="mb-2">
       <v-btn
@@ -43,39 +44,42 @@
       <calendar-action-bar />
     </v-toolbar>
 
-    <v-calendar
-      class="bg-transparent"
-      type="custom-daily"
-      :events="events"
-      :start="week"
-      :end="calendarEndDate"
-      :interval-width="$vuetify.display.mobile ? 25 : 50"
-      :interval-format="formatInterval"
-      first-time="07:00"
-      interval-count="15"
-      interval-height="50"
-      event-overlap-mode="column"
-      event-color="transparent"
-      @click:event="showEvent"
-    >
-      <template #day-label-header="{ day, present }">
-        <span
-          :class="['text-headline-small', present ? 'font-weight-bold' : '']"
-        >
-          {{ day }}
-        </span>
-      </template>
-      <template #event="{ event }">
-        <div class="custom-event" :style="{ '--course': event.color }">
-          <div class="font-weight-bold">
-            {{ event.name }}
+    <!-- the hours must not wrap like the text of cards does -->
+    <v-card :border="!mobile" :rounded="mobile ? 0 : 'lg'">
+      <v-calendar
+        class="text-no-wrap"
+        type="custom-daily"
+        :events="events"
+        :start="week"
+        :end="calendarEndDate"
+        :interval-width="$vuetify.display.mobile ? 25 : 50"
+        :interval-format="formatInterval"
+        first-time="07:00"
+        interval-count="15"
+        interval-height="50"
+        event-overlap-mode="column"
+        event-color="transparent"
+        @click:event="showEvent"
+      >
+        <template #day-label-header="{ day, present }">
+          <span
+            :class="['text-headline-small', present ? 'font-weight-bold' : '']"
+          >
+            {{ day }}
+          </span>
+        </template>
+        <template #event="{ event }">
+          <div class="custom-event" :style="{ '--course': event.color }">
+            <div class="font-weight-bold">
+              {{ event.name }}
+            </div>
+            <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
+              {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
+            </div>
           </div>
-          <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
-            {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
-          </div>
-        </div>
-      </template>
-    </v-calendar>
+        </template>
+      </v-calendar>
+    </v-card>
 
     <v-overlay
       :model-value="events.length === 0 && splus.planHasLectures !== undefined"
@@ -92,7 +96,6 @@
         class="pa-6 text-center"
         width="300"
         max-width="calc(100vw - 32px)"
-        rounded="xl"
         elevation="6"
         :flat="false"
         :border="false"
@@ -127,7 +130,7 @@
           color="primary"
           variant="flat"
           :append-icon="mdiArrowRight"
-          text="Zur Woche springen"
+          text="Zur nächsten Vorlesung"
           @click="
             splus.showWeek(nextLecture.startOf('isoWeek').format('YYYY-MM-DD'))
           "
@@ -241,9 +244,11 @@ function showEvent(_: Event, { event }: { event: object }) {
 .v-calendar .v-calendar-daily_head-day-label {
   cursor: auto;
 }
-/* all hours without an inner scrollbar or an outer border */
-.v-calendar .v-calendar-daily__scroll-area {
-  overflow-y: hidden;
+/* all hours without an inner scrollbar or an outer border, and no sideways
+   scrolling that would swallow the week swipe */
+.v-calendar .v-calendar-daily__scroll-area,
+.v-calendar .v-calendar-daily__pane {
+  overflow: hidden;
 }
 .v-calendar.v-calendar-daily {
   border-left: none;

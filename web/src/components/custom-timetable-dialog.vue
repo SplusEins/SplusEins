@@ -45,9 +45,10 @@
               v-if="selectedSchedules.length < maxSchedules"
               :prepend-icon="mdiPlus"
               variant="tonal"
+              color="primary"
               @click="addingPlan = true"
             >
-              Weiteren Plan hinzufügen
+              Weiteren Stundenplan hinzufügen
             </v-btn>
             <span v-else class="text-body-medium text-medium-emphasis">
               Du kannst höchstens {{ maxSchedules }} Pläne kombinieren
@@ -61,7 +62,7 @@
                 rules.uniqueScheduleLabel,
                 rules.uniqueCustomScheduleLabel,
               ]"
-              label="Name"
+              label="Name des Plans"
               required
             />
           </div>
@@ -145,19 +146,19 @@ const adding = computed(
   () => addingPlan.value || selectedSchedules.value.length === 0,
 );
 const title = computed(() => {
-  if (addingPlan.value) return 'Plan hinzufügen';
-  return props.customSchedule?.label || 'Neuer Plan';
+  if (addingPlan.value) return 'Stundenplan suchen';
+  return props.customSchedule?.label || 'Plan zusammenstellen';
 });
 const selectedIds = computed(() => selectedSchedules.value.map(({ id }) => id));
 
 const rules = {
   required: (value: string) => !!value || 'Pflichtfeld',
   uniqueScheduleLabel: (value: string) =>
-    !splus.timetableIds.includes(value) || 'Bereits vergeben',
+    !splus.timetableIds.includes(value) || 'Name schon vergeben',
   uniqueCustomScheduleLabel: (value: string) =>
     value === props.customSchedule?.label ||
     !splus.customTimetableLabels.includes(value) ||
-    'Bereits vergeben',
+    'Name schon vergeben',
 };
 
 /* "Mein Plan", or "Mein Plan 2" etc. if that is taken */

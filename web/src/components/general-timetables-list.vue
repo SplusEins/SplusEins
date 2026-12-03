@@ -9,8 +9,8 @@
         <v-list-item v-bind="props" :title="path" />
       </template>
 
-      <!-- there are many timetables, so only render those of opened groups -->
-      <template v-if="opened.includes(path)">
+      <!-- there are many timetables, so only render groups once opened -->
+      <template v-if="rendered.has(path)">
         <template v-for="(schedules, semester) in semesters">
           <v-list-group
             v-if="schedules[0] && semesterLabel(schedules[0].semester)"
@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useSplusStore } from '../stores/splus';
 import { semesterLabel } from '../lib/util';
@@ -52,4 +52,6 @@ const { getTimetablesAsTree: schedulesTree } = storeToRefs(useSplusStore());
 
 /* names of the opened groups */
 const opened = ref<string[]>([]);
+const rendered = ref(new Set<string>());
+watch(opened, (paths) => paths.forEach((path) => rendered.value.add(path)));
 </script>

@@ -2,7 +2,7 @@
   <div class="d-flex align-center">
     <responsive-icon-button
       v-if="regularSchedule"
-      :breakpoint="$vuetify.display.lgAndUp"
+      :breakpoint="lgAndUp"
       :icon="isFavorite ? mdiHeart : mdiHeartOutline"
       :text="isFavorite ? 'Gemerkt' : 'Merken'"
       :color="isFavorite ? 'primary' : undefined"
@@ -11,7 +11,7 @@
       @click="splus.toggleFavoriteSchedule(regularSchedule)"
     />
     <responsive-icon-button
-      :breakpoint="$vuetify.display.lgAndUp"
+      :breakpoint="lgAndUp"
       :icon="mdiPencilOutline"
       :text="isCustomSchedule ? 'Bearbeiten' : 'Kurse auswählen'"
       color="primary"
@@ -48,14 +48,14 @@
     <!-- desktop action bar -->
     <template v-else>
       <responsive-icon-button
-        :breakpoint="$vuetify.display.lgAndUp"
+        :breakpoint="xlAndUp"
         :icon="mdiShareVariantOutline"
         text="Teilen"
         @click="share()"
       />
       <responsive-icon-button
         v-if="isCustomSchedule"
-        :breakpoint="$vuetify.display.lgAndUp"
+        :breakpoint="xlAndUp"
         :icon="mdiDeleteOutline"
         text="Löschen"
         @click="deleteTimetableDialogOpen = true"
@@ -64,7 +64,7 @@
         <template #activator="{ props }">
           <responsive-icon-button
             v-bind="props"
-            :breakpoint="$vuetify.display.lgAndUp"
+            :breakpoint="xlAndUp"
             :icon="mdiCalendarSyncOutline"
             text="Kalender abonnieren"
           />
@@ -94,6 +94,7 @@
     </v-snackbar>
     <v-bottom-sheet v-if="isMobile" v-model="subscribeSheetOpen" inset>
       <calendar-subscribe-list
+        class="rounded-t-xl"
         :timetable-ids="timetableIds"
         :title-ids="titleIds"
         subheader="Kalender abonnieren"
@@ -136,7 +137,7 @@ const customSchedule = computed(() =>
 const regularSchedule = computed(() =>
   isCustomTimetable(currentSchedule.value) ? undefined : currentSchedule.value,
 );
-const { mobile: isMobile } = useDisplay();
+const { mobile: isMobile, lgAndUp, xlAndUp } = useDisplay();
 
 const editTimetableDialogOpen = ref(false);
 const subscribeSheetOpen = ref(false);

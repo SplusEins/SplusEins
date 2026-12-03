@@ -30,12 +30,13 @@
       </router-link>
     </div>
     <template #append>
-      <v-btn
+      <v-icon
         v-show="isOffline"
         v-tooltip:bottom="'Keine Internetverbindung'"
         color="warning"
         :icon="mdiWifiOff"
         aria-label="Keine Internetverbindung"
+        class="mx-3"
       />
       <v-btn
         v-if="!mobile"
