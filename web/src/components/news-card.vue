@@ -1,39 +1,44 @@
 <template>
   <v-card>
     <v-card-title>Neuigkeiten</v-card-title>
-    <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
-    <v-card-text v-else class="pb-3">
-      <template v-for="(section, idx) in sections" :key="section.title">
-        <v-divider v-if="idx > 0" class="my-3" />
-        <div v-if="section.title" class="text-body-large font-weight-semibold">
-          {{ section.title }}
-        </div>
-        <div v-for="item in section.items" :key="item.link" class="py-1">
-          <a
-            :href="item.link"
-            target="_blank"
-            rel="noopener"
-            class="text-high-emphasis text-decoration-none font-weight-medium"
+    <v-fade-transition mode="out-in">
+      <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
+      <v-card-text v-else class="pb-3">
+        <template v-for="(section, idx) in sections" :key="section.title">
+          <v-divider v-if="idx > 0" class="my-3" />
+          <div
+            v-if="section.title"
+            class="text-body-large font-weight-semibold"
           >
-            {{ item.title }}
-          </a>
-          <div class="text-medium-emphasis">
-            <v-chip
-              v-for="department in item.departments?.length
-                ? item.departments
-                : section.fallbackDepartments"
-              :key="department"
-              :title="department"
-              size="x-small"
-              class="mr-1"
-            >
-              {{ departmentLabel(department) }}
-            </v-chip>
-            {{ dayjs(item.date).format('DD.MM.') }} · {{ item.text }}
+            {{ section.title }}
           </div>
-        </div>
-      </template>
-    </v-card-text>
+          <div v-for="item in section.items" :key="item.link" class="py-1">
+            <a
+              :href="item.link"
+              target="_blank"
+              rel="noopener"
+              class="text-high-emphasis text-decoration-none font-weight-medium"
+            >
+              {{ item.title }}
+            </a>
+            <div class="text-medium-emphasis">
+              <v-chip
+                v-for="department in item.departments?.length
+                  ? item.departments
+                  : section.fallbackDepartments"
+                :key="department"
+                :title="department"
+                size="x-small"
+                class="mr-1"
+              >
+                {{ departmentLabel(department) }}
+              </v-chip>
+              {{ dayjs(item.date).format('DD.MM.') }} · {{ item.text }}
+            </div>
+          </div>
+        </template>
+      </v-card-text>
+    </v-fade-transition>
   </v-card>
 </template>
 

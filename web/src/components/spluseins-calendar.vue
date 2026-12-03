@@ -69,14 +69,20 @@
           </span>
         </template>
         <template #event="{ event }">
-          <div class="custom-event" :style="{ '--course': event.color }">
-            <div class="font-weight-bold">
-              {{ event.name }}
+          <transition :name="weekTransition" appear>
+            <div
+              :key="week"
+              class="custom-event"
+              :style="{ '--course': event.courseColor }"
+            >
+              <div class="font-weight-bold">
+                {{ event.name }}
+              </div>
+              <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
+                {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
+              </div>
             </div>
-            <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
-              {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
-            </div>
-          </div>
+          </transition>
         </template>
       </v-calendar>
     </v-card>
@@ -167,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
 import {
@@ -186,6 +192,12 @@ import CalendarEventPopover from './calendar-event-popover.vue';
 const splus = useSplusStore();
 const { schedule, week, getCalendarEvents: events } = storeToRefs(splus);
 const { mobile } = useDisplay();
+
+const weekTransition = ref('slide-x-reverse-transition');
+watch(week, (now, before) => {
+  weekTransition.value =
+    now > before ? 'slide-x-reverse-transition' : 'slide-x-transition';
+});
 
 const calendarEndDate = computed(() =>
   dayjs(week.value)

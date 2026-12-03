@@ -7,45 +7,50 @@
             {{ directionLabel[direction] }}
           </v-card-title>
 
-          <v-skeleton-loader v-if="!departures && !failed" type="list-item@3" />
-          <v-list v-else>
-            <v-list-item v-if="!departures">
-              <empty-hint :icon="mdiCloudOffOutline">
-                Abfahrten konnten nicht geladen werden.
-              </empty-hint>
-            </v-list-item>
-            <v-list-item
-              v-else-if="
-                removePastDepartures(departures[direction]).length === 0
-              "
-            >
-              <empty-hint :icon="mdiBusClock">
-                Gerade keine direkte Verbindung.
-              </empty-hint>
-            </v-list-item>
-            <!-- use composite key to ensure we have only unique keys (date only won't be unique if a bus is late) -->
-            <v-list-item
-              v-for="(departure, index) in removePastDepartures(
-                departures?.[direction],
-              )"
-              :key="departure.date + '-' + departure.line + '-' + index"
-            >
-              <div class="d-flex align-center ga-2 tabular-nums">
-                <v-chip size="small" color="primary" variant="flat">
-                  Linie {{ departure.line }}
-                </v-chip>
-                {{ absoluteDate(departure.date) }} Uhr
-                <v-chip
-                  v-if="minutesUntilDate(departure.date) < 60"
-                  v-bind="departsSoon(departure.date) ? SOON_CHIP : {}"
-                  :label="false"
-                  size="small"
-                >
-                  {{ departureLabel(departure.date) }}
-                </v-chip>
-              </div>
-            </v-list-item>
-          </v-list>
+          <v-fade-transition mode="out-in">
+            <v-skeleton-loader
+              v-if="!departures && !failed"
+              type="list-item@3"
+            />
+            <v-list v-else>
+              <v-list-item v-if="!departures">
+                <empty-hint :icon="mdiCloudOffOutline">
+                  Abfahrten konnten nicht geladen werden.
+                </empty-hint>
+              </v-list-item>
+              <v-list-item
+                v-else-if="
+                  removePastDepartures(departures[direction]).length === 0
+                "
+              >
+                <empty-hint :icon="mdiBusClock">
+                  Gerade keine direkte Verbindung.
+                </empty-hint>
+              </v-list-item>
+              <!-- use composite key to ensure we have only unique keys (date only won't be unique if a bus is late) -->
+              <v-list-item
+                v-for="(departure, index) in removePastDepartures(
+                  departures?.[direction],
+                )"
+                :key="departure.date + '-' + departure.line + '-' + index"
+              >
+                <div class="d-flex align-center ga-2 tabular-nums">
+                  <v-chip size="small" color="primary" variant="flat">
+                    Linie {{ departure.line }}
+                  </v-chip>
+                  {{ absoluteDate(departure.date) }} Uhr
+                  <v-chip
+                    v-if="minutesUntilDate(departure.date) < 60"
+                    v-bind="departsSoon(departure.date) ? SOON_CHIP : {}"
+                    :label="false"
+                    size="small"
+                  >
+                    {{ departureLabel(departure.date) }}
+                  </v-chip>
+                </div>
+              </v-list-item>
+            </v-list>
+          </v-fade-transition>
         </v-card>
       </v-col>
     </v-row>

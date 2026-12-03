@@ -8,10 +8,7 @@
       <v-col v-show="displayMensaCard || newsCount !== 0" cols="12" lg="5">
         <v-row density="compact">
           <v-col v-show="displayMensaCard" cols="12">
-            <v-card v-if="mensa.plans === null">
-              <v-skeleton-loader type="heading, list-item-two-line@2" />
-            </v-card>
-            <mensa-card v-else />
+            <mensa-card />
           </v-col>
           <v-col v-show="newsCount !== 0" cols="12">
             <news-card @loaded="newsCount = $event" />

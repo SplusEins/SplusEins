@@ -48,9 +48,10 @@ export interface CalendarEvent {
   rooms: Room[];
   lecturer: string;
   info: string;
-  color: string;
+  courseColor: string;
 }
 
 export interface AgendaEvent extends CalendarEvent {
   plan: Plan;
+  color: string;
 }
