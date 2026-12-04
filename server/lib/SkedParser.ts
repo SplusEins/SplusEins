@@ -399,7 +399,7 @@ export function parseTimetableIntranet(html: string): ParseResult {
     const date = ($(day).find('.day').html() ?? '').split('<br>')[1];
 
     $(day)
-      .find('.day-event')
+      .find('.day-event:not(.semester)')
       .each(function (i, event) {
         const styleTopString = $(event).css('top') ?? '';
         const styleHeightString = $(event).css('height') ?? '';
