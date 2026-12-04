@@ -46,6 +46,7 @@ export default createVuetify({
           primary: '#8AB4F8',
           secondary: '#00234A',
           accent: '#FFC53D',
+          error: '#F2B8B5',
         },
       },
     },
