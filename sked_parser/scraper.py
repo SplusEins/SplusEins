@@ -40,7 +40,9 @@ def get_links(overview_url: str, auth, faculty=""):
     """
     resp = session.get(overview_url, auth=HTTPBasicAuth(auth["user"], auth["pass"]))
     if not resp.ok:
-        log.error(f"{overview_url} returned {resp.status_code}")
+        # 404 is an overview without plans this semester, anything else an outage
+        level = logging.WARNING if resp.status_code == 404 else logging.ERROR
+        log.log(level, f"{overview_url} returned {resp.status_code}")
         return set()
     soup = BeautifulSoup(resp.content, "lxml")
     tables: set[tuple[str, str]] = set()
