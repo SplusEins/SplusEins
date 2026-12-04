@@ -1188,6 +1188,15 @@
     "degree": "Bachelor"
   },
   {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/261465.html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
     "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/161903.html",
     "label": "Digital Technologies - DITR",
     "faculty": "Informatik",
@@ -1355,6 +1364,15 @@
     "faculty": "Informatik",
     "type": "intranet",
     "id": "i_informatik_sys_4_ws26",
+    "semester": 4,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://intranet-i.ostfalia.de/fips/stundenplan/131804.html",
+    "label": "Wirtschaftsinformatik",
+    "faculty": "Informatik",
+    "type": "intranet",
+    "id": "i_wirtschaftsinformatik_4_ws26",
     "semester": 4,
     "degree": "Bachelor"
   },
