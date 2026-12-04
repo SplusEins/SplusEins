@@ -9,7 +9,7 @@
           @click="customTimetableDialogOpen = true"
         />
       </my-timetables-list>
-      <v-list-subheader class="px-4">Alle Pläne</v-list-subheader>
+      <v-list-subheader class="px-4" :title="`Alle Pläne · ${CURRENT_TERM}`" />
       <general-timetables-list />
     </timetable-search>
     <custom-timetable-dialog v-model="customTimetableDialogOpen" />
@@ -23,6 +23,7 @@ import TimetableSearch from '../components/timetable-search.vue';
 import MyTimetablesList from '../components/my-timetables-list.vue';
 import GeneralTimetablesList from '../components/general-timetables-list.vue';
 import CustomTimetableDialog from '../components/custom-timetable-dialog.vue';
+import { CURRENT_TERM } from '../stores/splus';
 
 const customTimetableDialogOpen = ref(false);
 </script>
