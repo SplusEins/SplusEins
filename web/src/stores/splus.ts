@@ -169,6 +169,8 @@ const SCHEDULES_BY_ID = new Map(
 );
 // every timetable id ends with its semester, e.g. '_ws26'
 const semesterOf = (id: string) => /_[^_]+$/.exec(id)?.[0];
+// all timetables share the term of the last sked_parser run
+export const CURRENT_TERM = TIMETABLES[0]?.id.slice(-4).toUpperCase();
 const CURRENT_SEMESTERS = new Set(SCHEDULES.map(({ id }) => semesterOf(id)));
 
 // e.g. " informatik se 3", so " se" matches the start of a word

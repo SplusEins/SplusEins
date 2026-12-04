@@ -6,7 +6,7 @@
       <my-timetables-list />
     </template>
     <v-divider />
-    <v-list-subheader class="px-4">Alle Pläne</v-list-subheader>
+    <v-list-subheader class="px-4" :title="`Alle Pläne · ${CURRENT_TERM}`" />
     <timetable-search>
       <general-timetables-list />
     </timetable-search>
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useUiStore } from '../stores/ui';
-import { useSplusStore } from '../stores/splus';
+import { CURRENT_TERM, useSplusStore } from '../stores/splus';
 import TimetableSearch from './timetable-search.vue';
 import MyTimetablesList from './my-timetables-list.vue';
 import GeneralTimetablesList from './general-timetables-list.vue';

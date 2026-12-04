@@ -4,7 +4,7 @@
       <v-text-field
         v-model="query"
         :prepend-inner-icon="mdiMagnify"
-        placeholder="Plan suchen"
+        :placeholder="`Pläne im ${CURRENT_TERM} suchen`"
         aria-label="Plan suchen"
         variant="solo-filled"
         flat
@@ -42,7 +42,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { mdiMagnify } from '@mdi/js';
-import { useSplusStore } from '../stores/splus';
+import { CURRENT_TERM, useSplusStore } from '../stores/splus';
 import TimetableListItem from './timetable-list-item.vue';
 
 /* v-model: the search input */
