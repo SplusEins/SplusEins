@@ -75,6 +75,8 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
   ).toString('base64');
   const headers = new Headers();
   headers.append('Authorization', `Basic ${token}`);
+  headers.append('User-Agent', 'SplusEins (spluseins.de)');
+  headers.append('From', 'team@spluseins.de');
 
   const url = timetable.timetablePath;
   console.log(`Url for ${timetable.id} is ${url}`);
@@ -117,7 +119,7 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
  * @param timetable request
  * @returns parsed Events
  */
-async function parseTimetable(
+export async function parseTimetable(
   timetable: TimetableRequest,
 ): Promise<{ events: Event[]; skippedEntries: number }> {
   const key = `lectures-v3-${timetable.id}`;

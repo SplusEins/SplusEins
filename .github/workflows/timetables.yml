@@ -30,17 +30,49 @@ jobs:
           OSTFALIA_PASS: ${{ secrets.OSTFALIA_PASS }}
         run: |
           set -o pipefail
+          cp server/assets/timetables.json "$RUNNER_TEMP/previous.json"
           sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
-      - name: Extract WARN lines
-        id: warns
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: "server/.nvmrc"
+          cache: npm
+          cache-dependency-path: "server/package-lock.json"
+
+      - name: Skip new timetables without events
         shell: bash
+        working-directory: server
+        env:
+          SKED_USER: ${{ secrets.OSTFALIA_USER }}
+          SKED_PASSWORD: ${{ secrets.OSTFALIA_PASS }}
+          CACHE_DISABLE: "1"
         run: |
-          touch warn.txt
-          grep '^WARN' sked-parser-full.log > warn.txt || true
-          echo "warns<<EOF" >> $GITHUB_OUTPUT
-          cat warn.txt >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          set -o pipefail
+          npm ci
+          npx tsx scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" assets/timetables.json ../web/src/assets/timetables.json 2>&1 | tee -a ../sked-parser-full.log
+
+      - name: Write PR description
+        shell: bash
+        env:
+          LOGS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if grep -q '^ERROR' sked-parser-full.log; then
+              echo '> [!CAUTION]'
+              echo "> Ostfalia did not answer for some pages, see the errors below and the [logs]($LOGS)."
+              echo
+            fi
+            echo 'Timetables updated via [sked-parser](https://github.com/SplusEins/sked_parser), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo '### Errors and warnings'
+            echo
+            echo '```'
+            grep -E '^(ERROR|WARN)' sked-parser-full.log || true
+            echo '```'
+            echo
+            echo "[Full logs]($LOGS)"
+          } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
@@ -54,14 +86,4 @@ jobs:
           labels: automated
           add-paths: |
             **/timetables.json
-          body: |
-            Timetables updated via [sked-parser](https://github.com/SplusEins/sked_parser).
-            Docs: https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane
-
-            Full logs:
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-            Warnings:
-            ```
-            ${{ steps.warns.outputs.warns }}
-            ```
+          body-path: ${{ runner.temp }}/pr-body.md
