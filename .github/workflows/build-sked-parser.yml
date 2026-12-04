@@ -1,0 +1,30 @@
+name: "sked-parser Build"
+
+on:
+  push:
+    branches: [master, "renovate/**"]
+    paths: ["sked_parser/**", ".github/workflows/build-sked-parser.yml"]
+  pull_request:
+    paths: ["sked_parser/**", ".github/workflows/build-sked-parser.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ./sked_parser
+
+jobs:
+  build-sked-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: "sked_parser/uv.lock"
+      - run: uv sync --all-extras --dev
+      - run: uv build
+      - run: uv run pytest tests
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .

@@ -39,7 +39,7 @@ Server tests mock `fetch` with fixtures from `server/tests/fixtures/`, so they n
 
 ## Timetables
 
-`timetable-config.yaml` is the input of the external Python tool [sked-parser](https://github.com/SplusEins/sked_parser), not of code in this repo. The daily `timetables.yml` workflow runs it and opens a PR that regenerates `server/assets/timetables.json` and `web/src/assets/timetables.json`. Never edit those by hand.
+`timetable-config.yaml` is the input of the Python tool in `sked_parser/` (uv, pytest, ruff). The daily `timetables.yml` workflow runs it and opens a PR that regenerates `server/assets/timetables.json` and `web/src/assets/timetables.json`. Never edit those by hand.
 
 A plan request goes `controllers/splus.ts` -> `lib/SplusApi.ts` (fetches from Ostfalia with Basic Auth, retries 5xx) -> `lib/SkedParser.ts` (branches on `timetable.type` and, for `graphical`, per faculty) -> rooms resolved via `lib/Room/` -> cached -> `createEvent` in `model/SplusEinsModel.ts`, which censors lecturer names unless `CENSOR_DISABLE` and derives a stable id from the title. Room and info HTML is sanitized because the client renders it.
 

@@ -1,13 +1,13 @@
 # Sked Parser
 
-[![Python package](https://github.com/SplusEins/sked_parser/actions/workflows/python-package.yml/badge.svg?event=push)](https://github.com/SplusEins/sked_parser/actions/workflows/python-package.yml)
+[![sked-parser Build](https://github.com/SplusEins/SplusEins/actions/workflows/build-sked-parser.yml/badge.svg?event=push)](https://github.com/SplusEins/SplusEins/actions/workflows/build-sked-parser.yml)
 
 Parses Ostfalia University [`sked`](https://www.sked.de/) timetables into a JSON format than can be used inside [SplusEins](https://github.com/SplusEins/SplusEins).
 
 # Installation & Usage
 
 1. Install python, git and [uv](https://docs.astral.sh/uv/getting-started/installation/)
-2. Clone this repository: `git clone https://github.com/SplusEins/sked_parser.git` and `cd sked_parser`.
+2. Clone SplusEins: `git clone https://github.com/SplusEins/SplusEins.git` and `cd SplusEins/sked_parser`.
 3. Install the tool: `uv sync`.
 4. Copy `secrets.example.yaml` into `secrets.yaml` and fill it with your Ostfalia credentials.
 5. Add `sked_parser/config.yaml` with the current timetable URLs. See below for syntax reference.
