@@ -39,6 +39,9 @@ def get_links(overview_url: str, auth, faculty=""):
         Set[Tuple]: List of tuples with (url description, absolute url)
     """
     resp = session.get(overview_url, auth=HTTPBasicAuth(auth["user"], auth["pass"]))
+    if not resp.ok:
+        log.error(f"{overview_url} returned {resp.status_code}")
+        return set()
     soup = BeautifulSoup(resp.content, "lxml")
     tables: set[tuple[str, str]] = set()
     if "Informatik" in faculty:
