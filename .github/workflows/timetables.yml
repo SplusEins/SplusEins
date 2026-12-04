@@ -21,7 +21,7 @@ jobs:
           python-version: "3.x"
 
       - name: Install sked-parser
-        run: python -m pip install git+https://github.com/SplusEins/sked_parser.git
+        run: python -m pip install ./sked_parser
 
       - name: Run sked-parser
         shell: bash
@@ -62,7 +62,7 @@ jobs:
               echo "> Ostfalia did not answer for some pages, see the errors below and the [logs]($LOGS)."
               echo
             fi
-            echo 'Timetables updated via [sked-parser](https://github.com/SplusEins/sked_parser), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
+            echo 'Timetables updated via [sked-parser](https://github.com/SplusEins/SplusEins/tree/master/sked_parser), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo '### Errors and warnings'
