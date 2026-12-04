@@ -5,11 +5,15 @@
     :height="$vuetify.display.mobile ? 56 : 64"
   >
     <template v-if="!mobile" #prepend>
-      <v-app-bar-nav-icon @click.stop="ui.toggleSidenav()" />
+      <v-app-bar-nav-icon
+        aria-label="Navigation"
+        @click.stop="ui.toggleSidenav()"
+      />
     </template>
     <div class="header-title">
       <img
         src="../assets/img/headerLogo.png"
+        alt=""
         height="35"
         class="bg-white rounded-lg pa-1 mr-4"
       />

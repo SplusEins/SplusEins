@@ -1,5 +1,6 @@
 // Preloaded by the e2e tests (`node --import`): answers the server's requests
-// to Ostfalia, STW-ON and campus38 with fixtures, so the real parsers run offline.
+// to Ostfalia, STW-ON, campus38 and Transitous with fixtures, so the real
+// parsers run offline.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -51,6 +52,8 @@ globalThis.fetch = async (input) => {
       return new Response(fixture('campus38-news.json'));
     case 'sls.api.stw-on.de':
       return stwOn(url);
+    case 'api.transitous.org':
+      return Response.json({ itineraries: [], direct: [] });
   }
   throw new Error(`e2e: no fake for ${url.href}`);
 };
