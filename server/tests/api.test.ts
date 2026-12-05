@@ -142,7 +142,7 @@ describe('splus', () => {
         .expect(200);
       expect(response.text).toContain('BEGIN:VCALENDAR');
       expect(response.text).toContain('SUMMARY:Mathematik 1');
-      expect(response.text).toContain('SUMMARY:B7');
+      expect(response.text).toContain('SUMMARY:Nur Titel');
       expect(response.headers['cache-control']).toBe('public, max-age=300');
     });
 
@@ -152,7 +152,7 @@ describe('splus', () => {
         .get(`/api/ics/v1/${timetable.id},${otherTimetable.id}/${titleId}`)
         .expect(200);
       expect(response.text).toContain('SUMMARY:Mathematik 1');
-      expect(response.text).not.toContain('SUMMARY:B7');
+      expect(response.text).not.toContain('SUMMARY:Nur Titel');
     });
 
     it('should show links as text', async () => {
@@ -160,7 +160,7 @@ describe('splus', () => {
         async () =>
           new Response(
             fixture('graphical.html').replace(
-              'Zeile A',
+              'Zeile E',
               '<a href="https://moodle.ostfalia.de/1">moodle</a>',
             ),
           ),
