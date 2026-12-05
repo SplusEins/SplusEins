@@ -21,7 +21,8 @@ export function mockFetch(
 
 /* two timetables whose plans are parsed like tests/fixtures/graphical.html */
 const [first, second] = TIMETABLES.filter(
-  ({ type, faculty }) => type === 'graphical' && faculty === 'Bau-Wasser-Boden',
+  ({ type, faculty }) =>
+    type === 'graphical' && faculty === 'Handel und Soziale Arbeit',
 );
 if (!first || !second) {
   throw new Error('the tests need two graphical timetables');

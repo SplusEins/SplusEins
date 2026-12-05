@@ -11,17 +11,19 @@ async function openPlan(page: Page) {
   await page
     .getByRole('main')
     .getByRole('textbox', { name: 'Plan suchen' })
-    .fill('Bauingenieur');
+    .fill('Betriebswirtschaft und');
   await page
-    .getByRole('link', { name: /^Bauingenieurwesen 1. Semester/ })
+    .getByRole('link', {
+      name: /^Betriebswirtschaft und Management 1. Semester/,
+    })
     .click();
-  await expect(page).toHaveURL('/plan/b_stgrp_bau_1_ws26');
+  await expect(page).toHaveURL('/plan/h_bwm_1_ws26');
 }
 
 test('shows the lectures of a plan', async ({ page }) => {
   await openPlan(page);
   await expect(page.getByRole('banner')).toContainText(
-    'Bauingenieurwesen 1. Sem.',
+    'Betriebswirtschaft und Management 1. Sem.',
   );
   await expect(page.getByRole('grid')).toContainText('Mathematik 1');
 });
