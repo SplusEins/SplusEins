@@ -2,7 +2,7 @@
 
 ## Semesterbeginn
 
-Anders als früher ist zum Semesterwechsel keine manuelle Anpassung mehr nötig. `sked-parser` leitet das Semester aus dem Datum ab (ab Februar `ss{yy}`, ab August `ws{yy}`) und überspringt Pläne anderer Semester. Es muss nur der PR mit den neuen Plänen gemerged werden, siehe [Aktualisierung der Pläne](#aktualisierung-der-plane).
+Anders als früher ist zum Semesterwechsel keine manuelle Anpassung mehr nötig. `sked-parser` leitet das Semester aus dem Datum ab (ab Januar `ss{yy}`, ab Juli `ws{yy}`) und überspringt Pläne anderer Semester. Es muss nur der PR mit den neuen Plänen gemerged werden, siehe [Aktualisierung der Pläne](#aktualisierung-der-plane).
 
 Danach sollte von jeder Fakultät mindestens ein Stundenplan in der UI angeschaut werden: Sind alle Fakultäten und Studiengänge da, werden die Dozierenden zensiert und die Räume richtig angezeigt? Fehlen Pläne, ist eventuell eine Übersichts-URL in [`timetable-config.yaml`](https://github.com/SplusEins/SplusEins/blob/master/timetable-config.yaml) veraltet. Zeigt SplusEins gar keine Vorlesungen, die Ostfalia aber schon, muss eventuell der [Parser](https://github.com/SplusEins/SplusEins/blob/master/server/lib/SkedParser.ts) angepasst werden.
 

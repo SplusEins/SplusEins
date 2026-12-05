@@ -162,10 +162,8 @@ def extract_semester(desc, url):
 
 
 def current_term(today):
-    """`ss27` from February to July, `ws26` from August to January"""
-    if 2 <= today.month <= 7:
-        return f"ss{today:%y}"
-    return f"ws{today.year % 100 - (today.month == 1):02d}"
+    """`ss27` from January to June, `ws26` from July to December"""
+    return f"{'ss' if today.month <= 6 else 'ws'}{today:%y}"
 
 
 TERM_RE = re.compile(r"(?<![a-z])(?:ws|ss|wise|sose)(?![a-z])[\s_-]*(\d{2,})?|(?:winter|sommer)sem", re.IGNORECASE)
