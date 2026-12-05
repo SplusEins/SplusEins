@@ -68,11 +68,15 @@ export const useMensaStore = defineStore('mensa', {
       return dayPlan ?? { meals: [] };
     },
     /**
-     * 'Heute' or 'Morgen' if the next plan is for one of these days, otherwise undefined
+     * e.g. 'Heute', 'Morgen' or 'Montag, 07.12.', undefined without a plan
      */
-    nextPlanDay(): 'Heute' | 'Morgen' | undefined {
+    nextPlanDay(): string | undefined {
       const date = this.getNextAvailablePlan.date;
-      return date ? relativeDay(dayjs(date), Date.now()) : undefined;
+      if (!date) return undefined;
+      return (
+        relativeDay(dayjs(date), Date.now()) ??
+        dayjs(date).format('dddd, DD.MM.')
+      );
     },
   },
   actions: {

@@ -75,9 +75,9 @@ describe('mensa store', () => {
     expect(mensa.nextPlanDay).toBe('Morgen');
   });
 
-  it('does not name the day of a later plan', () => {
+  it('names the weekday and date of a later plan', () => {
     vi.useFakeTimers({ now: new Date(2026, 10, 1, 12) });
-    expect(mensa.nextPlanDay).toBeUndefined();
+    expect(mensa.nextPlanDay).toBe('Dienstag, 10.11.');
   });
 
   it('has no meals without plans', () => {
