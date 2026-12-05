@@ -65,22 +65,13 @@ export interface EventMetadata {
   description: string;
 }
 
-export interface TimetableMetadata {
-  id: string | string[];
-  faculty: string | string[];
-  degree: string | string[];
-  specialisation: string | string[];
-  semester: number | number[];
-}
-
-export interface Timetable {
-  name?: string;
+/* the events of a plan, see GET /splus/:sources/:weeks */
+export interface PlanEvents {
   events: Event[];
-  /* day of the first lecture of each week of the semester with lectures, e.g. '2026-09-21' */
+  /* day of the first selected lecture of each week of the semester with lectures, e.g. '2026-09-21' */
   weeksWithLectures: string[];
   /* number of entries of the timetables that could not be read */
   skippedEntries: number;
-  meta: TimetableMetadata;
 }
 
 export interface Room {
@@ -102,6 +93,8 @@ export interface Event {
   rooms: Room[];
   meta: EventMetadata;
   colorIndex?: number;
+  /* ids of the requested timetables which contain the event */
+  sources?: string[];
 }
 
 /* a weekly time: ISO weekday (1 is monday) and times like '08:00' */

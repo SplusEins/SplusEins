@@ -3,7 +3,7 @@ import { config } from '../config';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs';
 import { cached } from './cache';
-import type { Event, Lecture, Slot } from '../model/api';
+import type { Event, Lecture, PlanEvents, Slot } from '../model/api';
 import type { TimetableRequest } from '../model/SplusEinsModel';
 import { createEvent } from '../model/SplusEinsModel';
 import {
@@ -14,6 +14,8 @@ import {
 } from './SkedParser';
 import type { ParseResult } from '../model/SplusModel';
 import { getLectureRoomLocations } from './Room/RoomLocationApi';
+import { includesCourse } from './timetables';
+import type { Source } from './timetables';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
 const TIMEOUT_MILLISECONDS = 20 * 1000;
@@ -220,6 +222,14 @@ export async function getUniqueEvents(
   return uniqueEvents;
 }
 
+/* identifies a lecture, also in different timetables */
+export function eventKey(event: Event): string {
+  return (
+    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
+    `${event.start} ${event.end}`
+  );
+}
+
 /* e.g. ['2026-09-21', '2026-09-29'] for lectures from Monday and from Tuesday a week later */
 function firstLectureDays(events: Event[]): string[] {
   const days = [
@@ -235,56 +245,58 @@ function firstLectureDays(events: Event[]): string[] {
 }
 
 /**
- * @param timetables the timetables to merge
+ * @param sources the timetables to merge, each with its selected courses
  * @param weeks ISO weeks to return events of
- * @param titleIds return only events with these ids, or all if empty
- * @returns the events, each only once even if it is in several timetables,
- *   and the day of the first lecture of each week of the semester with lectures
+ * @returns the events, each only once with all sources it is in, the day of
+ *   the first selected lecture of each week of the semester with lectures,
+ *   and the number of entries of the timetables that could not be read
  */
 export async function getEvents(
-  timetables: TimetableRequest[],
+  sources: Source[],
   weeks: number[],
-  titleIds: string[] = [],
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
+): Promise<PlanEvents> {
   const weekSet = new Set(weeks);
-  let skippedEntries = 0;
-  const lectures = (
-    await Promise.all(
-      timetables.map(async (timetable) => {
-        const { events: parsed, skippedEntries: skipped } =
-          await parseTimetable(timetable);
-        skippedEntries += skipped;
-        // index over the whole semester so a course keeps its color every week
-        const titles = [...new Set(parsed.map(({ title }) => title))].sort();
-        parsed.forEach((event) => {
-          event.colorIndex = titles.indexOf(event.title);
-        });
-        return parsed.filter(
-          (event) => titleIds.length === 0 || titleIds.includes(event.id),
-        );
-      }),
-    )
-  ).flat();
-  const events = lectures.filter((event) =>
-    weekSet.has(dayjs(event.start).isoWeek()),
+  const results = await Promise.all(
+    sources.map(({ timetable }) => parseTimetable(timetable)),
   );
-  console.log(
-    `Serving ${events.length} lectures for ${timetables.map(({ id }) => id).join(',')}`,
+  const parsed = results.map(({ events }) => events);
+  // index over the whole semester so a course keeps its color every week
+  const titles = [...new Set(parsed.flat().map(({ title }) => title))].sort();
+  const selected = sources.map((source, i) =>
+    (parsed[i] ?? []).filter((event) => includesCourse(source, event.id)),
   );
+  const allEvents = sources.flatMap((source, i) => {
+    const events = (selected[i] ?? [])
+      .filter((event) => weekSet.has(dayjs(event.start).isoWeek()))
+      // copies, the parsed events are cached
+      .map((event) => ({
+        ...event,
+        colorIndex: titles.indexOf(event.title),
+        sources: [source.timetable.id],
+      }));
+    console.log(`Serving ${events.length} lectures for ${source.timetable.id}`);
+    return events;
+  });
 
   // filter duplicates
-  const key = (event: Event) =>
-    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
-    `${event.start} ${event.end}`;
-  const eventsByKey = new Map<string, Event>();
-  events.forEach((event) => eventsByKey.set(key(event), event));
+  const eventsByKey = new Map<string, (typeof allEvents)[number]>();
+  allEvents.forEach((event) => {
+    const known = eventsByKey.get(eventKey(event));
+    if (known) {
+      const [id] = event.sources;
+      if (id !== undefined && !known.sources.includes(id)) {
+        known.sources.push(id);
+      }
+    } else {
+      eventsByKey.set(eventKey(event), event);
+    }
+  });
   return {
     events: [...eventsByKey.values()],
-    weeksWithLectures: firstLectureDays(lectures),
-    skippedEntries,
+    weeksWithLectures: firstLectureDays(selected.flat()),
+    skippedEntries: results.reduce(
+      (sum, { skippedEntries }) => sum + skippedEntries,
+      0,
+    ),
   };
 }

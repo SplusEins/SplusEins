@@ -3,21 +3,12 @@
 import { watch } from 'vue';
 import type { Pinia } from 'pinia';
 import { useUiStore } from './ui';
-import { subscriptionKey, useSplusStore } from './splus';
+import { useSplusStore } from './splus';
 import { useMensaStore } from './mensa';
-import type { AnyTimetable, CustomTimetable, Schedule } from '../types';
+import type { Plan } from '../lib/plans';
 
 interface SavedSplus {
-  customSchedules?: Record<string, CustomTimetable>;
-  favoriteIds?: string[];
-  subscribedKey?: string | null;
-}
-
-/* what version 18 saved */
-interface SavedSplus18 {
-  customSchedules?: Record<string, CustomTimetable>;
-  favoriteSchedules?: Schedule | Schedule[] | null;
-  subscribedTimetable?: AnyTimetable | null;
+  plans?: Plan[];
 }
 
 /* the saved data may be of any older version, or broken */
@@ -32,47 +23,23 @@ const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : error;
 
 const STORAGE_KEY = 'spluseins-state';
-// Up to version 18 the data was saved here. It is only read, so that an older
-// app version in another tab or after a rollback still finds its own data.
-const LEGACY_STORAGE_KEY = 'spluseins';
 
 /**
- * Format of the saved data. Saved timetables of older, unknown formats are
- * deleted. Timetables of past semesters do not need a new version, they are
- * dropped by forgetPastSemesters because their ids contain the semester.
+ * Format of the saved data. Saved plans of older formats are deleted.
+ * Timetables of past semesters do not need a new version, they are dropped
+ * by forgetPastSemesters because their ids contain the semester.
  */
-const VERSION = 19;
+const VERSION = 20;
 
 function readSavedState(): SavedState {
   try {
-    const saved =
-      localStorage.getItem(STORAGE_KEY) ??
-      localStorage.getItem(LEGACY_STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY);
     return (saved && (JSON.parse(saved) as SavedState | null)) || {};
   } catch (error) {
     // e.g. localStorage is blocked by the browser
     console.error('could not read saved state', errorMessage(error));
     return {};
   }
-}
-
-// version 18 saved copies of the timetables instead of their ids,
-// anything broken is dropped by forgetPastSemesters
-function migrateFrom18({
-  customSchedules,
-  favoriteSchedules,
-  subscribedTimetable,
-}: SavedSplus18): SavedSplus {
-  return {
-    customSchedules,
-    favoriteIds: ([] as (Schedule | null | undefined)[])
-      .concat(favoriteSchedules ?? [])
-      .map((t) => t?.id)
-      .filter((id) => id !== undefined),
-    subscribedKey: subscribedTimetable?.id
-      ? subscriptionKey(subscribedTimetable)
-      : null,
-  };
 }
 
 export function persistStores(pinia: Pinia) {
@@ -87,11 +54,9 @@ export function persistStores(pinia: Pinia) {
   const { location, ...savedMensa } = saved.mensa ?? {};
   if (location && location !== 'wf') savedMensa.chosenLocation ??= location;
   mensa.$patch(savedMensa);
-  // broken saved timetables must not break the app
+  // broken saved plans must not break the app
   try {
-    if (saved.version === 18 && saved.splus) {
-      saved.splus = migrateFrom18(saved.splus);
-    } else if (saved.version !== undefined && saved.version < VERSION) {
+    if (saved.version !== undefined && saved.version < VERSION) {
       delete saved.splus;
     }
     splus.$patch(saved.splus ?? {});
@@ -110,9 +75,7 @@ export function persistStores(pinia: Pinia) {
       hasSeenDisclaimer: ui.hasSeenDisclaimer,
     },
     splus: {
-      customSchedules: splus.customSchedules,
-      favoriteIds: splus.favoriteIds,
-      subscribedKey: splus.subscribedKey,
+      plans: splus.plans,
     },
     mensa: {
       chosenLocation: mensa.chosenLocation,
@@ -128,7 +91,6 @@ export function persistStores(pinia: Pinia) {
         console.error('could not save state', errorMessage(error));
       }
     },
-    // also save right away, so that converted or dropped timetables are stored
-    { deep: true, immediate: true },
+    { deep: true },
   );
 }

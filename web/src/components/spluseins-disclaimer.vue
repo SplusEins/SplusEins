@@ -31,7 +31,5 @@ import { useSplusStore } from '../stores/splus';
 const ui = useUiStore();
 const splus = useSplusStore();
 
-const dialogOpen = computed(
-  () => !ui.hasSeenDisclaimer && !splus.hasSubscribableTimetables,
-);
+const dialogOpen = computed(() => !ui.hasSeenDisclaimer && !splus.hasPlans);
 </script>

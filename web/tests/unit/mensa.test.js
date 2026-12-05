@@ -59,7 +59,7 @@ describe('mensa store', () => {
   });
 
   it('uses the mensa of the saved faculty until one is chosen', () => {
-    useSplusStore().favoriteIds = ['k_ap_1_ws26'];
+    useSplusStore().plans = [{ sources: [{ id: 'k_ap_1_ws26' }] }];
     expect(mensa.selectedPlan.key).toBe('sz');
     mensa.setLocation('wf');
     expect(mensa.selectedPlan.key).toBe('wf');
