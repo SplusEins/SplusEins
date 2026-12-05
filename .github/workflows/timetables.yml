@@ -16,12 +16,7 @@ jobs:
           ssh-key: ${{ secrets.SSH_GITHUB_PRIVATE_KEY }}
           fetch-depth: 0
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.x"
-
-      - name: Install sked-parser
-        run: python -m pip install ./sked_parser
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Run sked-parser
         shell: bash
@@ -31,7 +26,7 @@ jobs:
         run: |
           set -o pipefail
           cp server/assets/timetables.json "$RUNNER_TEMP/previous.json"
-          sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
+          uv run -q --project sked_parser --frozen --no-dev sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
