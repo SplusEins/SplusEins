@@ -7,6 +7,7 @@
     "helpers:pinGitHubActionDigests"
   ],
   "automerge": true,
+  "platformAutomerge": false,
   "automergeType": "branch",
   "automergeSchedule": ["* * * * 6"],
   "minimumReleaseAge": "7 days",
