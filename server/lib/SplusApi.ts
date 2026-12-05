@@ -1,4 +1,3 @@
-import sanitize from 'sanitize-html';
 import { config } from '../config';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs';
@@ -14,25 +13,10 @@ import {
 } from './SkedParser';
 import type { ParseResult } from '../model/SplusModel';
 import { getLectureRoomLocations } from './Room/RoomLocationApi';
+import { allowLinks, stripHtml } from './sanitize';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
 const TIMEOUT_MILLISECONDS = 20 * 1000;
-
-// The client renders the info as HTML, so only plain links are allowed
-const ALLOW_LINKS: sanitize.IOptions = {
-  allowedTags: ['a'],
-  allowedAttributes: { a: ['href', 'target'] },
-};
-const STRIP_HTML: sanitize.IOptions = {
-  allowedTags: [],
-  allowedAttributes: {},
-};
-
-function clean(html: string, options: sanitize.IOptions): string {
-  return sanitize(html, options).replaceAll('&amp;', '&');
-}
-
-export const stripHtml = (html: string) => clean(html, STRIP_HTML);
 
 /**
  * The Ostfalia server answered with an error status.
@@ -155,10 +139,10 @@ export async function parseTimetable(
     }
     const lectures = result.lectures.map((lecture) => ({
       ...lecture,
-      room: clean(lecture.room, STRIP_HTML),
-      info: clean(lecture.info, ALLOW_LINKS),
-      lecturer: clean(lecture.lecturer, STRIP_HTML),
-      title: clean(lecture.title, STRIP_HTML),
+      room: stripHtml(lecture.room),
+      info: allowLinks(lecture.info),
+      lecturer: stripHtml(lecture.lecturer),
+      title: stripHtml(lecture.title),
     }));
     console.log(
       `Storing ${lectures.length} parsed lectures for ${key} in cache`,
