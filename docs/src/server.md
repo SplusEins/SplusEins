@@ -146,13 +146,13 @@ Der Parser für die Stundenpläne von sked befindet sich im Verzeichnis des Serv
 In Sked gibt es grundsätzlich drei verschiedene Arten von Stundenplänen. `Listenpläne` als Auflistung der Module, `grafische Pläne` als anschauliche Darstellung (einem Stundenplan nachempfunden) und `CSV-Pläne` (der Fakultät Informatik).
 Für alle Versionen hat der Parser eine Implementierung, da es für manche Studiengänge nicht alle Formen gibt.
 
-Die HTML-Parser Funktionen sind `parseSkedList` und `parseSkedGraphical`. Diese erhalten als Übergabeparameter das HTML der Stundenplanseite als String.
+Die HTML-Parser Funktionen sind `parseSkedList` und `parseSkedGraphical`. `parseSkedGraphical` liest die Tabelle mit `lib/parseTable.ts` in Spalten von Zellen ein. Diese erhalten als Übergabeparameter das HTML der Stundenplanseite als String.
 Mithilfe der Bibliothek [cheerio](https://cheerio.js.org/) kann auf die einzelnen Tags des HTML zugegriffen werden. Sie bildet die Grundlage des HTML-Parsers.
 
 In beiden Implementierung wird so der Quelltext der Pläne nach den nötigen Informationen durchsucht.
 Leider sind nicht alle Pläne gleich aufgebaut:
 
-- Die Listenpläne haben teilweise eine unterschiedliche Anzahl von Spalten, deshalb gibt es im entsprechenden Parser eine Fallunterscheidung.
+- Die Listenpläne haben teilweise eine unterschiedliche Anzahl von Spalten, deshalb legt `LIST_LAYOUTS` je Spaltenanzahl fest, welche Spalte welches Feld enthält.
 - Die Texte der Module, welche im grafischen Plan eingetragen sind abhängig von der Fakultät unterschiedlich aufgebaut. So wird als Beispiel manchmal erst der Raum oder erst der Dozent genannt.
 
 Beschäftigt man sich mit dem Parser muss man diese Punkte **zwangsläufig** beachten.

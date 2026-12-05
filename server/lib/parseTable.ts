@@ -1,105 +1,46 @@
-/**
- * https://github.com/misterparser/cheerio-tableparser/blob/master/index.js
- */
 import type { CheerioAPI } from 'cheerio';
 
-const TIME_FORMAT: Intl.DateTimeFormatOptions = {
-  hour: 'numeric',
-  minute: '2-digit',
-};
+export interface TableCell {
+  html: string;
+  text: string;
+  row: number;
+  rowspan: number;
+}
 
 /**
- * Convert a HTML table into columns of cell contents.
- *
+ * Convert a HTML table into columns of cells, after https://github.com/misterparser/cheerio-tableparser.
  * Cells spanning several rows or columns are repeated in each of them.
  *
- * @param $ the table
- * @param estimateTimes add the times to cells without times, based on the time labels at the side of the table
- * @returns columns[x][y]
+ * @returns columns[x][y], with gaps where a row has fewer cells
  */
-export default function parseTable(
-  $: CheerioAPI,
-  estimateTimes = false,
-): string[][] {
-  let startTime: Date | undefined;
-  let timeGrid: number | undefined;
-  if (estimateTimes) {
-    const times: { index: number; time: Date }[] = [];
-    $('tr').each((rowIndex, row) => {
-      const content = $('td:first', row).html() ?? '';
-      // Find time labels at the side of the timetable
-      if (/^\d?\d:\d\d$/g.test(content)) {
-        const [hours = 0, minutes = 0] = content
-          .split(':')
-          .map((x) => parseInt(x));
-        times.push({
-          index: rowIndex,
-          time: new Date(0, 0, 0, hours, minutes),
-        });
-      }
-    });
-    // Calculate row length in minutes and start time of the timetable
-    const [first, second] = times;
-    if (first && second) {
-      timeGrid =
-        (second.time.getTime() - first.time.getTime()) /
-        (second.index - first.index) /
-        (60 * 1000);
-      startTime = addMinutes(first.time, -1 * timeGrid * first.index);
-    }
-  }
+export default function parseTable($: CheerioAPI): (TableCell | undefined)[][] {
+  const columns: (TableCell | undefined)[][] = [];
 
-  const columns: string[][] = [];
-  let currX = 0;
-  let currY = 0;
-  $('tr').each(function (rowIndex, row) {
-    currY = 0;
-    $('td, th', row).each(function (_, col) {
-      const rowspan = parseInt($(col).attr('rowspan') || '1');
-      const colspan = parseInt($(col).attr('colspan') || '1');
-      let content = $(col).html() || '';
-      const text = $(col).text().trim();
+  $('tr').each((row, tr) => {
+    let x = 0;
+    $('td, th', tr).each((_, td) => {
+      const rowspan = parseInt($(td).attr('rowspan') || '1');
+      const colspan = parseInt($(td).attr('colspan') || '1');
+      const cell = {
+        html: $(td).html() || '',
+        text: $(td).text().trim(),
+        row,
+        rowspan,
+      };
 
-      // Add time string to html if cell is an event and has no time
-      if (
-        estimateTimes &&
-        text !== '' &&
-        !/\d?\d:\d\d/gm.test(text) &&
-        !/.., \d\d\.\d\d\.\d\d\d\d/gm.test(text)
-      ) {
-        if (!startTime || !timeGrid) {
-          // Add a blank line instead of the times if row length or start time could not be calculated
-          content = '<br>' + content;
-        } else {
-          const start = addMinutes(startTime, rowIndex * timeGrid);
-          const end = addMinutes(startTime, (rowIndex + rowspan) * timeGrid);
-          content =
-            start.toLocaleTimeString('de-de', TIME_FORMAT) +
-            ' - ' +
-            end.toLocaleTimeString('de-de', TIME_FORMAT) +
-            ' Uhr<br>' +
-            content;
-        }
-      }
-
-      for (let x = 0; x < rowspan; x++) {
-        for (let y = 0; y < colspan; y++) {
-          let column = (columns[currY + y] ??= []);
-          while (column[currX + x] !== undefined) {
-            currY += 1;
-            column = columns[currY + y] ??= [];
+      for (let dy = 0; dy < rowspan; dy++) {
+        for (let dx = 0; dx < colspan; dx++) {
+          let column = (columns[x + dx] ??= []);
+          while (column[row + dy] !== undefined) {
+            x += 1;
+            column = columns[x + dx] ??= [];
           }
-          column[currX + x] = content;
+          column[row + dy] = cell;
         }
       }
-      currY += 1;
+      x += 1;
     });
-    currX += 1;
   });
 
   return columns;
-}
-
-function addMinutes(date: Date, minutes: number): Date {
-  return new Date(date.getTime() + minutes * 60000);
 }

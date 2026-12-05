@@ -6,7 +6,8 @@ import { createHash } from 'crypto';
 import { config } from '../config';
 import { upcomingIsoWeeks } from '../lib/dayjs';
 import type { Event } from '../model/api';
-import { getEvents, stripHtml } from '../lib/SplusApi';
+import { getEvents } from '../lib/SplusApi';
+import { stripHtml } from '../lib/sanitize';
 import { roomsToText } from '../lib/Room/RoomLocationApi';
 import { findTimetables, splitList } from '../lib/timetables';
 
