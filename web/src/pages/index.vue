@@ -5,9 +5,9 @@
         <upcoming-lectures-card />
       </v-col>
 
-      <v-col v-show="displayMensaCard || newsCount !== 0" cols="12" lg="5">
+      <v-col cols="12" lg="5">
         <v-row density="compact">
-          <v-col v-show="displayMensaCard" cols="12">
+          <v-col cols="12">
             <mensa-card />
           </v-col>
           <v-col v-show="newsCount !== 0" cols="12">
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useMensaStore } from '../stores/mensa';
 import UpcomingLecturesCard from '../components/upcoming-lectures-card.vue';
 import MensaCard from '../components/mensa-card.vue';
@@ -30,8 +30,5 @@ const mensa = useMensaStore();
 // null while the news are loading
 const newsCount = ref<number | null>(null);
 
-const displayMensaCard = computed(
-  () => mensa.plans === null || mensa.nextPlanDay !== undefined,
-);
 onMounted(() => mensa.load());
 </script>
