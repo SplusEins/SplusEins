@@ -36,7 +36,7 @@ Refer to the [SplusEins Documentation](https://spluseins-i.ostfalia.de/docs/seme
 
 ## Semester
 
-The current semester is `ss{yy}` from February to July and `ws{yy}` from August to January, e.g. `ws26` from August 2026 to January 2027. `current_sem` in the config overrides it. It is logged at the start and appended to every ID.
+The current semester is `ss{yy}` from January to June and `ws{yy}` from July to December, e.g. `ws26` from July to December 2026. `current_sem` in the config overrides it. It is logged at the start and appended to every ID.
 
 Timetables whose URL or label names another semester (`ws25`, `WS2526`, `SoSe 27`, `/ss/`, `nur im Sommersemester`, ...) are skipped, so plans of past semesters need no blacklist entries.
 
