@@ -10,7 +10,7 @@ import type * as SplusApi from '../lib/SplusApi';
 const request = (id: string): TimetableRequest => ({
   id,
   timetablePath: `https://stundenplan.ostfalia.de/${id}.html`,
-  faculty: 'Bau-Wasser-Boden',
+  faculty: 'Handel und Soziale Arbeit',
   type: 'graphical',
 });
 
@@ -33,11 +33,11 @@ describe('Test SplusApi', () => {
     expect(weeksWithLectures).toEqual(['2026-11-09', '2027-03-29']);
     expect(events.map(({ title }) => title)).toEqual([
       'Zeile B & Co',
-      'S-Modul 3 Prof. Dr. Schmidt',
-      'B7',
-      'Y',
+      'S-Modul 3',
+      'Nur Titel',
+      'X',
       'Mathematik 1',
-      'Y',
+      'X',
     ]);
   });
 
@@ -103,7 +103,7 @@ describe('Test SplusApi', () => {
     const events = await splusApi.getUniqueEvents(request('a'));
     const ids = events.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(events.filter(({ title }) => title === 'Y')).toHaveLength(1);
+    expect(events.filter(({ title }) => title === 'X')).toHaveLength(1);
   });
 
   describe('with cache', () => {

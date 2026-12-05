@@ -11,7 +11,7 @@ const knownViolations = [
 for (const isDark of [false, true]) {
   for (const path of [
     '/',
-    '/plan/b_stgrp_bau_1_ws26',
+    '/plan/h_bwm_1_ws26',
     '/plaene',
     '/mensa',
     '/bus',
