@@ -33,7 +33,7 @@ jobs:
           cp server/assets/timetables.json "$RUNNER_TEMP/previous.json"
           sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: "server/.nvmrc"
           cache: npm
