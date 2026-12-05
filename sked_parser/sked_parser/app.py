@@ -18,7 +18,7 @@ def raise_for_duplicated_ids(dict_to_check):
     """Helper function that prints an error if key `id` of that dict list has duplicated values.
     Also raises if dict key 'id' does not exist."""
     ids = [item["id"] for item in dict_to_check]
-    duplicated_ids = set([x for x in ids if ids.count(x) > 1])
+    duplicated_ids = {x for x in ids if ids.count(x) > 1}
     if len(duplicated_ids) > 0:
         log.critical(f"Zwei oder mehr Pläne haben die gleiche ID bekommen: {duplicated_ids}")
 
@@ -99,15 +99,15 @@ def main(config, secrets, out_files):
                 log.warning(f"Label empty for URL {absolute_path}. Using unqiue ID as label instead.")
                 label = sked_id
             tables.append(
-                dict(
-                    timetablePath=absolute_path,
-                    label=label,
-                    faculty=plan["faculty"],
-                    type=plan_type,
-                    id=sked_id,
-                    semester=semester,
-                    degree=degree,
-                )
+                {
+                    "timetablePath": absolute_path,
+                    "label": label,
+                    "faculty": plan["faculty"],
+                    "type": plan_type,
+                    "id": sked_id,
+                    "semester": semester,
+                    "degree": degree,
+                }
             )
         sleep(1)
     tables = [table for table in tables if is_valid_item(table, set(config.get("timetable_blacklist", [])))]

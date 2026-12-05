@@ -67,9 +67,8 @@ def get_links(overview_url: str, auth, faculty=""):
                 desc = anchor_tag_href.parent.find("h3").next_sibling.text.strip() + " " + desc  # Group (optional)
                 desc = anchor_tag_href.parent.parent.parent.find("big").text.strip() + " " + desc  # Focus
                 desc = re.sub(r"\b(\w+)\s+\1\b", r"\1", desc)  # WPF is duplicated because Focus and Semester is the same...
-            if "Recht" in faculty:
-                if anchor_tag_href.parent.parent.name == "ol":
-                    desc = anchor_tag_href.parent.parent.previous + " " + desc
+            if "Recht" in faculty and anchor_tag_href.parent.parent.name == "ol":
+                desc = anchor_tag_href.parent.parent.previous + " " + desc
             tables.add((desc, absolute_url))
     return tables
 
@@ -88,7 +87,7 @@ def create_id(sked_path, faculty_short, current_sem_str, extracted_semester, lab
 
     # Replace any non alphanumeric chars with underscore and remove duplicated underscores
     sked_id = re.sub(r"\W+", "_", sked_id, flags=re.ASCII)
-    sked_id = sked_id = re.sub(r"_+(?=_|$)", "", sked_id)
+    sked_id = re.sub(r"_+(?=_|$)", "", sked_id)
 
     # Remove any strings like SoSe, WS, SS including the year from the id
     sked_id = re.sub(r"((s|w)s|(so|w)se)(_?\d+)(_\d+)?_?", "", sked_id)
@@ -189,7 +188,7 @@ def get_faculty_shortcode(desc, sked_path):
         return shortcode
     if "Informatik" in desc or "Digital Technologies" in desc or "Wirtschaftsinformatik" in desc:
         return "i"
-    raise Exception(f"Could not get faculty shorthand from sked path '{sked_path}' or description '{desc}'")
+    raise ValueError(f"Could not get faculty shorthand from sked path '{sked_path}' or description '{desc}'")
 
 
 def optimize_label(desc, uses_shorthand_syntax, semester=None):
