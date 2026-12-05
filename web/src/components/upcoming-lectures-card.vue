@@ -8,7 +8,7 @@
         <v-icon :icon="mdiHeartOutline" size="small" aria-label="Herz" />, dann
         stehen hier deine nächsten Vorlesungen.
       </v-card-text>
-      <timetable-search />
+      <timetable-search class="pb-2" />
     </template>
 
     <v-fade-transition v-else mode="out-in">

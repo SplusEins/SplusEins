@@ -5,7 +5,7 @@
       left: () => splus.moveWeek(1),
     }"
     max-width="none"
-    class="pa-0 pa-md-3 position-relative"
+    class="px-0 py-2 pa-md-3 position-relative"
     :class="{ 'bg-surface': mobile }"
   >
     <v-toolbar flat density="compact" color="transparent" class="mb-2">

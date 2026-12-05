@@ -17,7 +17,7 @@
         subtitle
       />
     </v-expand-transition>
-    <div v-if="splus.customTimetableLabels.length === 0" class="px-4 py-2">
+    <div class="px-4 py-2">
       <v-btn
         block
         variant="tonal"
