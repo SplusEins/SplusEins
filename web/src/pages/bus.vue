@@ -1,92 +1,166 @@
 <template>
-  <v-container>
-    <v-row justify="center">
-      <v-col v-for="direction in directions" :key="direction" cols="12" md="6">
-        <v-card>
-          <v-card-title>
-            {{ directionLabel[direction] }}
-          </v-card-title>
+  <v-container max-width="1440">
+    <h1 class="text-title-large">Abfahrten</h1>
 
-          <v-fade-transition mode="out-in">
-            <v-skeleton-loader
-              v-if="!departures && !failed"
-              type="list-item@3"
-            />
-            <v-list v-else>
-              <v-list-item v-if="!departures">
-                <empty-hint :icon="mdiCloudOffOutline">
-                  Abfahrten konnten nicht geladen werden.
-                </empty-hint>
-              </v-list-item>
-              <v-list-item
-                v-else-if="
-                  removePastDepartures(departures[direction]).length === 0
-                "
-              >
-                <empty-hint :icon="mdiBusClock">
-                  Gerade keine direkte Verbindung.
-                </empty-hint>
-              </v-list-item>
-              <!-- use composite key to ensure we have only unique keys (date only won't be unique if a bus is late) -->
-              <v-list-item
-                v-for="(departure, index) in removePastDepartures(
-                  departures?.[direction],
-                )"
-                :key="departure.date + '-' + departure.line + '-' + index"
-              >
-                <div class="d-flex align-center ga-2 tabular-nums">
-                  <v-chip size="small" color="primary" variant="flat">
-                    Linie {{ departure.line }}
-                  </v-chip>
-                  {{ absoluteDate(departure.date) }} Uhr
-                  <v-chip
-                    v-if="minutesUntilDate(departure.date) < 60"
-                    v-bind="departsSoon(departure.date) ? SOON_CHIP : {}"
-                    :label="false"
-                    size="small"
-                  >
-                    {{ departureLabel(departure.date) }}
-                  </v-chip>
+    <v-fade-transition mode="out-in">
+      <empty-hint v-if="stops?.length === 0" :icon="mdiBusAlert" class="py-4">
+        Aktuell sind keine Abfahrten verfügbar.
+      </empty-hint>
+
+      <div v-else-if="stops">
+        <div v-if="!mdAndUp" class="mt-3">
+          <div
+            id="departure-stop"
+            class="text-label-medium text-medium-emphasis"
+          >
+            Abfahrt ab
+          </div>
+          <v-btn-toggle
+            v-model="shownStop"
+            aria-labelledby="departure-stop"
+            mandatory
+            rounded="lg"
+            variant="flat"
+            base-color="transparent"
+            color="surface"
+            selected-class="text-primary"
+            class="d-flex bg-surface-light pa-1 mt-1"
+          >
+            <v-btn
+              v-for="(stop, index) in stops"
+              :key="stop.name"
+              :value="index"
+              rounded="md"
+              class="flex-1-1 px-2 text-none"
+            >
+              {{ stop.name }}
+            </v-btn>
+          </v-btn-toggle>
+        </div>
+
+        <v-row class="mt-2">
+          <v-col
+            v-for="stop in visibleStops"
+            :key="stop.name"
+            cols="12"
+            md="6"
+            :lg="stops.length > 2 ? 4 : 6"
+          >
+            <v-card>
+              <template v-if="mdAndUp">
+                <div class="d-flex align-baseline ga-2 px-4 pt-3 pb-2">
+                  <span class="text-body-small text-medium-emphasis">
+                    Abfahrt ab
+                  </span>
+                  <span class="text-title-medium">{{ stop.name }}</span>
                 </div>
-              </v-list-item>
-            </v-list>
-          </v-fade-transition>
-        </v-card>
-      </v-col>
-    </v-row>
-    <span class="pt-4 d-flex justify-end text-body-small text-medium-emphasis">
-      Quelle:&nbsp;
-      <a href="https://transitous.org/" class="text-decoration-none">
-        Transitous
-      </a>
-    </span>
-    <span
-      v-if="lastUpdated"
-      class="d-flex justify-end text-body-small text-medium-emphasis"
-    >
-      Zuletzt aktualisiert:
-      {{ formatTime(lastUpdated) }} Uhr
-    </span>
+                <v-divider />
+              </template>
+
+              <v-list class="py-0">
+                <template
+                  v-for="(departure, index) in upcoming(stop.departures)"
+                  :key="departure.date + departure.line + departure.to + index"
+                >
+                  <v-divider v-if="index > 0" />
+                  <v-list-item lines="two">
+                    <template #prepend>
+                      <v-chip
+                        size="small"
+                        color="secondary"
+                        variant="flat"
+                        class="line me-3"
+                        :prepend-icon="
+                          departure.mode === 'train' ? mdiTrain : mdiBus
+                        "
+                      >
+                        {{ departure.line }}
+                      </v-chip>
+                    </template>
+                    <v-list-item-title class="text-wrap">
+                      <span class="text-medium-emphasis me-1">nach</span>
+                      <span class="font-weight-medium">{{ departure.to }}</span>
+                    </v-list-item-title>
+                    <div class="text-body-small text-medium-emphasis">
+                      {{ details(departure) }}
+                    </div>
+                    <template #append>
+                      <div class="d-flex flex-column align-end ga-1 ms-3">
+                        <span
+                          class="text-body-large font-weight-medium tabular-nums"
+                        >
+                          {{ plannedTime(departure) }}
+                          <span v-if="departure.delay > 0" class="text-error">
+                            +{{ departure.delay }}
+                          </span>
+                        </span>
+                        <v-chip
+                          v-if="minutesUntilDate(departure.date) < 60"
+                          v-bind="departsSoon(departure.date) ? SOON_CHIP : {}"
+                          :label="false"
+                          size="small"
+                        >
+                          {{ departureLabel(departure.date) }}
+                        </v-chip>
+                      </div>
+                    </template>
+                  </v-list-item>
+                </template>
+                <v-list-item v-if="upcoming(stop.departures).length === 0">
+                  <empty-hint :icon="mdiBusClock">
+                    Aktuell keine Abfahrten.
+                  </empty-hint>
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-col>
+        </v-row>
+      </div>
+
+      <empty-hint
+        v-else-if="bus.failed"
+        :icon="mdiCloudOffOutline"
+        class="py-4"
+      >
+        Abfahrten konnten nicht geladen werden.
+      </empty-hint>
+
+      <v-row v-else class="mt-1">
+        <v-col v-for="n in 2" :key="n" cols="12" md="6">
+          <v-skeleton-loader type="article" />
+        </v-col>
+      </v-row>
+    </v-fade-transition>
+
+    <div class="pt-4 text-right text-body-small text-medium-emphasis">
+      Quelle:
+      <a href="https://transitous.org/" class="text-decoration-none"
+        >Transitous</a
+      >
+      <template v-if="bus.departures?.lastUpdated">
+        · Stand {{ absoluteDate(bus.departures.lastUpdated) }}
+      </template>
+    </div>
   </v-container>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
-import { storeToRefs } from 'pinia';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useDisplay } from 'vuetify';
+import {
+  mdiBus,
+  mdiBusAlert,
+  mdiBusClock,
+  mdiCloudOffOutline,
+  mdiTrain,
+} from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { mdiBusClock, mdiCloudOffOutline } from '@mdi/js';
 import { useBusStore } from '../stores/bus';
 import EmptyHint from '../components/empty-hint.vue';
 import type { BusDeparture } from '../types';
 
 const bus = useBusStore();
-const { departures, lastUpdated, failed } = storeToRefs(bus);
-
-const directions = ['exerToFh', 'fhToExer'] as const;
-const directionLabel = {
-  exerToFh: 'Exer zu Fachhochschule',
-  fhToExer: 'Fachhochschule zu Exer',
-};
+const { mdAndUp } = useDisplay();
 
 // load now and then every minute, but only while the page is visible
 function refresh() {
@@ -102,27 +176,54 @@ onUnmounted(() => {
   clearInterval(refreshTimer);
   document.removeEventListener('visibilitychange', refresh);
 });
+const stops = computed(() => bus.departures?.stops);
 
-const relativeDate = (date: string) => dayjs(date).fromNow();
-const absoluteDate = (date: string) => dayjs(date).format('HH:mm');
-const formatTime = (time: number) => dayjs(time).format('HH:mm');
+// on small screens only one stop is shown, by default the campus
+const shownStop = ref(0);
+const visibleStops = computed(() =>
+  mdAndUp.value
+    ? (stops.value ?? [])
+    : (stops.value ?? []).slice(shownStop.value, shownStop.value + 1),
+);
+
+watch(
+  () => bus.location,
+  () => {
+    bus.$reset();
+    shownStop.value = 0;
+    void bus.load();
+  },
+);
+
+const absoluteDate = (date: string | number) => dayjs(date).format('HH:mm');
+const plannedTime = ({ date, delay }: BusDeparture) =>
+  dayjs(date).subtract(delay, 'minutes').format('HH:mm');
 const minutesUntilDate = (date: string) => dayjs(date).diff(dayjs(), 'minutes');
 const SOON_CHIP = { color: 'accent', variant: 'flat' } as const;
-const departsSoon = (date: string) => {
+const departsSoon = (date: string) => minutesUntilDate(date) <= 5;
+const departureLabel = (date: string) => {
   const minutes = minutesUntilDate(date);
-  return minutes >= 0 && minutes <= 5;
+  return minutes === 0 ? 'jetzt' : `in ${minutes} min`;
 };
 
-function departureLabel(date: string) {
-  const minutes = minutesUntilDate(date);
-  if (minutes < 0) return relativeDate(date);
-  return minutes === 0 ? 'jetzt' : `in ${minutes} min`;
+function details({ arrival, stop, exitStop }: BusDeparture) {
+  return [
+    stop && `ab ${stop}`,
+    `an\u00a0${absoluteDate(arrival)}`,
+    exitStop && `Ausstieg ${exitStop}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
-function removePastDepartures(departures: BusDeparture[] | undefined) {
-  // remove all departures older than 10 minutes ago
-  return departures
-    ? departures.filter((dep) => minutesUntilDate(dep.date) > -10)
-    : [];
-}
+// departures which have left are no longer shown
+const upcoming = (departures: BusDeparture[]) =>
+  departures.filter(({ date }) => minutesUntilDate(date) >= 0);
 </script>
+
+<style scoped>
+.line {
+  min-width: 64px;
+  justify-content: center;
+}
+</style>
