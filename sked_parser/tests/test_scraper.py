@@ -7,8 +7,8 @@ from sked_parser.scraper import (
     anchor_description,
     create_id,
     extract_semester,
-    optimize_label,
     guess_degree,
+    optimize_label,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"

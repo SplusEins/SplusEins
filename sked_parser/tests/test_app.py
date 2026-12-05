@@ -2,7 +2,7 @@ from sked_parser.app import deduplicate_ids
 
 
 def table(sked_id, path):
-    return dict(id=sked_id, timetablePath=path)
+    return {"id": sked_id, "timetablePath": path}
 
 
 def test_deduplicate_ids_leaves_unique_ids_alone():
