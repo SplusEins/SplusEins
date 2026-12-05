@@ -30,6 +30,7 @@
       </router-link>
     </div>
     <template #append>
+      <location-picker />
       <v-icon
         v-show="isOffline"
         v-tooltip:bottom="'Keine Internetverbindung'"
@@ -84,6 +85,7 @@ import { useSplusStore } from '../stores/splus';
 import { pendingRequests } from '../lib/api';
 import { staging, version } from '../lib/config';
 import InstallButtonList from './install-button-list.vue';
+import LocationPicker from './location-picker.vue';
 import SpluseinsFooter from './spluseins-footer.vue';
 
 const route = useRoute();

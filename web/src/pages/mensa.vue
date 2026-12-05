@@ -1,31 +1,8 @@
 <template>
   <v-container max-width="1440">
-    <v-menu v-if="mensa.selectedPlan">
-      <template #activator="{ props }">
-        <v-btn
-          v-bind="props"
-          variant="text"
-          color="primary"
-          rounded="xl"
-          size="large"
-          class="text-title-large px-2 ms-n2"
-          :prepend-icon="mdiMapMarker"
-          :append-icon="mdiMenuDown"
-        >
-          {{ mensa.selectedPlan.name }}
-        </v-btn>
-      </template>
-      <v-list>
-        <v-list-item
-          v-for="plan in mensa.plans"
-          :key="plan.key"
-          :title="plan.name"
-          :active="plan.key === mensa.selectedPlan.key"
-          color="primary"
-          @click="mensa.setLocation(plan.key)"
-        />
-      </v-list>
-    </v-menu>
+    <h1 v-if="mensa.selectedPlan" class="text-title-large">
+      {{ mensa.selectedPlan.name }}
+    </h1>
 
     <p
       v-if="mensa.selectedPlan"
@@ -93,12 +70,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
-import {
-  mdiFoodOffOutline,
-  mdiMapMarker,
-  mdiMenuDown,
-  mdiOpenInNew,
-} from '@mdi/js';
+import { mdiFoodOffOutline, mdiOpenInNew } from '@mdi/js';
 import { DIET_ICONS, type Diet } from '../lib/mensa';
 import { useMensaStore } from '../stores/mensa';
 import MensaDayplan from '../components/mensa-dayplan.vue';

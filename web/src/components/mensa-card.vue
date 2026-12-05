@@ -1,18 +1,7 @@
 <template>
   <v-card>
-    <v-card-title class="d-flex align-center">
-      <div class="text-wrap mr-1">
-        {{ mensa.selectedPlan?.name ?? 'Mensa' }}
-      </div>
-      <v-btn
-        v-if="(mensa.plans?.length ?? 0) > 1"
-        v-tooltip:end="'Mensa auswählen'"
-        :icon="mdiMenuDown"
-        variant="text"
-        density="compact"
-        aria-label="Mensa auswählen"
-        @click="dialogOpen = true"
-      />
+    <v-card-title>
+      {{ mensa.selectedPlan?.name ?? 'Mensa' }}
     </v-card-title>
     <v-fade-transition mode="out-in">
       <v-skeleton-loader
@@ -65,20 +54,12 @@
         </v-card-actions>
       </div>
     </v-fade-transition>
-    <select-dialog
-      v-model:open="dialogOpen"
-      :selected="mensa.selectedPlan"
-      :items="mensa.plans ?? []"
-      :item-title="(plan) => plan.name"
-      title="Standort auswählen"
-      @update:selected="(plan) => plan && mensa.setLocation(plan.key)"
-    />
   </v-card>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { mdiChevronRight, mdiFoodOffOutline, mdiMenuDown } from '@mdi/js';
+import { computed } from 'vue';
+import { mdiChevronRight, mdiFoodOffOutline } from '@mdi/js';
 import { useMensaStore } from '../stores/mensa';
 import {
   formatPrice,
@@ -87,7 +68,6 @@ import {
   splitMealName,
 } from '../lib/mensa';
 import type { Diet } from '../lib/mensa';
-import SelectDialog from './select-dialog.vue';
 import EmptyHint from './empty-hint.vue';
 
 const DIET_NOTES: Partial<Record<Diet, string>> = {
@@ -96,7 +76,6 @@ const DIET_NOTES: Partial<Record<Diet, string>> = {
 };
 
 const mensa = useMensaStore();
-const dialogOpen = ref(false);
 
 const mensaMenus = computed(() =>
   mensa.getNextAvailablePlan.meals
