@@ -24,7 +24,7 @@
       "groupName": "toolchain",
       "extends": ["schedule:quarterly"],
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "matchPackageNames": ["node", "@types/node", "typescript"]
+      "matchPackageNames": ["node", "@types/node", "typescript", "python"]
     },
     {
       "groupName": "toolchain",
@@ -62,6 +62,10 @@
     }
   ],
   "schedule": ["* 0-13 1 * *"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-13 1 * *"]
+  },
   "timezone": "Europe/Berlin",
   "npm": {
     "extends": [":pinAllExceptPeerDependencies"]
