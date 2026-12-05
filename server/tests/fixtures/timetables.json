@@ -34,5 +34,23 @@
     "id": "r_26_09_r_b_rfs_1_ws26",
     "semester": 1,
     "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_1.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_3.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
   }
 ]
