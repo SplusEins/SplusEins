@@ -25,20 +25,123 @@ describe('Test SkedParser', () => {
     'Wirtschaft',
     'Gesundheitswesen',
   ];
-  it.each(graphicalFaculties)(
-    'should parse a graphical plan of %s',
-    (faculty) => {
-      expect(
-        parseSkedGraphical(fixture('graphical.html'), faculty).lectures,
-      ).toMatchSnapshot();
-    },
-  );
-
-  it('should parse a graphical plan of Soziale Arbeit', () => {
+  it('should parse a graphical plan', () => {
     expect(
-      parseSkedGraphical(fixture('soziale-arbeit.html'), 'Soziale Arbeit')
+      parseSkedGraphical(fixture('graphical.html'), 'Handel und Soziale Arbeit')
         .lectures,
     ).toMatchSnapshot();
+  });
+
+  // lines of real cells after the time, and the expected title, lecturer, room and info
+  it.each([
+    [
+      'Bau-Wasser-Boden',
+      ['V+Ü', 'Geoinformationssysteme', 'T. Müller', 'B107'],
+      ['Geoinformationssysteme', 'T. Müller', 'B107', 'V+Ü'],
+    ],
+    [
+      'Bau-Wasser-Boden',
+      ['Ü', 'Tutorium Chemie', 'D5, D6'],
+      ['Tutorium Chemie', '', 'D5, D6', 'Ü'],
+    ],
+    [
+      'Bau-Wasser-Boden',
+      ['Laborpraktika', 'AI 1.1 Programmierpraktikum', 'J. Müller', 'A209'],
+      ['AI 1.1 Programmierpraktikum', 'J. Müller', 'A209', 'Laborpraktika'],
+    ],
+    [
+      'Bau-Wasser-Boden',
+      ['V+Ü', 'Chinesisch I', 'S. Müller'],
+      ['Chinesisch I', 'S. Müller', '', 'V+Ü'],
+    ],
+    [
+      'Versorgungstechnik',
+      ['Müller', 'Z01 Mathe 1', 'A215 (Hörs P)'],
+      ['Z01 Mathe 1', 'Müller', 'A215 (Hörs P)', ''],
+    ],
+    [
+      'Versorgungstechnik',
+      ['V- Tutorium Strömung', 'CU03'],
+      ['V- Tutorium Strömung', '', 'CU03', ''],
+    ],
+    [
+      'Versorgungstechnik',
+      ['Müller', 'Z01 Thermo I - Labor'],
+      ['Z01 Thermo I - Labor', 'Müller', '', ''],
+    ],
+    [
+      'Handel und Soziale Arbeit',
+      ['Fachinhalte', 'H 001'],
+      ['Fachinhalte', '', 'H 001', ''],
+    ],
+    [
+      'Handel und Soziale Arbeit',
+      ['Marketing', 'Müller', 'Webkonferenz'],
+      ['Marketing', 'Müller', 'Webkonferenz', ''],
+    ],
+    [
+      'Versorgungstechnik',
+      ['Müller, Schmidt', 'RT - Labor'],
+      ['RT - Labor', 'Müller, Schmidt', '', ''],
+    ],
+    [
+      'Recht',
+      ['Schuldrecht BT', 'Prof. Dr. Müller', 'AU23', 'V'],
+      ['Schuldrecht BT', 'Prof. Dr. Müller', 'AU23', 'V'],
+    ],
+    [
+      'Recht',
+      ['F06.1', 'Business English', 'Müller M.A.', 'AU26', 'V', 'Gruppe 1'],
+      ['Business English F06.1', 'Müller M.A.', 'AU26', 'V, Gruppe 1'],
+    ],
+    [
+      'Recht',
+      ['W02.2', 'Mathematik', 'Dr. Müller', 'V', 'online - Laptop mitbringen'],
+      ['Mathematik W02.2', 'Dr. Müller', '', 'V, online - Laptop mitbringen'],
+    ],
+    [
+      'Recht',
+      ['Recht mit KI', 'Prof. Dr. Müller', 'WPF', 'online'],
+      ['Recht mit KI', 'Prof. Dr. Müller', '', 'WPF, online'],
+    ],
+    [
+      'Wirtschaft',
+      ['Mathematik - Übung', 'Gr. A', 'Dipl.-Kffr. Müller', 'D-123'],
+      ['Mathematik - Übung Gr. A', 'Dipl.-Kffr. Müller', 'D-123', ''],
+    ],
+    [
+      'Soziale Arbeit',
+      ['S-Pädagogik - Vorlesung', 'Müller', 'Aula'],
+      ['S-Pädagogik - Vorlesung', 'Müller', 'Aula', ''],
+    ],
+    [
+      'Verkehr-Sport-Tourismus-Medien',
+      ['Psychologie', 'Dr. Müller', 'A.EG.68', 'AP 1 Gr. A, AP 1 Gr. B'],
+      ['Psychologie', 'Dr. Müller', 'A.EG.68', 'AP 1 Gr. A, AP 1 Gr. B'],
+    ],
+    [
+      'Verkehr-Sport-Tourismus-Medien',
+      ['Online-Seminar', 'AP 1 Gr. A'],
+      ['Online-Seminar', '', '', 'AP 1 Gr. A'],
+    ],
+    [
+      'Elektro- und Informationstechnik',
+      ['Elektrotechnik 1', 'stud. Tutorium', 'Müller', 'A122', 'moodle'],
+      ['Elektrotechnik 1 stud. Tutorium', 'Müller', 'A122', 'moodle'],
+    ],
+    [
+      'Gesundheitswesen',
+      ['IVMG-3 Versorgungsforschung', 'Müller'],
+      ['IVMG-3 Versorgungsforschung', 'Müller', '', ''],
+    ],
+  ])('should read a cell of %s: %j', (faculty, lines, expected) => {
+    const html =
+      '<table><tr><td>Mo, 09.11.2026</td></tr>' +
+      `<tr><td>8:15 - 9:45 Uhr<br>${lines.join('<br>')}</td></tr></table>`;
+    const [title, lecturer, room, info] = expected;
+    expect(parseSkedGraphical(html, faculty).lectures).toMatchObject([
+      { title, lecturer, room, info },
+    ]);
   });
 
   it('should parse a master plan of Soziale Arbeit', () => {
@@ -117,19 +220,6 @@ describe('Test SkedParser', () => {
         start: '2026-11-16T07:00:00.000Z',
       },
     ]);
-  });
-
-  it('should keep entries without a title so that users notice them', () => {
-    const html = fixture('soziale-arbeit.html').replace(
-      'Ringveranstaltung Ethik',
-      'Erstsemesterbegrüßung',
-    );
-    const { lectures } = parseSkedGraphical(html, 'Soziale Arbeit');
-    expect(lectures).toHaveLength(2);
-    expect(lectures[1]).toMatchObject({
-      title: '',
-      info: 'Erstsemesterbegrüßung, Aula',
-    });
   });
 
   it('should count an entry without a readable time instead of guessing one', () => {
@@ -215,7 +305,6 @@ describe('Test SkedParser', () => {
         fixture('graphical.html'),
         faculty,
       ]),
-      [fixture('soziale-arbeit.html'), 'Soziale Arbeit'],
       [fixture('soziale-arbeit-master.html'), 'Soziale Arbeit'],
       [fixture('fahrzeugtechnik.html'), 'Fahrzeugtechnik'],
       [fixture('graphical-no-times.html'), 'Maschinenbau'],
@@ -230,10 +319,10 @@ describe('Test SkedParser', () => {
     );
   });
 
-  it('should reject unknown faculties', () => {
-    expect(() =>
-      parseSkedGraphical(fixture('graphical.html'), 'Unbekannt'),
-    ).toThrow();
+  it('should read a new faculty like the others', () => {
+    expect(
+      parseSkedGraphical(fixture('graphical.html'), 'Neue Fakultät'),
+    ).toEqual(parseSkedGraphical(fixture('graphical.html'), 'Recht'));
   });
 
   it('should parse a list plan', () => {

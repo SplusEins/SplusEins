@@ -3,6 +3,7 @@ import * as CSV from 'csv-string';
 import dayjs from './dayjs';
 import type { ParsedLecture, ParseResult } from '../model/SplusModel';
 import parseTable, { type TableCell } from './parseTable';
+import { stripHtml } from './sanitize';
 
 type Fields = Pick<ParsedLecture, 'title' | 'lecturer' | 'room' | 'info'>;
 
@@ -17,6 +18,13 @@ interface Row extends Fields {
 /* e.g. "09.11.2026 8:15" or "9. November 2026 8:15" */
 const DATE_FORMATS = ['DD.MM.YYYY H:m', 'D. MMMM YYYY H:m'];
 const TIME_OF_DAY = /^\d?\d:\d\d$/;
+
+/* e.g. "A114", "D-202", "H 001", "A.EG.68", "6/148", "HS E", "Aula", "Online" or "Webkonferenz",
+   unlike groups like "DS 5" or module codes like "Z01 Mathe 1" */
+const ROOM =
+  /^(?![A-Z]\d\d\s)(?:[A-Z]{1,2}[-.]?\d|[A-Z][-. ][\w.]*\d\d|\d+\/|HS [A-Z]\b|(?:aula|online(?:termin)?|webkonferenz)$)/i;
+/* e.g. "V" for Vorlesung or "Ü" for Übung */
+const LECTURE_TYPE = /^(?:V|Ü|S|T|E|ET|WPF|V\+Ü)$/;
 
 /* columns of the list plans by their number of columns */
 const LIST_LAYOUTS: Partial<
@@ -126,107 +134,80 @@ export function parseSkedCSV(csvString: string): ParseResult {
   );
 }
 
-// eslint-disable-next-line complexity
-function readGraphicalCell(parts: string[], faculty: string): Row {
-  const part = (index: number) => parts[index] ?? '';
-  let { start, end } = splitTimes(part(0));
-  let lecturer = '';
-  let title: string;
-  let room = '';
-  let info = '';
+const isRoom = (line: string) => ROOM.test(stripHtml(line).trim());
 
-  // a cell with only a time and a title looks the same in every faculty
-  switch (parts.length < 3 ? 'time and title' : faculty) {
-    case 'time and title':
-      title = part(1);
-      break;
-    case 'Versorgungstechnik':
-      lecturer = part(1);
-      title = part(2);
-      room = part(3);
-      info = parts.slice(4).join(', ');
-      break;
-    case 'Recht':
-      lecturer = part(3);
-      title = `${part(2)} ${part(1)}`;
-      room = part(4);
-      info = parts.slice(5).join(', ');
-      break;
-    case 'Bau-Wasser-Boden':
-      lecturer = part(3);
-      title = part(2);
-      room = part(4);
-      info = part(1);
-      break;
-    case 'Handel und Soziale Arbeit':
-      title = part(1);
-      lecturer = part(2);
-      room = part(3);
-      info = parts.slice(4).join(', ');
-      break;
-    case 'Wirtschaft':
-      // Leider ohne Dozent / Raum, da die Zeilen in dieser Fakultät zu unterschiedlich genutzt werden
-      title = part(1);
-      break;
-    case 'Soziale Arbeit': {
-      if (!part(0).endsWith('Uhr') && part(1).endsWith('Uhr')) {
-        // master plans: title, time, room, lecturer
-        ({ start, end } = splitTimes(part(1)));
-        title = part(0);
-        room = part(2);
-        lecturer = part(3);
-        info = parts.slice(4).join(', ');
-        break;
-      }
-      const rest = part(0).endsWith('Uhr') ? parts.slice(1) : [...parts];
-      while (
-        rest[0] !== undefined &&
-        !rest[0].startsWith('S-') &&
-        !rest[0].startsWith('Ringveranstaltung')
-      ) {
-        info += `${rest.shift() ?? ''}, `;
-      }
-      title = rest.shift() ?? '';
-      if (rest.length >= 3) {
-        info += `${rest.shift() ?? ''}, `;
-        lecturer = rest.shift() ?? '';
-        room = rest.pop() ?? '';
-      }
-      info += rest.join(', ');
-      info = info.replace(/(, ?)+$/, '');
-      // some titles contain the lecturer
-      title = title.replace(` - ${lecturer}`, '').replace(` ${lecturer}`, '');
-      break;
-    }
-    case 'Fahrzeugtechnik': {
-      // room, start, end, lecturer, title, e.g. 'Moodle'
-      // room, lecturer and the last line may be missing
-      const fields = TIME_OF_DAY.test(part(0)) ? ['', ...parts] : [...parts];
-      [room = '', start = '', end = ''] = fields.splice(0, 3);
-      if (fields.length === 1) fields.unshift('');
-      [lecturer = '', title = ''] = fields;
-      break;
-    }
-    case 'Gesundheitswesen':
-    case 'Verkehr-Sport-Tourismus-Medien':
-    case 'Elektro- und Informationstechnik':
-    case 'Maschinenbau':
-      if (parts.length === 3) {
-        // some special handling for faculty E entries
-        title = part(1);
-        room = part(2);
-      } else {
-        lecturer = part(2);
-        title = part(1);
-        room = part(3);
-        info = parts.slice(4).join(', ');
-      }
-      break;
-    default:
-      console.log('No parser defined for faculty ' + faculty);
-      throw new Error('This faculty is not supported.');
+/**
+ * Read the lines of a cell after its time. The lecturer or the room are often missing,
+ * so the room is found by its content: lines after it are notes,
+ * of the lines before it the title comes first and the lecturer last.
+ * A lecture type like "V" also ends these fields.
+ */
+function readCell(lines: string[], faculty: string): Fields {
+  const typeIndex = lines.findIndex((line) => LECTURE_TYPE.test(line));
+  const fields = typeIndex === -1 ? lines : lines.slice(0, typeIndex);
+  const roomIndex = fields.findIndex(
+    (line, index) => index > 0 && isRoom(line),
+  );
+  // without a room or a lecture type only the first two lines are title and lecturer
+  const end =
+    roomIndex !== -1 ? roomIndex : typeIndex !== -1 ? fields.length : 2;
+  const named = fields.slice(0, end);
+  const notes = lines.slice(roomIndex === -1 ? end : roomIndex + 1);
+
+  const lecturerIndex =
+    named.length < 2
+      ? -1
+      : faculty === 'Versorgungstechnik'
+        ? 0
+        : named.length - 1;
+  const lecturer = named[lecturerIndex] ?? '';
+  const [first = '', ...rest] = named.filter((_, i) => i !== lecturerIndex);
+  // the module code of Recht stands above the title
+  const titles = faculty === 'Recht' ? [...rest, first] : [first, ...rest];
+  // names have no digits, unlike student groups such as "NaMo 3"
+  const isGroup = /\d/.test(lecturer);
+  return {
+    title: titles.filter(Boolean).join(' '),
+    lecturer: isGroup ? '' : lecturer,
+    room: fields[roomIndex] ?? '',
+    info: [...(isGroup ? [lecturer] : []), ...notes].join(', '),
+  };
+}
+
+function readGraphicalCell(parts: string[], faculty: string): Row {
+  const [first = '', ...lines] = parts;
+  if (faculty === 'Fahrzeugtechnik' && parts.length > 2) {
+    // room, start, end, lecturer, title and e.g. "Moodle", room and lecturer may be missing
+    const [room = '', start = '', end = '', ...rest] = TIME_OF_DAY.test(first)
+      ? ['', ...parts]
+      : parts;
+    const [lecturer = '', title = '', info = ''] =
+      rest.length === 1 ? ['', ...rest] : rest;
+    return { room, start, end, lecturer, title, info };
   }
-  return { start, end, title, lecturer, room, info };
+  if (
+    faculty === 'Soziale Arbeit' &&
+    !first.endsWith('Uhr') &&
+    lines[0]?.endsWith('Uhr')
+  ) {
+    // master plans: title, time, room, lecturer
+    const [time = '', room = '', lecturer = '', ...rest] = lines;
+    return {
+      ...splitTimes(time),
+      ...readCell([first, lecturer, room, ...rest].filter(Boolean), faculty),
+    };
+  }
+  if (faculty === 'Bau-Wasser-Boden' && lines.length > 1) {
+    // the first line is the lecture type, e.g. "V+Ü" or "Laborpraktika"
+    const [type = '', ...rest] = lines;
+    const cell = readCell(rest, faculty);
+    return {
+      ...splitTimes(first),
+      ...cell,
+      info: [type, cell.info].filter(Boolean).join(', '),
+    };
+  }
+  return { ...splitTimes(first), ...readCell(lines, faculty) };
 }
 
 /**
@@ -300,9 +281,8 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
         const parts = entry.split('<br>');
         // a short cell is a time and a title, or in Maschinenbau a footnote or holiday note
         if (
-          entry.startsWith('[') ||
-          (parts.length < 3 &&
-            (faculty === 'Maschinenbau' || !/\p{L}/u.test(parts[1] ?? '')))
+          parts.length < 3 &&
+          (faculty === 'Maschinenbau' || !/\p{L}/u.test(parts[1] ?? ''))
         ) {
           continue;
         }
