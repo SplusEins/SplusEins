@@ -59,7 +59,9 @@ import { mdiNewspaperRemove, mdiOpenInNew, mdiStar } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
 import { departmentLabel, recentNews } from '../lib/news';
+import { facultiesAt } from '../lib/locations';
 import { useSplusStore } from '../stores/splus';
+import { useUiStore } from '../stores/ui';
 import type { NewsElement } from '../types';
 import EmptyHint from './empty-hint.vue';
 
@@ -72,6 +74,7 @@ const props = defineProps<{
 }>();
 
 const splus = useSplusStore();
+const ui = useUiStore();
 
 const news = ref<NewsElement[]>([]);
 const loading = ref(true);
@@ -79,7 +82,10 @@ const isOwn = (department: string) =>
   splus.savedFaculties.some((name) => department === `Fakultät ${name}`);
 
 const items = computed(() =>
-  recentNews(news.value, props.count, splus.savedFaculties),
+  recentNews(news.value, props.count, [
+    ...splus.savedFaculties,
+    ...facultiesAt(ui.location),
+  ]),
 );
 
 onMounted(async () => {

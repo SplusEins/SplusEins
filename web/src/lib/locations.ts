@@ -20,3 +20,9 @@ export function locationOfFaculty(faculty: string): LocationKey | undefined {
   ];
   return locationByKey(short?.toLowerCase())?.key;
 }
+
+export function facultiesAt(location: LocationKey | null): string[] {
+  return Object.keys(LOCATION_OF_FACULTY).filter(
+    (faculty) => locationOfFaculty(faculty) === location,
+  );
+}
