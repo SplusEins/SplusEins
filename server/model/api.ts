@@ -117,17 +117,33 @@ export interface Lecture extends Event {
 }
 
 export interface BusDeparture {
-  /* ISO date */
+  /* ISO date, including the delay */
   date: string;
-  /* e.g. '420' */
+  /* minutes */
+  delay: number;
+  /* ISO date of the arrival at the destination */
+  arrival: string;
+  /* e.g. '420' or 'RE2' */
   line: string;
+  /* e.g. 'bus' or 'train' */
+  mode: string;
+  /* name of the destination */
+  to: string;
+  /* name of the stop if the ride starts at one nearby */
+  stop?: string;
+  /* name of the stop to get off if the ride ends at one nearby */
+  exitStop?: string;
+}
+
+/* departures from one stop to every destination */
+export interface BusStop {
+  name: string;
+  departures: BusDeparture[];
 }
 
 export interface BusDepartures {
-  departures: {
-    exerToFh: BusDeparture[];
-    fhToExer: BusDeparture[];
-  };
+  /* the campus first */
+  stops: BusStop[];
   /* timestamp in milliseconds */
   lastUpdated: number;
 }
