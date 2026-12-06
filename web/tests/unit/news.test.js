@@ -7,11 +7,11 @@ describe('news', () => {
   beforeEach(() => vi.setSystemTime(new Date('2026-11-19T12:00:00Z')));
   afterEach(() => vi.useRealTimers());
 
-  it('drops news older than two weeks and limits the count', () => {
+  it('drops news older than 30 days and limits the count', () => {
     const news = [
       { title: 'a', date: '2026-11-18T00:00:00.000Z' },
-      { title: 'b', date: '2026-11-10T00:00:00.000Z' },
-      { title: 'c', date: '2026-11-08T00:00:00.000Z' },
+      { title: 'b', date: '2026-11-01T00:00:00.000Z' },
+      { title: 'c', date: '2026-10-25T00:00:00.000Z' },
       { title: 'd', date: '2026-10-01T00:00:00.000Z' },
       { title: 'e' },
     ];
@@ -19,25 +19,36 @@ describe('news', () => {
     expect(titles(recentNews(news, 10))).toEqual(['a', 'b', 'c']);
   });
 
-  it('prefers up to three news of the departments, in date order', () => {
-    const news = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((title, i) => ({
+  it('shows general and own news, up to three own first', () => {
+    const news = [
+      ['a', []],
+      ['b', ['Fakultät Wirtschaft']],
+      ['c', ['Sprachenzentrum']],
+      ['d', ['Fakultät Informatik']],
+      ['e', ['Fakultät Recht']],
+      ['f', ['Fakultät Recht']],
+      ['g', ['Fakultät Recht']],
+      ['h', ['Fakultät Recht', 'Fakultät Wirtschaft']],
+    ].map(([title, departments], i) => ({
       title,
+      departments,
       date: `2026-11-${18 - i}T00:00:00.000Z`,
-      departments: 'cdefg'.includes(title) ? ['Fakultät Recht'] : [],
     }));
-    expect(titles(recentNews(news, 5, ['Fakultät Recht']))).toEqual([
-      'a',
-      'b',
-      'c',
-      'd',
-      'e',
-    ]);
-    expect(titles(recentNews(news, 4, ['Fakultät Recht']))).toEqual([
+    expect(titles(recentNews(news, 10, ['Recht']))).toEqual([
       'a',
       'c',
-      'd',
       'e',
+      'f',
+      'g',
+      'h',
     ]);
+    expect(titles(recentNews(news, 4, ['Recht']))).toEqual([
+      'a',
+      'e',
+      'f',
+      'g',
+    ]);
+    expect(titles(recentNews(news, 10))).toEqual(['a', 'c']);
   });
 
   it('shortens department names', () => {

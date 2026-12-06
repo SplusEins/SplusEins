@@ -49,7 +49,7 @@ describe('Test NewsApi', () => {
       ({ departments }) => departments,
     );
     expect(departments).toContainEqual(['Marketing und Kommunikation']);
-    expect(departments).toContainEqual([]);
+    expect(departments).toContainEqual(['Ostfalia']);
   });
 
   it('should resolve relative Ostfalia links without leading slash', async () => {
