@@ -44,6 +44,11 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the replacement is still experimental
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition;
+    if (to.path !== from.path) return { top: 0 };
+  },
 });
 
 export function setPageTitle(title?: string) {
