@@ -8,6 +8,7 @@
     class="px-0 py-2 pa-md-3 position-relative"
     :class="{ 'bg-surface': mobile }"
   >
+    <plan-save-bar />
     <v-toolbar flat density="compact" color="transparent" class="mb-2">
       <v-btn
         v-tooltip:bottom="'Vorherige Woche'"
@@ -123,7 +124,7 @@
         <div class="text-body-medium text-medium-emphasis mt-2">
           Prüfe im Zweifel den
           <a
-            :href="timetablePath ?? 'https://stundenplan.ostfalia.de/'"
+            :href="original ?? 'https://stundenplan.ostfalia.de/'"
             class="text-medium-emphasis"
             target="_blank"
             rel="nofollow noopener"
@@ -152,8 +153,8 @@
     >
       {{ skippedText }}
       <a
-        v-if="timetablePath"
-        :href="timetablePath"
+        v-if="original"
+        :href="original"
         target="_blank"
         rel="nofollow noopener"
       >
@@ -161,8 +162,8 @@
       </a>
     </div>
     <a
-      v-else-if="timetablePath"
-      :href="timetablePath"
+      v-else-if="original"
+      :href="original"
       class="pt-1 d-flex justify-end text-body-small text-medium-emphasis"
       target="_blank"
       rel="nofollow noopener"
@@ -184,9 +185,9 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useSplusStore } from '../stores/splus';
-import { isCustomTimetable } from '../lib/util';
 import type { CalendarEvent } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
+import PlanSaveBar from './plan-save-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 
 const splus = useSplusStore();
@@ -197,6 +198,14 @@ const weekTransition = ref('slide-x-reverse-transition');
 watch(week, (now, before) => {
   weekTransition.value =
     now > before ? 'slide-x-reverse-transition' : 'slide-x-transition';
+});
+
+/* sked page of a plan from one timetable */
+const original = computed(() => {
+  const [source, ...others] = schedule.value?.sources ?? [];
+  return source && others.length === 0
+    ? splus.getTimetableById(source.id)?.timetablePath
+    : undefined;
 });
 
 const calendarEndDate = computed(() =>
@@ -220,10 +229,6 @@ const skippedText = computed(() =>
   splus.skippedEntries === 1
     ? '1 Eintrag konnte nicht gelesen werden.'
     : `${splus.skippedEntries} Einträge konnten nicht gelesen werden.`,
-);
-
-const timetablePath = computed(() =>
-  isCustomTimetable(schedule.value) ? undefined : schedule.value?.timetablePath,
 );
 
 onMounted(() => splus.showWeek(splus.week));

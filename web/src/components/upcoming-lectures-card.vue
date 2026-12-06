@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title>Als Nächstes</v-card-title>
 
-    <template v-if="!splus.hasSubscribableTimetables">
+    <template v-if="!splus.hasPlans">
       <v-card-text class="pb-0">
         Such deinen Stundenplan und merke ihn dir mit
         <v-icon :icon="mdiHeartOutline" size="small" aria-label="Herz" />, dann
@@ -70,6 +70,9 @@
                   <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
                   {{ event.location }}
                 </v-list-item-subtitle>
+                <v-list-item-subtitle v-if="event.origin">
+                  {{ event.origin }}
+                </v-list-item-subtitle>
               </div>
             </div>
           </v-list-item>
@@ -79,10 +82,7 @@
 
     <calendar-event-popover v-model="selectedOpen" :event="selected" />
 
-    <v-card-actions
-      v-if="mobile && splus.hasSubscribableTimetables"
-      class="flex-wrap ga-2 px-4"
-    >
+    <v-card-actions v-if="mobile && splus.hasPlans" class="flex-wrap ga-2 px-4">
       <v-btn
         v-for="plan in plans"
         :key="plan.name"
@@ -113,7 +113,8 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { planColor, useSplusStore } from '../stores/splus';
-import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
+import { relativeDay, timetableDisplayName } from '../lib/util';
+import { planLink, timetablesOf } from '../lib/plans';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
@@ -135,9 +136,8 @@ function showEvent(event: AgendaEvent) {
   selectedOpen.value = true;
 }
 const plans = computed(() =>
-  splus.subscribableTimetables.map((timetable, i) => ({
-    ...timetablePlan(timetable),
-    name: timetableDisplayName(timetable, CHIP_LABEL_LENGTH),
+  splus.plans.map((plan, i) => ({
+    ...planLink(plan, CHIP_LABEL_LENGTH),
     color: planColor(i),
   })),
 );
@@ -153,6 +153,11 @@ const events = computed(() => {
       return {
         ...event,
         agendaEvent: event,
+        // the timetables the event is in, unless the plan is just that one
+        origin: timetablesOf(event.sources)
+          .map((timetable) => timetableDisplayName(timetable))
+          .filter((name) => name !== event.plan.name)
+          .join(', '),
         key: `${event.name}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
@@ -173,11 +178,11 @@ const events = computed(() => {
 });
 
 async function load() {
-  if (!splus.hasSubscribableTimetables) return;
+  if (!splus.hasPlans) return;
   loading.value = splus.agendaEvents.length === 0;
   await splus.loadAgendaEvents();
   loading.value = false;
 }
 onMounted(load);
-watch(() => splus.subscribableTimetables, load);
+watch(() => splus.plans, load);
 </script>

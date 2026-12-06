@@ -1,19 +1,19 @@
 <template>
-  <div class="d-flex align-center">
+  <div v-if="currentSchedule" class="d-flex align-center">
     <responsive-icon-button
-      v-if="regularSchedule"
+      v-if="rememberable"
       :breakpoint="lgAndUp"
       :icon="isFavorite ? mdiHeart : mdiHeartOutline"
       :text="isFavorite ? 'Gemerkt' : 'Merken'"
       :color="isFavorite ? 'primary' : undefined"
       aria-label="Merken"
       :aria-pressed="isFavorite"
-      @click="splus.toggleFavoriteSchedule(regularSchedule)"
+      @click="toggleRemembered()"
     />
     <responsive-icon-button
       :breakpoint="lgAndUp"
       :icon="mdiPencilOutline"
-      :text="isCustomSchedule ? 'Bearbeiten' : 'Kurse auswählen'"
+      :text="currentSchedule.name ? 'Bearbeiten' : 'Kurse auswählen'"
       color="primary"
       variant="flat"
       @click="editTimetableDialogOpen = true"
@@ -37,7 +37,7 @@
           @click="subscribeSheetOpen = true"
         />
         <v-list-item
-          v-if="isCustomSchedule"
+          v-if="deletable"
           :prepend-icon="mdiDeleteOutline"
           title="Löschen"
           @click="deleteTimetableDialogOpen = true"
@@ -54,7 +54,7 @@
         @click="share()"
       />
       <responsive-icon-button
-        v-if="isCustomSchedule"
+        v-if="deletable"
         :breakpoint="xlAndUp"
         :icon="mdiDeleteOutline"
         text="Löschen"
@@ -71,8 +71,7 @@
         </template>
         <v-card>
           <calendar-subscribe-list
-            :timetable-ids="timetableIds"
-            :title-ids="titleIds"
+            :sources="sourcesToString(currentSchedule.sources)"
             @copy="copyLink"
           />
         </v-card>
@@ -80,14 +79,14 @@
     </template>
 
     <custom-timetable-delete-dialog
-      v-if="customSchedule"
+      v-if="deletable"
       v-model="deleteTimetableDialogOpen"
-      :custom-schedule="customSchedule"
+      :plan="currentSchedule"
       @on-delete="routeToRoot()"
     />
     <custom-timetable-dialog
       v-model="editTimetableDialogOpen"
-      :custom-schedule="currentAsCustomSchedule"
+      :plan="currentSchedule"
     />
     <v-snackbar v-model="linkCopied" :timeout="3000">
       Link in die Zwischenablage kopiert
@@ -95,8 +94,7 @@
     <v-bottom-sheet v-if="isMobile" v-model="subscribeSheetOpen" inset>
       <calendar-subscribe-list
         class="rounded-t-xl"
-        :timetable-ids="timetableIds"
-        :title-ids="titleIds"
+        :sources="sourcesToString(currentSchedule.sources)"
         subheader="Kalender abonnieren"
         @done="subscribeSheetOpen = false"
         @copy="copyFromSheet"
@@ -121,7 +119,7 @@ import {
 } from '@mdi/js';
 import { useSplusStore } from '../stores/splus';
 import { useAppStore } from '../stores/app';
-import { isCustomTimetable } from '../lib/util';
+import { sourcesToString } from '../lib/plans';
 import CalendarSubscribeList from './calendar-subscribe-list.vue';
 import ResponsiveIconButton from './responsive-icon-button.vue';
 import CustomTimetableDeleteDialog from './custom-timetable-delete-dialog.vue';
@@ -129,14 +127,7 @@ import CustomTimetableDialog from './custom-timetable-dialog.vue';
 
 const router = useRouter();
 const splus = useSplusStore();
-const { schedule: currentSchedule, isCustomTimetable: isCustomSchedule } =
-  storeToRefs(splus);
-const customSchedule = computed(() =>
-  isCustomTimetable(currentSchedule.value) ? currentSchedule.value : undefined,
-);
-const regularSchedule = computed(() =>
-  isCustomTimetable(currentSchedule.value) ? undefined : currentSchedule.value,
-);
+const { schedule: currentSchedule, savedSchedule } = storeToRefs(splus);
 const { mobile: isMobile, lgAndUp, xlAndUp } = useDisplay();
 
 const editTimetableDialogOpen = ref(false);
@@ -144,26 +135,19 @@ const subscribeSheetOpen = ref(false);
 const deleteTimetableDialogOpen = ref(false);
 const linkCopied = ref(false);
 
+/* the single timetable of a plan without name, which the heart saves */
+const rememberable = computed(() => {
+  const [source, ...others] = currentSchedule.value?.sources ?? [];
+  return currentSchedule.value?.name || others.length > 0 ? undefined : source;
+});
 const isFavorite = computed(
-  () =>
-    !!regularSchedule.value && splus.isFavoriteSchedule(regularSchedule.value),
+  () => !!rememberable.value && splus.isRemembered(rememberable.value.id),
 );
-const timetableIds = computed(
-  () =>
-    customSchedule.value?.id ??
-    (regularSchedule.value ? [regularSchedule.value.id] : []),
-);
-const titleIds = computed(() => customSchedule.value?.whitelist ?? []);
-const currentAsCustomSchedule = computed(
-  () =>
-    customSchedule.value ??
-    // new custom schedule with the regular as its base
-    (regularSchedule.value && {
-      label: '',
-      id: [regularSchedule.value.id],
-      whitelist: [],
-    }),
-);
+const deletable = computed(() => !!savedSchedule.value?.name);
+
+function toggleRemembered() {
+  if (rememberable.value) splus.toggleRemembered(rememberable.value);
+}
 
 function routeToRoot() {
   void router.replace('/');

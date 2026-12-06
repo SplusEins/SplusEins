@@ -4,24 +4,26 @@ import dayjs from '../lib/dayjs';
 import { ApiError, apiGet } from '../lib/api';
 import TIMETABLES from '../assets/timetables.json';
 import { useAppStore } from './app';
+import { uniq } from '../lib/util';
 import {
-  isCustomTimetable,
-  timetablePlan,
-  timetableDisplayName,
-  truncateText,
-  uniq,
-} from '../lib/util';
+  TIMETABLES_BY_ID,
+  parseSources,
+  planDisplayName,
+  planKey,
+  planLink,
+  sourcesToString,
+  withCourse,
+} from '../lib/plans';
+import type { Plan, Source } from '../lib/plans';
 import type { Dayjs } from 'dayjs';
 import type { LocationQuery, RouteParams } from 'vue-router';
 import type {
   AgendaEvent,
-  AnyTimetable,
   CalendarEvent,
-  CustomTimetable,
   Event,
   Lecture,
-  Schedule,
-  Timetable,
+  PlanEvents,
+  TimetableEntry,
 } from '../types';
 
 // 20 evenly spread hues, the first ten are 36° apart
@@ -48,15 +50,12 @@ const COURSE_COLORS = [
   '#0A7E84',
 ];
 
-// agenda and its plan chips colour by plan
+// colours courses in the week view, and plans in the agenda and its chips
 export function planColor(index: number): string {
   return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
-function toCalendarEvent(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): CalendarEvent {
+function toCalendarEvent(event: Event): CalendarEvent {
   return {
     id: event.id,
     name: event.title,
@@ -66,22 +65,11 @@ function toCalendarEvent(
     rooms: event.rooms,
     lecturer: event.meta.organiserName,
     info: event.meta.description,
-    courseColor: courseColor(event, timetable),
+    sources: event.sources,
+    // grey for responses cached before the API sent colorIndex
+    courseColor:
+      event.colorIndex === undefined ? '#616161' : planColor(event.colorIndex),
   };
-}
-
-function courseColor(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): string {
-  // custom plans combine several plans, whose indexes would collide
-  const whitelist = isCustomTimetable(timetable) ? timetable.whitelist : [];
-  const index = whitelist.length
-    ? whitelist.indexOf(event.id)
-    : event.colorIndex;
-  // grey for responses cached before the API sent colorIndex
-  if (index === undefined) return '#616161';
-  return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
 const formatDayjs = (date: Dayjs) => {
@@ -97,48 +85,24 @@ function defaultWeek() {
   }
 }
 
-/**
- * Key of a saved timetable which stays the same while the app is updated.
- */
-export function subscriptionKey(timetable: AnyTimetable): string {
-  return isCustomTimetable(timetable)
-    ? `custom:${timetable.label}`
-    : timetable.id;
-}
-
 /* the first of the days, e.g. '2026-09-21', which is not before `from` */
 const firstDayFrom = (days: string[], from: Dayjs) =>
   days.filter((day) => !dayjs(day).isBefore(from, 'day')).sort()[0];
 
 /**
- * @returns the events of the given timetable and weeks, the day of the first
+ * @returns the events of the plan in the given weeks, the day of the first
  *   lecture of each week of the semester with lectures, e.g. ['2026-09-21'],
  *   and the number of entries the server could not read
  */
 export async function loadEvents(
-  timetable: AnyTimetable,
+  plan: Plan,
   weeks: number | string,
   signal?: AbortSignal,
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
-  let data;
-  if (isCustomTimetable(timetable)) {
-    const ids = timetable.id.join(',');
-    const whitelist = timetable.whitelist.join(',');
-    data = await apiGet<Timetable>(
-      `/api/splus/${ids}/${weeks}/${whitelist}/${encodeURIComponent(timetable.label)}`,
-      signal,
-    );
-  } else {
-    data = await apiGet<Timetable>(
-      `/api/splus/${timetable.id}/${weeks}`,
-      signal,
-    );
-  }
-
+): Promise<PlanEvents> {
+  const data = await apiGet<PlanEvents>(
+    `/api/splus/${sourcesToString(plan.sources)}/${weeks}`,
+    signal,
+  );
   return {
     events: data?.events ?? [],
     weeksWithLectures: data?.weeksWithLectures ?? [],
@@ -151,40 +115,22 @@ export async function loadEvents(
  * Return all unique lectures for the given timetable.
  */
 export async function loadUniqueLectures(
-  timetable: Schedule,
+  timetable: TimetableEntry,
 ): Promise<Lecture[]> {
   return (await apiGet<Lecture[]>(`/api/splus/${timetable.id}/lectures`)) ?? [];
 }
 
-/* all timetables of the Ostfalia, they do not change while the app runs */
-const SCHEDULES: Schedule[] = TIMETABLES.map((timetable) => ({
-  ...timetable,
-  route: {
-    name: 'plan-timetable',
-    params: { timetable: timetable.id },
-  },
-}));
-const SCHEDULES_BY_ID = new Map(
-  SCHEDULES.map((schedule) => [schedule.id, schedule]),
-);
 // every timetable id ends with its semester, e.g. '_ws26'
 const semesterOf = (id: string) => /_[^_]+$/.exec(id)?.[0];
 // all timetables share the term of the last sked_parser run
 export const CURRENT_TERM = TIMETABLES[0]?.id.slice(-4).toUpperCase();
-const CURRENT_SEMESTERS = new Set(SCHEDULES.map(({ id }) => semesterOf(id)));
+const CURRENT_SEMESTERS = new Set(TIMETABLES.map(({ id }) => semesterOf(id)));
 
 // e.g. " informatik se 3", so " se" matches the start of a word
 const searchText = (text: unknown) =>
   ` ${String(text)
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ')}`;
-
-/* the values of a query parameter, which may be given several times */
-function strings(value: LocationQuery[string] | undefined): string[] {
-  return ([] as (string | null)[])
-    .concat(value || [])
-    .filter((item) => item !== null);
-}
 
 /* the running requests, a newer one aborts them */
 let weekRequest: AbortController | undefined;
@@ -193,32 +139,14 @@ let agendaRequest: AbortController | undefined;
 export const useSplusStore = defineStore('splus', {
   state: () => ({
     /**
-     * Current timetable, either one of TIMETABLES or customTimetable.
+     * Plan of the page, described by its URL: { name?, sources }
      */
-    schedule: undefined as AnyTimetable | undefined,
+    schedule: undefined as Plan | undefined,
     /**
-     * Map of created or visited custom timetables.
-     * Key: label
-     *
-     * Values: custom timetable like this:
-     * { ...timetable, label, whitelist: [ titleId ] }
-     *
-     * where
-     * timetable: Base timetable.
-     * label: Custom name.
-     * filters: Whitelist array of keys.
-     */
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Pinia infers the state type from it
-    customSchedules: {} as Record<string, CustomTimetable>,
-    /**
-     * Ids of the favorite timetables. Only ids are saved, so that labels
+     * Saved plans, see lib/plans.ts. Only ids are saved, so that labels
      * stay current and timetables of past semesters can be dropped.
      */
-    favoriteIds: [] as string[],
-    /**
-     * subscriptionKey of the timetable shown on the start page
-     */
-    subscribedKey: null as string | null,
+    plans: [] as Plan[],
     /**
      * Events
      */
@@ -240,7 +168,7 @@ export const useSplusStore = defineStore('splus', {
      */
     skippedEntries: 0,
     /**
-     * Events of all favorite and custom timetables for this and next week
+     * Events of all saved plans for this and next week
      */
     agendaEvents: [] as AgendaEvent[],
     /* whether a plan of the agenda could not be loaded */
@@ -266,16 +194,14 @@ export const useSplusStore = defineStore('splus', {
      * @see https://clickermonkey.github.io/dayspan/docs/interfaces/eventinput.html
      */
     getCalendarEvents: (state) => {
-      return state.events.map((event) =>
-        toCalendarEvent(event, state.schedule),
-      );
+      return state.events.map(toCalendarEvent);
     },
     /**
      * Group the timetables: { 'faculty degree': { semester: timetables } }
      */
     getTimetablesAsTree: () => {
-      const tree: Record<string, Record<string, Schedule[]>> = {};
-      SCHEDULES.forEach((timetable) => {
+      const tree: Record<string, Record<string, TimetableEntry[]>> = {};
+      TIMETABLES.forEach((timetable) => {
         const semesters = (tree[`${timetable.faculty} ${timetable.degree}`] ??=
           {});
         (semesters[timetable.semester] ??= []).push(timetable);
@@ -298,160 +224,105 @@ export const useSplusStore = defineStore('splus', {
         const words = searchText(text);
         return (word: string) => words.includes(` ${word}`);
       };
-      const inLabel = ({ label }: Schedule) =>
+      const inLabel = ({ label }: TimetableEntry) =>
         Number(queryWords.some(matches(label)));
-      return SCHEDULES.filter(({ label, faculty, degree, semester }) =>
+      return TIMETABLES.filter(({ label, faculty, degree, semester }) =>
         queryWords.every(matches(`${label} ${faculty} ${degree} ${semester}`)),
       ).sort((a, b) => inLabel(b) - inLabel(a));
     },
     timetableIds: () => {
-      return SCHEDULES.map(({ id }) => id);
+      return TIMETABLES.map(({ id }) => id);
     },
     getTimetableById: () => (timetableId: string) => {
-      return SCHEDULES_BY_ID.get(timetableId);
+      return TIMETABLES_BY_ID.get(timetableId);
     },
-    favoriteSchedules: (state) => {
-      return state.favoriteIds
-        .map((id) => SCHEDULES_BY_ID.get(id))
-        .filter((schedule) => schedule !== undefined);
-    },
-    customTimetableLabels: (state) => {
-      return Object.keys(state.customSchedules);
-    },
-    isCustomTimetable: (state) => {
-      return isCustomTimetable(state.schedule);
-    },
-    // pass maxLabelLength to truncate for space-constrained UI (see timetableDisplayName)
+    // pass maxLength to truncate for space-constrained UI
     scheduleDisplayName:
       (state) =>
-      (maxLabelLength = Infinity) => {
-        if (!state.schedule) return '';
-        return isCustomTimetable(state.schedule)
-          ? truncateText(state.schedule.label, maxLabelLength)
-          : timetableDisplayName(state.schedule, maxLabelLength);
-      },
-    subscribableTimetables(): AnyTimetable[] {
-      return [
-        ...Object.values(this.customSchedules),
-        ...this.favoriteSchedules,
-      ];
+      (maxLength = Infinity) =>
+        state.schedule ? planDisplayName(state.schedule, maxLength) : '',
+    planByKey: (state) => (key: string) =>
+      state.plans.find((plan) => planKey(plan) === key),
+    /* the saved plan with the key of the open one */
+    savedSchedule(): Plan | undefined {
+      return this.schedule && this.planByKey(planKey(this.schedule));
     },
-    // {} if there is none
-    subscribedTimetable(): AnyTimetable | Record<string, never> {
-      return (
-        this.subscribableTimetables.find(
-          (timetable) => subscriptionKey(timetable) === this.subscribedKey,
-        ) ??
-        this.subscribableTimetables[0] ??
-        {}
+    /**
+     * 'changed' if the open plan differs from the saved one with its key,
+     * 'unsaved' if it has a name or selected courses and is not saved
+     */
+    unsavedState(): 'changed' | 'unsaved' | undefined {
+      if (!this.schedule) return undefined;
+      const { name, sources } = this.schedule;
+      if (!this.savedSchedule) {
+        const selected =
+          sources.length === 1 && (sources[0]?.except ?? sources[0]?.only);
+        return name || selected ? 'unsaved' : undefined;
+      }
+      return sourcesToString(this.savedSchedule.sources) ===
+        sourcesToString(sources)
+        ? undefined
+        : 'changed';
+    },
+    /* faculties of the saved plans */
+    savedFaculties: (state): string[] => {
+      const ids = state.plans.flatMap(({ sources }) =>
+        sources.map(({ id }) => id),
       );
-    },
-    /* faculties of the favorite and custom timetables */
-    savedFaculties(): string[] {
-      const ids = this.subscribableTimetables.flatMap(({ id }) => id);
-      return uniq(ids.map((id) => SCHEDULES_BY_ID.get(id)?.faculty)).filter(
+      return uniq(ids.map((id) => TIMETABLES_BY_ID.get(id)?.faculty)).filter(
         (faculty) => faculty !== undefined,
       );
     },
-    isFavoriteSchedule: (state) => (timetable: Schedule) =>
-      state.favoriteIds.includes(timetable.id),
-    hasSubscribableTimetables(): boolean {
-      return this.subscribableTimetables.length > 0;
-    },
+    /* whether the timetable is saved as a plan without name */
+    isRemembered: (state) => (id: string) =>
+      state.plans.some((plan) => !plan.name && plan.sources[0]?.id === id),
+    hasPlans: (state) => state.plans.length > 0,
   },
   actions: {
-    addCustomSchedule(customTimetable: CustomTimetable) {
-      const label = customTimetable.label;
-      // never overwrite a stored timetable with the same name
-      if (label in this.customSchedules) return;
-
-      this.customSchedules[label] = customTimetable;
-      this.subscribedKey ??= subscriptionKey(customTimetable);
-    },
-    deleteCustomSchedule(customTimetable: CustomTimetable) {
-      delete this.customSchedules[customTimetable.label];
-      this.unsubscribe(customTimetable);
-    },
     /**
-     * Store an edited custom timetable, which stays subscribed if it was before.
+     * Save the plan in place of the one with oldKey, or of the one with the
+     * same key.
      */
-    replaceCustomSchedule(
-      oldTimetable: CustomTimetable,
-      newTimetable: CustomTimetable,
-    ) {
-      const wasSubscribed =
-        this.subscribedKey === subscriptionKey(oldTimetable);
-      delete this.customSchedules[oldTimetable.label];
-      this.customSchedules[newTimetable.label] = newTimetable;
-      if (wasSubscribed) this.subscribedKey = subscriptionKey(newTimetable);
+    savePlan(oldKey: string | undefined, plan: Plan) {
+      const keys = [oldKey, planKey(plan)];
+      const index = this.plans.findIndex((p) => keys.includes(planKey(p)));
+      this.plans = this.plans.filter((p) => !keys.includes(planKey(p)));
+      this.plans.splice(index < 0 ? this.plans.length : index, 0, plan);
     },
-    addCourseToCustomSchedule(
-      label: string,
-      timetableId: string,
-      courseId: string,
-    ) {
-      const old = this.customSchedules[label];
-      if (!old) return;
-      this.replaceCustomSchedule(old, {
-        ...old,
-        id: uniq([...old.id, timetableId]),
-        whitelist: [...old.whitelist, courseId],
-      });
+    deletePlan(key: string) {
+      this.plans = this.plans.filter((plan) => planKey(plan) !== key);
     },
-    removeCourseFromCustomSchedule(label: string, courseId: string) {
-      const old = this.customSchedules[label];
-      if (!old) return undefined;
-      const updated = {
-        ...old,
-        whitelist: old.whitelist.filter((id) => id !== courseId),
-      };
-      this.replaceCustomSchedule(old, updated);
-      return updated;
-    },
-    addFavoriteSchedule(favoriteTimetable: Schedule) {
-      if (this.favoriteIds.includes(favoriteTimetable.id)) return;
-      this.favoriteIds.push(favoriteTimetable.id);
-      this.subscribedKey ??= subscriptionKey(favoriteTimetable);
-    },
-    toggleFavoriteSchedule(timetable: Schedule) {
-      if (this.isFavoriteSchedule(timetable)) {
-        this.removeFavoriteSchedule(timetable);
+    /* remember the timetable, or forget it */
+    toggleRemembered(source: Source) {
+      if (this.isRemembered(source.id)) {
+        this.deletePlan(source.id);
       } else {
-        this.addFavoriteSchedule(timetable);
+        this.savePlan(undefined, { sources: [source] });
       }
     },
-    removeFavoriteSchedule(favoriteTimetable: Schedule) {
-      this.favoriteIds = this.favoriteIds.filter(
-        (id) => id !== favoriteTimetable.id,
-      );
-      this.unsubscribe(favoriteTimetable);
+    addCourse(key: string, sourceId: string, courseId: string) {
+      const plan = this.planByKey(key);
+      if (!plan) return;
+      this.savePlan(key, withCourse(plan, sourceId, courseId));
     },
     /**
-     * If the removed timetable was subscribed, show the first saved one instead.
-     */
-    unsubscribe(removedTimetable: AnyTimetable) {
-      if (this.subscribedKey !== subscriptionKey(removedTimetable)) return;
-      const first = this.subscribableTimetables[0];
-      this.subscribedKey = first ? subscriptionKey(first) : null;
-    },
-    /**
-     * Forget saved timetables of past semesters and broken ones. Unknown
+     * Forget timetables of past semesters and broken plans. Unknown
      * timetables of the current semester are kept, as they may come back
      * with the next update of timetables.json.
      */
     forgetPastSemesters() {
-      const keep = (id: string) =>
-        SCHEDULES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id));
-      this.favoriteIds = this.favoriteIds.filter(keep);
-      this.customSchedules = Object.fromEntries(
-        // saved data may be broken, so do not trust the types here
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        Object.entries(this.customSchedules ?? {}).filter(([, custom]) =>
-          ([] as unknown[])
-            .concat((custom as CustomTimetable | undefined)?.id)
-            .some((id) => typeof id === 'string' && keep(id)),
-        ),
-      );
+      // saved data may be broken, so do not trust the types here
+      const keep = (source: Source | undefined) => {
+        const id = source?.id;
+        return (
+          typeof id === 'string' &&
+          (TIMETABLES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id)))
+        );
+      };
+      this.plans = this.plans
+        .filter((plan) => Array.isArray((plan as Plan | undefined)?.sources))
+        .map((plan) => ({ ...plan, sources: plan.sources.filter(keep) }))
+        .filter((plan) => plan.sources.length > 0);
     },
 
     /**
@@ -508,7 +379,7 @@ export const useSplusStore = defineStore('splus', {
       return this.showWeek(formatDayjs(week));
     },
     /**
-     * Request events of all subscribable timetables for this and next week
+     * Request events of all saved plans for this and next week
      */
     async loadAgendaEvents() {
       agendaRequest?.abort();
@@ -517,16 +388,16 @@ export const useSplusStore = defineStore('splus', {
       const week = dayjs(defaultWeek());
       const weeks = [week.isoWeek(), week.add(1, 'week').isoWeek()].join(',');
       const perTimetable = await Promise.allSettled(
-        this.subscribableTimetables.map(async (timetable, i) => {
-          const { events } = await loadEvents(timetable, weeks, signal);
+        this.plans.map(async (plan, i) => {
+          const { events } = await loadEvents(plan, weeks, signal);
           return events.map((event) => ({
-            ...toCalendarEvent(event, timetable),
+            ...toCalendarEvent(event),
             color: planColor(i),
-            plan: timetablePlan(timetable),
+            plan: planLink(plan),
           }));
         }),
       );
-      // e.g. a timetable was removed before the response arrived
+      // e.g. a plan was removed before the response arrived
       if (signal.aborted) return;
       // a failing plan must not hide the events of the others
       this.agendaFailed = perTimetable.some(
@@ -542,45 +413,25 @@ export const useSplusStore = defineStore('splus', {
       });
     },
     /**
-     * Import timetable from route and set as current timetable.
+     * Open the plan of the route, e.g. /plan/se3,wpf:a.b?name=Mein%20Plan
      */
-    importSchedule({
-      params,
-      query,
-    }: {
-      params: RouteParams;
-      query: LocationQuery;
-    }) {
-      // never show events of the timetable opened before
+    openPlan({ params, query }: { params: RouteParams; query: LocationQuery }) {
+      // never show events of the plan opened before
       weekRequest?.abort();
       this.events = [];
       this.nextLectureDay = undefined;
       this.planHasLectures = undefined;
       this.skippedEntries = 0;
 
-      switch (parseFloat(String(query.v))) {
-        case 1: {
-          // query parameters are arrays only if they are given multiple times
-          const whitelist = strings(query.course);
-          const id = strings(query.id);
-          const label = String(query.name || '');
-          const customTimetable = { id, label, whitelist };
-
-          this.addCustomSchedule(customTimetable);
-          this.schedule = customTimetable;
-          break;
-        }
-        default: {
-          if (query.v !== undefined) {
-            console.log('unsupported custom timetable query version', query);
-          }
-
-          // standard, no filters
-          this.schedule = SCHEDULES.find(
-            (timetable) => timetable.id === params.timetable,
-          );
-        }
+      const sources = parseSources(
+        typeof params.sources === 'string' ? params.sources : '',
+      ).filter(({ id }) => TIMETABLES_BY_ID.has(id));
+      if (sources.length === 0) {
+        this.schedule = undefined;
+        return;
       }
+      const name = typeof query.name === 'string' ? query.name : '';
+      this.schedule = name ? { name, sources } : { sources };
     },
   },
 });
