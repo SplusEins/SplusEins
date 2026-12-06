@@ -14,6 +14,7 @@ const isGeneral = (item: NewsElement) =>
 
 /**
  * @param own faculties whose news are shown and come first, e.g. ['Recht']
+ * @param nearby faculties whose news are shown too
  * @returns the newest `count` general and own news which are at most
  *   MAX_NEWS_AGE_DAYS old, with up to 3 own news among them, in their order
  */
@@ -21,13 +22,14 @@ export function recentNews(
   news: NewsElement[],
   count: number,
   own: string[] = [],
+  nearby: string[] = [],
 ): NewsElement[] {
   const oldest = dayjs().subtract(MAX_NEWS_AGE_DAYS, 'days');
   const relevant = news.filter(
     (item) =>
       item.date &&
       dayjs(item.date).isAfter(oldest) &&
-      (isGeneral(item) || facultyNews(item, own)),
+      (isGeneral(item) || facultyNews(item, [...own, ...nearby])),
   );
   const shown = new Set(
     relevant

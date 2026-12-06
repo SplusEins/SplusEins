@@ -9,7 +9,7 @@
         type="list-item-two-line@2"
       />
       <div v-else>
-        <v-card-text class="pb-0">
+        <v-card-text class="pt-1 pb-0">
           <div class="text-body-large font-weight-semibold">
             {{ mensa.nextPlanDay }}
           </div>

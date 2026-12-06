@@ -49,6 +49,12 @@ describe('news', () => {
       'g',
     ]);
     expect(titles(recentNews(news, 10))).toEqual(['a', 'c']);
+    expect(titles(recentNews(news, 4, ['Informatik'], ['Recht']))).toEqual([
+      'a',
+      'c',
+      'd',
+      'e',
+    ]);
   });
 
   it('shortens department names', () => {

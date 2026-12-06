@@ -4,7 +4,7 @@
     <v-fade-transition mode="out-in">
       <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
       <div v-else>
-        <v-card-text class="pb-0">
+        <v-card-text class="py-0">
           <empty-hint
             v-if="items.length === 0"
             :icon="mdiNewspaperRemove"
@@ -82,10 +82,12 @@ const isOwn = (department: string) =>
   splus.savedFaculties.some((name) => department === `Fakultät ${name}`);
 
 const items = computed(() =>
-  recentNews(news.value, props.count, [
-    ...splus.savedFaculties,
-    ...facultiesAt(ui.location),
-  ]),
+  recentNews(
+    news.value,
+    props.count,
+    splus.savedFaculties,
+    facultiesAt(ui.location),
+  ),
 );
 
 onMounted(async () => {
