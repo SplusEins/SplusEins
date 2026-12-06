@@ -54,7 +54,11 @@ async function centralNewsRequest(): Promise<NewsElement[]> {
   const elements = $('.teaser-wall__item')
     .map((_, item): NewsElement => {
       // "Aktuelles | 20.11.2026 | Fakultät Maschinenbau, Fakultät Wirtschaft"
-      const [, , departments = ''] = $('.teaser__meta', item).text().split('|');
+      const [, , meta = ''] = $('.teaser__meta', item).text().split('|');
+      const departments = meta
+        .split(',')
+        .map((department) => department.trim())
+        .filter(Boolean);
       const href = $('.teaser__title-link', item).attr('href');
       const date = $('time.teaser__date', item).attr('datetime');
       return {
@@ -62,10 +66,7 @@ async function centralNewsRequest(): Promise<NewsElement[]> {
         link: href ? new URL(href, OSTFALIA_URL).href : CENTRAL_NEWS_URL,
         text: $('.teaser__snippet', item).text().trim(),
         date: date ? dayjs(date).toISOString() : undefined,
-        departments: departments
-          .split(',')
-          .map((department) => department.trim())
-          .filter(Boolean),
+        departments: departments.length > 0 ? departments : ['Ostfalia'],
       };
     })
     .get()

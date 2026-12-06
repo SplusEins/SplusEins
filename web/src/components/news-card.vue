@@ -1,18 +1,18 @@
 <template>
   <v-card>
-    <v-card-title>Neuigkeiten</v-card-title>
+    <v-card-title>{{ title }}</v-card-title>
     <v-fade-transition mode="out-in">
       <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
-      <v-card-text v-else class="pb-3">
-        <template v-for="(section, idx) in sections" :key="section.title">
-          <v-divider v-if="idx > 0" class="my-3" />
-          <div
-            v-if="section.title"
-            class="text-body-large font-weight-semibold"
+      <div v-else>
+        <v-card-text class="pb-0">
+          <empty-hint
+            v-if="items.length === 0"
+            :icon="mdiNewspaperRemove"
+            class="py-2"
           >
-            {{ section.title }}
-          </div>
-          <div v-for="item in section.items" :key="item.link" class="py-1">
+            Keine Neuigkeiten verfügbar.
+          </empty-hint>
+          <div v-for="item in items" :key="item.link" class="py-1">
             <a
               :href="item.link"
               target="_blank"
@@ -23,11 +23,10 @@
             </a>
             <div class="text-medium-emphasis">
               <v-chip
-                v-for="department in item.departments?.length
-                  ? item.departments
-                  : section.fallbackDepartments"
+                v-for="department in item.departments"
                 :key="department"
                 :title="department"
+                :prepend-icon="isOwn(department) ? mdiStar : undefined"
                 size="x-small"
                 class="mr-1"
               >
@@ -36,66 +35,63 @@
               {{ dayjs(item.date).format('DD.MM.') }} · {{ item.text }}
             </div>
           </div>
-        </template>
-      </v-card-text>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn
+            :href="href"
+            target="_blank"
+            rel="noopener"
+            :append-icon="mdiOpenInNew"
+            variant="tonal"
+            color="primary"
+          >
+            {{ hrefText }}
+          </v-btn>
+        </v-card-actions>
+      </div>
     </v-fade-transition>
   </v-card>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { mdiNewspaperRemove, mdiOpenInNew, mdiStar } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { apiGet } from '../lib/api';
 import { departmentLabel, recentNews } from '../lib/news';
 import { useSplusStore } from '../stores/splus';
 import type { NewsElement } from '../types';
+import EmptyHint from './empty-hint.vue';
 
-/* emits the number of shown news, so that the page can hide the card */
-const emit = defineEmits<{ loaded: [count: number] }>();
+const props = defineProps<{
+  title: string;
+  selector: string;
+  count: number;
+  href: string;
+  hrefText: string;
+}>();
 
 const splus = useSplusStore();
 
-const ostfaliaNews = ref<NewsElement[]>([]);
-const campus38News = ref<NewsElement[]>([]);
+const news = ref<NewsElement[]>([]);
 const loading = ref(true);
+const isOwn = (department: string) =>
+  splus.savedFaculties.some((name) => department === `Fakultät ${name}`);
 
-const sections = computed(() =>
-  [
-    {
-      title: '',
-      /* general news name no department on the Ostfalia website */
-      fallbackDepartments: ['Ostfalia'],
-      items: recentNews(
-        ostfaliaNews.value,
-        5,
-        splus.savedFaculties.map((name) => `Fakultät ${name}`),
-      ),
-    },
-    { title: 'Campus38 Magazin', items: recentNews(campus38News.value, 3) },
-  ].filter(({ items }) => items.length > 0),
+const items = computed(() =>
+  recentNews(news.value, props.count, splus.savedFaculties),
 );
 
-async function loadNews(selector: string): Promise<NewsElement[]> {
+onMounted(async () => {
   try {
-    return (await apiGet<NewsElement[]>(`/api/news/${selector}`)) ?? [];
+    news.value =
+      (await apiGet<NewsElement[]>(`/api/news/${props.selector}`)) ?? [];
   } catch (error) {
     console.error(
       'error during News API call',
       error instanceof Error ? error.message : error,
     );
-    return [];
   }
-}
-
-onMounted(async () => {
-  [ostfaliaNews.value, campus38News.value] = await Promise.all([
-    loadNews('campus'),
-    loadNews('campus38'),
-  ]);
   loading.value = false;
-  emit(
-    'loaded',
-    sections.value.reduce((count, { items }) => count + items.length, 0),
-  );
 });
 </script>
