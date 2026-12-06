@@ -10,12 +10,15 @@
         @click.stop="ui.toggleSidenav()"
       />
     </template>
-    <div class="header-title">
+    <div
+      class="header-title d-flex align-center flex-1-1 overflow-hidden"
+      :class="{ 'position-absolute header-title--center': !mobile }"
+    >
       <img
         src="../assets/img/headerLogo.png"
         alt=""
         height="35"
-        class="bg-white rounded-lg pa-1 mr-4"
+        class="bg-white rounded-lg pa-1 mx-4"
       />
       <a v-if="staging" :href="commitUrl"> STAGING </a>
       <router-link
@@ -111,13 +114,10 @@ window.addEventListener('online', () => {
 </script>
 
 <style scoped>
-.header-title {
-  /* use the space between the buttons and center the content */
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.header-title--center {
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 50%;
 }
 .header-title a {
   color: inherit;

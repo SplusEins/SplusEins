@@ -15,7 +15,7 @@
         <v-divider class="mb-4" />
         <div id="location-label" class="text-title-medium">Dein Standort</div>
         <p class="mb-3 text-body-small text-medium-emphasis">
-          Für die Mensa und die Planliste.
+          Passt SplusEins an deinen Campus an. Jederzeit änderbar.
         </p>
         <v-row
           dense
@@ -41,10 +41,7 @@
         </v-row>
       </v-card-text>
 
-      <v-card-actions>
-        <span class="ms-2 text-body-small text-medium-emphasis">
-          Oben rechts jederzeit änderbar.
-        </span>
+      <v-card-actions class="px-6">
         <v-spacer />
         <v-btn
           color="primary"
