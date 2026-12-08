@@ -12,6 +12,7 @@
         total-visible="3"
         closable
       />
+      <v-snackbar-queue v-model="messageQueue" closable />
     </v-main>
     <spluseins-bottom-nav />
     <spluseins-disclaimer />
@@ -36,7 +37,7 @@ import SpluseinsDisclaimer from './components/spluseins-disclaimer.vue';
 import SpluseinsAbout from './components/spluseins-about.vue';
 
 const { isDark, aboutIsOpen } = storeToRefs(useUiStore());
-const { errorQueue } = storeToRefs(useAppStore());
+const { errorQueue, messageQueue } = storeToRefs(useAppStore());
 
 // load again what failed while offline
 window.addEventListener('online', () => {

@@ -5,9 +5,14 @@ import { persistStores } from '../../src/stores/persist';
 import { useUiStore } from '../../src/stores/ui';
 import { usePlansStore } from '../../src/stores/plans';
 import { useCalendarStore } from '../../src/stores/calendar';
+import { useAppStore } from '../../src/stores/app';
 import TIMETABLES from '../../src/assets/timetables.json';
 
 const [timetable] = TIMETABLES;
+// a current timetable and its id in the semester before, e.g. 'inf_2_ws26' and 'inf_1_ss00'
+const nextTimetables = TIMETABLES.filter(({ id }) => /_[2-9]_[^_]+$/.test(id));
+const before = ({ id }) =>
+  id.replace(/_(\d)_[^_]+$/, (_, n) => `_${Number(n) - 1}_ss00`);
 const custom = { id: [timetable.id], label: 'Plan', whitelist: ['x'] };
 
 const STORAGE_KEY = 'spluseins-state';
@@ -161,6 +166,20 @@ describe('persistStores', () => {
     persistStores(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
     expect(usePlansStore(pinia).favoriteIds).toEqual([]);
+  });
+
+  it('moves favorites to the next semester and tells so', () => {
+    stubLocalStorage({
+      [STORAGE_KEY]: JSON.stringify({
+        version: 19,
+        splus: { favoriteIds: [before(nextTimetables[0]), 'old_ss25'] },
+      }),
+    });
+    persistStores(pinia);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([nextTimetables[0].id]);
+    expect(useAppStore(pinia).messageQueue).toEqual([
+      'Willkommen zurück! Deine gemerkten Pläne zeigen jetzt das nächste Semester.',
+    ]);
   });
 
   it('starts empty if the saved data is broken', () => {

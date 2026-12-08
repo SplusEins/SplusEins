@@ -7,10 +7,15 @@ export const useAppStore = defineStore('app', {
      * Error messages which are not shown yet, App.vue takes them out to show them.
      */
     errorQueue: [] as string[],
+    /* other messages, e.g. about the new semester */
+    messageQueue: [] as string[],
   }),
   actions: {
     enqueueError(message: string) {
       this.errorQueue.push(message);
+    },
+    enqueueMessage(message: string) {
+      this.messageQueue.push(message);
     },
     /**
      * @param what e.g. 'Mensaplan'

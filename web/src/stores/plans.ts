@@ -11,6 +11,7 @@ import {
 import {
   CURRENT_SEMESTERS,
   TIMETABLES_BY_ID,
+  nextSemesterId,
   semesterOf,
 } from '../lib/timetables';
 import type {
@@ -127,14 +128,24 @@ export const usePlansStore = defineStore('plans', {
       }
     },
     /**
-     * Forget saved timetables of past semesters and broken ones. Unknown
+     * Move favorites of past semesters to their next semester, forget other
+     * saved timetables of past semesters and broken ones. Unknown
      * timetables of the current semester are kept, as they may come back
      * with the next update of timetables.json.
+     * @returns 'moved' if a favorite was moved, 'removed' if favorites of
+     * past semesters were forgotten
      */
-    forgetPastSemesters() {
+    forgetPastSemesters(): 'moved' | 'removed' | undefined {
       const keep = (id: string) =>
         TIMETABLES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id));
-      this.favoriteIds = this.favoriteIds.filter(keep);
+      const favorites = this.favoriteIds.map((id) =>
+        keep(id) ? id : nextSemesterId(id),
+      );
+      const pastSemester = this.favoriteIds.some((id) => !keep(id));
+      const moved = favorites.some(
+        (id, i) => id !== undefined && id !== this.favoriteIds[i],
+      );
+      this.favoriteIds = uniq(favorites).filter((id) => id !== undefined);
       this.customSchedules = Object.fromEntries(
         // saved data may be broken, so do not trust the types here
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -144,6 +155,8 @@ export const usePlansStore = defineStore('plans', {
             .some((id) => typeof id === 'string' && keep(id)),
         ),
       );
+      if (moved) return 'moved';
+      return pastSemester ? 'removed' : undefined;
     },
     /**
      * Request events of all saved timetables for this and next week
