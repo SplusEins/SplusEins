@@ -70,6 +70,9 @@
                   <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
                   {{ event.location }}
                 </v-list-item-subtitle>
+                <v-list-item-subtitle v-if="event.origin">
+                  {{ event.origin }}
+                </v-list-item-subtitle>
               </div>
             </div>
           </v-list-item>
@@ -154,6 +157,7 @@ const events = computed(() => {
       return {
         ...event,
         agendaEvent: event,
+        origin: event.origins.map((t) => timetableDisplayName(t)).join(', '),
         key: `${event.name}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,

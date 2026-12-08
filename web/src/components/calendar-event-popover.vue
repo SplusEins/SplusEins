@@ -16,6 +16,33 @@
               class="mr-1 mb-1"
             />
             {{ event.plan?.name ?? calendar.currentPlanName() }}
+            <template v-if="event.origins.length > 0">
+              ·
+              <template
+                v-for="(timetable, i) in event.origins"
+                :key="timetable.id"
+                >{{ i > 0 ? ', ' : ''
+                }}<router-link
+                  :to="timetablePlan(timetable).route"
+                  class="text-medium-emphasis"
+                  @click="open = false"
+                  >{{ timetableDisplayName(timetable) }}</router-link
+                ></template
+              >
+            </template>
+            <template v-else-if="ostfaliaUrl">
+              ·
+              <a
+                :href="ostfaliaUrl"
+                target="_blank"
+                rel="nofollow noopener"
+                class="text-medium-emphasis"
+                >bei der Ostfalia<v-icon
+                  :icon="mdiOpenInNew"
+                  size="x-small"
+                  class="ml-1"
+              /></a>
+            </template>
           </div>
           <div class="text-title-large text-wrap">{{ event.name }}</div>
         </div>
@@ -160,7 +187,10 @@ import {
   customTimetableToRoute,
   isCustomTimetable,
   relativeDay,
+  timetableDisplayName,
+  timetablePlan,
 } from '../lib/util';
+import { timetablesOf } from '../lib/timetables';
 import { useNow } from '../lib/now';
 import type { AgendaEvent, CalendarEvent, CustomTimetable } from '../types';
 
@@ -189,6 +219,13 @@ const day = computed(() =>
   [relativeDay(start.value, now.value), start.value.format('dddd DD.MM.')]
     .filter(Boolean)
     .join(', '),
+);
+
+/* the timetable on the website of the Ostfalia, if the plan has only one */
+const ostfaliaUrl = computed(() =>
+  props.event?.origins.length
+    ? undefined
+    : timetablesOf(props.event?.sources)[0]?.timetablePath,
 );
 
 /* the open plan, the agenda has none */

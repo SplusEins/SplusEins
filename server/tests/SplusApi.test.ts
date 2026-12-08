@@ -129,6 +129,7 @@ describe('Test SplusApi', () => {
         [FIXTURE_WEEK],
       );
       expect(events).toHaveLength(6);
+      expect(events[0]?.sources).toEqual(['a', 'b']);
     });
   });
 });

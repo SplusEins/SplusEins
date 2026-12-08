@@ -6,7 +6,7 @@ import { createHash } from 'crypto';
 import { config } from '../config';
 import { upcomingIsoWeeks } from '../lib/dayjs';
 import type { Event } from '../model/api';
-import { getEvents } from '../lib/SplusApi';
+import { eventKey, getEvents } from '../lib/SplusApi';
 import { stripHtml } from '../lib/sanitize';
 import { roomsToText } from '../lib/Room/RoomLocationApi';
 import { findTimetables, splitList } from '../lib/timetables';
@@ -20,11 +20,8 @@ const sha256 = (x: string) =>
  * @returns ical event
  */
 function eventToICSEvent(lecture: Event) {
-  // the uid must not change with the room data
-  const stable = { ...lecture, rooms: undefined };
-  const uid = sha256(JSON.stringify(stable)).slice(0, 16);
   return {
-    uid,
+    uid: sha256(eventKey(lecture)).slice(0, 16),
     start: lecture.start,
     end: lecture.end,
     timestamp: new Date(),

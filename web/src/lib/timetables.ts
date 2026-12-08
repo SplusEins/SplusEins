@@ -7,6 +7,14 @@ import type { Lecture, TimetableEntry } from '../types';
 /* all timetables of the Ostfalia, they do not change while the app runs */
 export { TIMETABLES };
 export const TIMETABLES_BY_ID = new Map(TIMETABLES.map((t) => [t.id, t]));
+/* the timetables with these ids, e.g. those an event is in */
+export function timetablesOf(ids: string[] = []): TimetableEntry[] {
+  return ids.flatMap((id) => {
+    const timetable = TIMETABLES_BY_ID.get(id);
+    return timetable ? [timetable] : [];
+  });
+}
+
 // every timetable id ends with its semester, e.g. '_ws26'
 export const semesterOf = (id: string) => /_[^_]+$/.exec(id)?.[0];
 // all timetables share the term of the last sked_parser run
