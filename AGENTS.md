@@ -6,7 +6,7 @@ SplusEins is a German web app for Ostfalia students: timetables, mensa menus, un
 
 One pnpm workspace on Node 26:
 
-- `server/`: Express API at `/api`. One controller per feature (`splus` timetables, `ics`, `mensa`, `news`, `bus`), upstream clients and parsers in `lib/`. All upstream data is cached by `lib/cache.ts`.
+- `server/`: Express API at `/api`. One controller per feature (`events` timetables, `ics`, `mensa`, `news`, `bus`), upstream clients and parsers in `lib/`. All upstream data is cached by `lib/cache.ts`.
 - `web/`: Vue 3, Vuetify and Pinia PWA, with `pages/`, `components/`, `stores/` and `lib/`.
 - `shared/`: `@spluseins/shared`, the API types (`api.ts`) and the data used by both (`timetables.json`, `locationOfFaculty.json`).
 - `sked_parser/` with `timetable-config.yaml`: Python tool that finds all timetables on stundenplan.ostfalia.de. A daily workflow opens a PR that regenerates `shared/timetables.json`, never edit it by hand.

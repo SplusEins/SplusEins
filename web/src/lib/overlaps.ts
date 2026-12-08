@@ -5,9 +5,9 @@ const sameTime = (x: Slot, y: Slot) =>
   x.day === y.day && x.start < y.end && y.start < x.end;
 
 /**
- * @param a lecture with `slots`, its weekly times
- * @param b another lecture
- * @returns true if the two lectures take place at the same time of the week
+ * @param a course with `slots`, its weekly times
+ * @param b another course
+ * @returns true if the two courses take place at the same time of the week
  */
 export function overlaps(
   a: { slots?: Slot[] },

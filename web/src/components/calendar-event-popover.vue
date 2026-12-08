@@ -15,7 +15,7 @@
               size="10"
               class="mr-1 mb-1"
             />
-            {{ event.plan?.name ?? calendar.currentPlanName() }}
+            {{ planName }}
             <template v-if="event.origins.length > 0">
               ·
               <template
@@ -23,17 +23,17 @@
                 :key="timetable.id"
                 >{{ i > 0 ? ', ' : ''
                 }}<router-link
-                  :to="timetablePlan(timetable).route"
+                  :to="planRoute({ sources: [{ id: timetable.id }] })"
                   class="text-medium-emphasis"
                   @click="open = false"
                   >{{ timetableDisplayName(timetable) }}</router-link
                 ></template
               >
             </template>
-            <template v-else-if="ostfaliaUrl">
+            <template v-else-if="event.ostfaliaUrl">
               ·
               <a
-                :href="ostfaliaUrl"
+                :href="event.ostfaliaUrl"
                 target="_blank"
                 rel="nofollow noopener"
                 class="text-medium-emphasis"
@@ -115,13 +115,13 @@
         </v-list-item>
       </v-list>
 
-      <template v-if="event.plan || customPlan || addTargets.length > 0">
+      <template v-if="event.plan || namedPlan || addTargets.length > 0">
         <v-divider />
         <v-card-actions class="justify-start flex-wrap px-4">
           <v-btn
-            v-if="customPlan"
+            v-if="namedPlan"
             :prepend-icon="mdiEyeOffOutline"
-            :disabled="customPlan.whitelist.length === 1"
+            :disabled="!withoutThisCourse?.sources.length"
             variant="outlined"
             @click="hideFromPlan()"
           >
@@ -136,8 +136,8 @@
           >
             {{
               has(onlyTarget)
-                ? `Schon in ${onlyTarget.label}`
-                : `Zu ${onlyTarget.label} hinzufügen`
+                ? `Schon in ${onlyTarget.name}`
+                : `Zu ${onlyTarget.name} hinzufügen`
             }}
           </v-btn>
           <v-menu v-else-if="addTargets.length > 1">
@@ -150,8 +150,8 @@
               <v-list-subheader>Kurs hinzufügen zu</v-list-subheader>
               <v-list-item
                 v-for="plan in addTargets"
-                :key="plan.label"
-                :title="plan.label"
+                :key="plan.name"
+                :title="plan.name"
                 :subtitle="has(plan) ? 'Schon drin' : undefined"
                 :disabled="has(plan)"
                 @click="addTo(plan)"
@@ -196,17 +196,18 @@ import {
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
 import { usePlansStore } from '../stores/plans';
+import { relativeDay, timetableDisplayName } from '../lib/util';
 import {
-  customTimetableToRoute,
-  isCustomTimetable,
-  relativeDay,
-  timetableDisplayName,
-  timetablePlan,
-} from '../lib/util';
-import { timetablesOf } from '../lib/timetables';
+  includesCourse,
+  planDisplayName,
+  planKey,
+  planRoute,
+  withoutCourse,
+} from '../lib/plans';
 import { useNow } from '../lib/now';
 import { changeLabels } from '../lib/events';
-import type { CalendarEvent, CustomTimetable } from '../types';
+import type { Plan } from '../lib/plans';
+import type { CalendarEvent } from '../types';
 
 const props = defineProps<{
   event?: CalendarEvent;
@@ -236,54 +237,58 @@ const day = computed(() =>
     .join(', '),
 );
 
-/* the timetable on the website of the Ostfalia, if the plan has only one */
-const ostfaliaUrl = computed(() =>
-  props.event?.origins.length
-    ? undefined
-    : timetablesOf(props.event?.sources)[0]?.timetablePath,
+const planName = computed(
+  () => props.event?.plan?.name ?? planDisplayName(calendar.currentPlan),
 );
 
 /* the open plan, the agenda has none */
 const openPlan = computed(() =>
   props.event?.plan ? undefined : calendar.currentPlan,
 );
-const customPlan = computed(() =>
-  isCustomTimetable(openPlan.value)
-    ? plans.customSchedules[openPlan.value.label]
-    : undefined,
+/* the saved plan with a name that is open */
+const namedPlan = computed(() =>
+  openPlan.value?.name ? calendar.savedPlan : undefined,
 );
-/* the normal plan that is open */
-const regularPlan = computed(() =>
-  isCustomTimetable(openPlan.value) ? undefined : openPlan.value,
+const withoutThisCourse = computed(
+  () =>
+    namedPlan.value &&
+    props.event &&
+    withoutCourse(namedPlan.value, props.event.id, props.event.sources),
 );
-/* custom plans the course of a normal plan can be added to */
+/* plans with a name the course of an open plan without name can be added to */
 const addTargets = computed(() =>
-  regularPlan.value ? Object.values(plans.customSchedules) : [],
+  openPlan.value && !openPlan.value.name
+    ? plans.plans.filter((plan): plan is Plan & { name: string } => !!plan.name)
+    : [],
 );
 const onlyTarget = computed(() =>
   addTargets.value.length === 1 ? addTargets.value[0] : undefined,
 );
-const has = (plan: CustomTimetable) =>
-  !!props.event && plan.whitelist.includes(props.event.id);
-
-function addTo(plan: CustomTimetable) {
-  if (!regularPlan.value || !props.event) return;
-  plans.addCourseToCustomSchedule(
-    plan.label,
-    regularPlan.value.id,
-    props.event.id,
+function has(plan: Plan) {
+  const event = props.event;
+  return (
+    !!event &&
+    plan.sources.some(
+      (source) =>
+        event.sources.includes(source.id) && includesCourse(source, event.id),
+    )
   );
 }
 
-/* removes the course with all its lectures from the custom plan */
+function addTo(plan: Plan) {
+  const [sourceId] = props.event?.sources ?? [];
+  if (!props.event || sourceId === undefined) return;
+  plans.addCourse(planKey(plan), sourceId, props.event.id);
+}
+
+/* removes the course with all its events from the plan */
 function hideFromPlan() {
-  if (!customPlan.value || !props.event) return;
-  const updated = plans.removeCourseFromCustomSchedule(
-    customPlan.value.label,
-    props.event.id,
-  );
+  const plan = namedPlan.value;
+  const changed = withoutThisCourse.value;
+  if (!plan || !changed) return;
   open.value = false;
+  plans.savePlan(planKey(plan), changed);
   // the new URL re-creates the plan page
-  if (updated) void router.replace(customTimetableToRoute(updated));
+  void router.replace(planRoute(changed));
 }
 </script>

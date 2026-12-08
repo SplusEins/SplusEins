@@ -1,31 +1,23 @@
 import type { RouteLocationRaw } from 'vue-router';
-import type { Event, TimetableEntry } from '@spluseins/shared/api.ts';
+import type { PlanEvent, TimetableEntry } from '@spluseins/shared/api.ts';
 
 // API responses, shared with the server so that they cannot drift apart
 export type * from '@spluseins/shared/api.ts';
 
-/* courses of one or more timetables, created by the user */
-export interface CustomTimetable {
-  id: string[];
-  label: string;
-  /* ids of the chosen courses */
-  whitelist: string[];
-}
-
-export type AnyTimetable = TimetableEntry | CustomTimetable;
-
-/* a timetable as shown in the agenda */
-export interface Plan {
+/* a plan as shown in the agenda */
+export interface PlanLink {
   name: string;
   route: RouteLocationRaw;
 }
 
 /* an event as the calendar and the agenda show it */
-export interface CalendarEvent extends Event {
+export interface CalendarEvent extends PlanEvent {
   /* the course color, or the plan color in the agenda */
   color: string;
-  /* the timetables of the event, if the plan has several */
+  /* the timetables of the event, if the plan has a name or several */
   origins: TimetableEntry[];
+  /* the page of the timetable at the Ostfalia, if the plan is a plain timetable */
+  ostfaliaUrl?: string;
   /* only in the agenda */
-  plan?: Plan;
+  plan?: PlanLink;
 }

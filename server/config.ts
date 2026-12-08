@@ -32,7 +32,7 @@ export const config = {
 
   cachePath: text('CACHE_PATH') ?? '/tmp/spluseins-cache',
   cacheDisable: flag('CACHE_DISABLE'),
-  splusCacheSeconds: number('SPLUS_CACHE_SECONDS', 10800),
+  timetableCacheSeconds: number('SPLUS_CACHE_SECONDS', 10800),
   mensaCacheSeconds: number('MENSA_CACHE_SECONDS', 7200),
   newsCacheSeconds: number('NEWS_CACHE_SECONDS', 10800),
   busCacheSeconds: number('BUS_CACHE_SECONDS', 60),

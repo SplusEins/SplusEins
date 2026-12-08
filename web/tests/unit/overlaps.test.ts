@@ -81,7 +81,7 @@ describe('overlappingCourses', () => {
     expect(overlappingCourses(courses, ['a'])).toEqual(new Map());
   });
 
-  it('does not count a lecture which is in two timetables', () => {
+  it('does not count a course which is in two timetables', () => {
     const courses = [
       named('a', slot(1, '08:15', '09:45')),
       named('a', slot(1, '08:15', '09:45')),

@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from 'express';
 import express from 'express';
 import cors from 'cors';
-import splusController from './controllers/splus.ts';
+import eventsController from './controllers/events.ts';
 import mensaController from './controllers/mensa.ts';
 import newsController from './controllers/news.ts';
 import icsController from './controllers/ics.ts';
@@ -12,7 +12,7 @@ import { isRecord } from './lib/isRecord.ts';
 export function createApp(): express.Application {
   const app = express();
   app.use(cors());
-  app.use('/api/splus', splusController);
+  app.use('/api/events', eventsController);
   app.use('/api/mensa', mensaController);
   app.use('/api/news', newsController);
   app.use('/api/ics', icsController);

@@ -25,44 +25,49 @@ Bei der API handelt es sich um eine REST-Schnittstelle welche mit dem JSON-Forma
 
 ## Stundenplan
 
-Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/splus.ts` definiert.
+Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/events.ts` definiert.
 
-### GET `/splus/:timetables{/:courses}`
+### GET `/events/:sources`
 
 **Parameter:**
 
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
-- courses (optional): Eine oder mehrere durch Komma getrennte Kurs-IDs (`id` der Events)
+- sources: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`. Hinter einer ID kann stehen, welche Veranstaltungen (`id` eines Events) gezeigt werden, mehrere durch Punkt getrennt:
+  - `se3`: alle Veranstaltungen
+  - `se3!a.b`: alle außer `a` und `b`
+  - `wpf:a.b`: nur `a` und `b`
+
+  Unbekannte Stundenplan-IDs werden ignoriert.
 
 **Rückgabe:**
-Liefert `events`, alle Events (Veranstaltungen) des Semesters in diesen Plänen oder falls übergeben, nur die angeforderten Veranstaltungen.
-Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; `sources` nennt die Pläne, in denen sie steht.
+Liefert ein Objekt mit
 
-`skippedEntries` zählt die Einträge der Pläne, die nicht gelesen werden konnten.
+- `events`: ein `PlanEvent`-Array (siehe `shared/api.ts`) mit den gewählten Veranstaltungen dieser Pläne im ganzen Semester. Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; `sources` nennt die Pläne, in denen sie steht. `colorIndex` ist über alle Veranstaltungen der Pläne im ganzen Semester vergeben, damit eine Veranstaltung jede Woche dieselbe Farbe hat.
+- `skippedEntries`: die Zahl der Einträge der Pläne, die nicht gelesen werden konnten.
 
 Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/changes.ts`). Neue oder verschobene Termine der nächsten zwei Wochen haben bis zu ihrem Beginn `change` (`new`, `time` oder `room`), gestrichene bleiben bis dahin mit `change: 'cancelled'` enthalten.
 
-**Beispiel:**
-`/splus/informatik-wpf,informatik-1/D123A,GA31R`
+**Beispiele:**
+
+- `/events/informatik-wpf`
+- `/events/informatik-1!D123A,informatik-wpf:GA31R.KX7P2`
 
 ## ICS
 
 Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.org/wiki/ICalendar) Format für Kalender-Apps wie Outlook befindet sich in der Datei `controller/ics.ts`.
 
-### GET `/ics/:version/:timetables{/:courses}`
+### GET `/ics/:version/:sources`
 
 **Parameter:**
 
 - version: Versionierung der API, aktuell noch nicht benötigt (zum Beispiel `v1`) verwenden
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
-- courses (optional): Eine oder mehrere durch Komma getrennte Kurs-IDs (`id` der Events)
+- sources: Pläne und Veranstaltungen wie bei `GET /events/:sources`
 
 **Rückgabe:**
-Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen enthält.
+Liefert eine ICS-Datei aus, welche die gewählten Events (Veranstaltungen) des Semesters enthält.
 Gestrichene Termine haben den Status `CANCELLED` und „Entfällt: “ vor dem Titel.
 
 **Beispiel:**
-`/ics/v1/informatik-wpf,informatik-1/D123A,GA31R`
+`/ics/v1/informatik-1!D123A,informatik-wpf:GA31R`
 
 ## Mensa
 
@@ -152,7 +157,7 @@ Diese müssen folgende Struktur besitzen:
 }
 ```
 
-- `id` ist eine selbstgewählter, lesbarer Identifier welcher im Pfad einer SplusEins URL enthalten ist z.B. `https://spluseins.de/plan/informatik-1`
+- `id` ist eine selbstgewählter, lesbarer Identifier welcher im Pfad einer SplusEins URL enthalten ist z.B. `https://spluseins.de/plan/informatik-1`. Er darf nur Buchstaben, Ziffern, `-` und `_` enthalten, weil `,`, `!`, `:` und `.` die Pläne und Veranstaltungen in der URL trennen.
 - `label` ist ein Bezeichner welcher zum Beispiel die Vertiefungsrichtung bzw. Studienrichtung kennzeichnet
 - `faculty` gibt die Fakultät an
 - `degree` gibt den angestrebten Studienabschluss an
