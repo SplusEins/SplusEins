@@ -56,7 +56,7 @@
           course.title
         }}</v-list-item-title>
         <div class="text-body-medium text-medium-emphasis">
-          {{ dayjs(course.start).format('dd HH:mm') }}
+          {{ courseTimes(course) }}
           <template v-if="overlapping.has(course.id)">
             ·
             <span class="text-warning">
@@ -89,6 +89,21 @@ const selected = defineModel<string[]>({ default: () => [] });
 const opened = defineModel<string[]>('opened', { default: () => [] });
 
 const coursesOf = (id: string) => lectures[id] ?? [];
+
+/* e.g. 'Mo 10:00, 11:45 · Do 08:15', the first event for a block course */
+function courseTimes({ start, slots }: Lecture) {
+  if (slots.length === 0) return dayjs(start).format('dd HH:mm');
+  const sorted = slots.toSorted(
+    (a, b) => a.day - b.day || a.start.localeCompare(b.start),
+  );
+  const byDay = Map.groupBy(sorted, ({ day }) => day);
+  return [...byDay]
+    .map(
+      ([day, times]) =>
+        `${dayjs().isoWeekday(day).format('dd')} ${times.map((time) => time.start).join(', ')}`,
+    )
+    .join(' · ');
+}
 
 const overlapping = computed(() =>
   overlappingCourses(
