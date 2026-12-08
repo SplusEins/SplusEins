@@ -16,7 +16,7 @@ import {
   loadEvents,
   toCalendarEvent,
 } from '../lib/events';
-import { SCHEDULES_BY_ID } from '../lib/timetables';
+import { TIMETABLES_BY_ID } from '../lib/timetables';
 import type { LocationQuery, RouteParams } from 'vue-router';
 import type { AnyTimetable, Event } from '../types';
 
@@ -36,7 +36,7 @@ export const useCalendarStore = defineStore('calendar', {
     /**
      * Current timetable, either one of TIMETABLES or customTimetable.
      */
-    schedule: undefined as AnyTimetable | undefined,
+    currentPlan: undefined as AnyTimetable | undefined,
     /**
      * Events
      */
@@ -79,20 +79,20 @@ export const useCalendarStore = defineStore('calendar', {
      */
     getCalendarEvents: (state) => {
       return state.events.map((event) =>
-        toCalendarEvent(event, state.schedule),
+        toCalendarEvent(event, state.currentPlan),
       );
     },
     isCustomTimetable: (state) => {
-      return isCustomTimetable(state.schedule);
+      return isCustomTimetable(state.currentPlan);
     },
     // pass maxLabelLength to truncate for space-constrained UI (see timetableDisplayName)
-    scheduleDisplayName:
+    currentPlanName:
       (state) =>
       (maxLabelLength = Infinity) => {
-        if (!state.schedule) return '';
-        return isCustomTimetable(state.schedule)
-          ? truncateText(state.schedule.label, maxLabelLength)
-          : timetableDisplayName(state.schedule, maxLabelLength);
+        if (!state.currentPlan) return '';
+        return isCustomTimetable(state.currentPlan)
+          ? truncateText(state.currentPlan.label, maxLabelLength)
+          : timetableDisplayName(state.currentPlan, maxLabelLength);
       },
   },
   actions: {
@@ -110,9 +110,9 @@ export const useCalendarStore = defineStore('calendar', {
       weekRequest = new AbortController();
       const { signal } = weekRequest;
       try {
-        if (!this.schedule) throw new Error('no timetable selected');
+        if (!this.currentPlan) throw new Error('no timetable selected');
         const { events, weeksWithLectures, skippedEntries } = await loadEvents(
-          this.schedule,
+          this.currentPlan,
           dayjs(week).isoWeek(),
           signal,
         );
@@ -175,7 +175,7 @@ export const useCalendarStore = defineStore('calendar', {
           const customTimetable = { id, label, whitelist };
 
           usePlansStore().addCustomSchedule(customTimetable);
-          this.schedule = customTimetable;
+          this.currentPlan = customTimetable;
           break;
         }
         default: {
@@ -184,7 +184,7 @@ export const useCalendarStore = defineStore('calendar', {
           }
 
           // standard, no filters
-          this.schedule = SCHEDULES_BY_ID.get(String(params.timetable));
+          this.currentPlan = TIMETABLES_BY_ID.get(String(params.timetable));
         }
       }
     },

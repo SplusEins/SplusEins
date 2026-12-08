@@ -6,7 +6,7 @@ import { useUiStore } from './ui';
 import { usePlansStore } from './plans';
 import { useMensaStore } from './mensa';
 import { locationByKey } from '../lib/locations';
-import type { CustomTimetable, Schedule } from '../types';
+import type { CustomTimetable, TimetableEntry } from '../types';
 import type { Diet } from '../lib/mensa';
 
 interface SavedSplus {
@@ -17,7 +17,7 @@ interface SavedSplus {
 /* what version 18 saved */
 interface SavedSplus18 {
   customSchedules?: Record<string, CustomTimetable>;
-  favoriteSchedules?: Schedule | Schedule[] | null;
+  favoriteSchedules?: TimetableEntry | TimetableEntry[] | null;
 }
 
 /* the saved data may be of any older version, or broken */
@@ -64,7 +64,7 @@ function migrateFrom18({
 }: SavedSplus18): SavedSplus {
   return {
     customSchedules,
-    favoriteIds: ([] as (Schedule | null | undefined)[])
+    favoriteIds: ([] as (TimetableEntry | null | undefined)[])
       .concat(favoriteSchedules ?? [])
       .map((t) => t?.id)
       .filter((id) => id !== undefined),

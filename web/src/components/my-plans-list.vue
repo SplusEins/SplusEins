@@ -3,17 +3,17 @@
     <v-list-subheader>Deine Pläne</v-list-subheader>
     <v-expand-transition group>
       <v-list-item
-        v-for="schedule in plans.customSchedules"
-        :key="schedule.label"
-        :to="customTimetableToRoute(schedule)"
-        :active="schedule.label === $route.query.name"
-        :title="schedule.label"
-        :subtitle="`Eigener Plan · ${courseCount(schedule.whitelist.length)}`"
+        v-for="plan in plans.customSchedules"
+        :key="plan.label"
+        :to="customTimetableToRoute(plan)"
+        :active="plan.label === $route.query.name"
+        :title="plan.label"
+        :subtitle="`Eigener Plan · ${courseCount(plan.whitelist.length)}`"
       />
       <timetable-list-item
-        v-for="schedule in plans.favoriteSchedules"
-        :key="schedule.id"
-        :timetable="schedule"
+        v-for="timetable in plans.favoriteSchedules"
+        :key="timetable.id"
+        :timetable="timetable"
         subtitle
       />
     </v-expand-transition>
@@ -23,12 +23,12 @@
         variant="tonal"
         color="primary"
         :prepend-icon="mdiPlus"
-        @click="customTimetableDialogOpen = true"
+        @click="planDialogOpen = true"
       >
         Plan zusammenstellen
       </v-btn>
     </div>
-    <custom-timetable-dialog v-model="customTimetableDialogOpen" />
+    <plan-dialog v-model="planDialogOpen" />
   </v-list>
 </template>
 
@@ -38,8 +38,8 @@ import { mdiPlus } from '@mdi/js';
 import { usePlansStore } from '../stores/plans';
 import { courseCount, customTimetableToRoute } from '../lib/util';
 import TimetableListItem from './timetable-list-item.vue';
-import CustomTimetableDialog from './custom-timetable-dialog.vue';
+import PlanDialog from './plan-dialog.vue';
 
 const plans = usePlansStore();
-const customTimetableDialogOpen = ref(false);
+const planDialogOpen = ref(false);
 </script>

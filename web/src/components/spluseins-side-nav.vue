@@ -2,7 +2,7 @@
   <v-navigation-drawer v-model="drawer" width="350">
     <basic-utilities-list />
     <v-divider />
-    <my-timetables-list />
+    <my-plans-list />
     <v-divider />
     <v-list-subheader class="px-4" :title="`Alle Pläne · ${CURRENT_TERM}`" />
     <timetable-search>
@@ -21,7 +21,7 @@ import { storeToRefs } from 'pinia';
 import { useUiStore } from '../stores/ui';
 import { CURRENT_TERM } from '../lib/timetables';
 import TimetableSearch from './timetable-search.vue';
-import MyTimetablesList from './my-timetables-list.vue';
+import MyPlansList from './my-plans-list.vue';
 import GeneralTimetablesList from './general-timetables-list.vue';
 import InstallButtonList from './install-button-list.vue';
 import BasicUtilitiesList from './basic-utilities-list.vue';

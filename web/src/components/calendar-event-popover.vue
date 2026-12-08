@@ -15,7 +15,7 @@
               size="10"
               class="mr-1 mb-1"
             />
-            {{ event.plan?.name ?? calendar.scheduleDisplayName() }}
+            {{ event.plan?.name ?? calendar.currentPlanName() }}
           </div>
           <div class="text-title-large text-wrap">{{ event.name }}</div>
         </div>
@@ -193,7 +193,7 @@ const day = computed(() =>
 
 /* the open plan, the agenda has none */
 const openPlan = computed(() =>
-  props.event?.plan ? undefined : calendar.schedule,
+  props.event?.plan ? undefined : calendar.currentPlan,
 );
 const customPlan = computed(() =>
   isCustomTimetable(openPlan.value)

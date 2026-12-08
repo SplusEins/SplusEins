@@ -79,13 +79,13 @@
       </v-menu>
     </template>
 
-    <custom-timetable-delete-dialog
+    <plan-delete-dialog
       v-if="customSchedule"
       v-model="deleteTimetableDialogOpen"
       :custom-schedule="customSchedule"
       @on-delete="routeToRoot()"
     />
-    <custom-timetable-dialog
+    <plan-dialog
       v-model="editTimetableDialogOpen"
       :custom-schedule="currentAsCustomSchedule"
     />
@@ -125,19 +125,19 @@ import { useAppStore } from '../stores/app';
 import { isCustomTimetable } from '../lib/util';
 import CalendarSubscribeList from './calendar-subscribe-list.vue';
 import ResponsiveIconButton from './responsive-icon-button.vue';
-import CustomTimetableDeleteDialog from './custom-timetable-delete-dialog.vue';
-import CustomTimetableDialog from './custom-timetable-dialog.vue';
+import PlanDeleteDialog from './plan-delete-dialog.vue';
+import PlanDialog from './plan-dialog.vue';
 
 const router = useRouter();
 const calendar = useCalendarStore();
 const plans = usePlansStore();
-const { schedule: currentSchedule, isCustomTimetable: isCustomSchedule } =
+const { currentPlan, isCustomTimetable: isCustomSchedule } =
   storeToRefs(calendar);
 const customSchedule = computed(() =>
-  isCustomTimetable(currentSchedule.value) ? currentSchedule.value : undefined,
+  isCustomTimetable(currentPlan.value) ? currentPlan.value : undefined,
 );
 const regularSchedule = computed(() =>
-  isCustomTimetable(currentSchedule.value) ? undefined : currentSchedule.value,
+  isCustomTimetable(currentPlan.value) ? undefined : currentPlan.value,
 );
 const { mobile: isMobile, lgAndUp, xlAndUp } = useDisplay();
 
@@ -179,7 +179,7 @@ async function share() {
     try {
       await navigator.share({
         url: currentUrl(),
-        title: calendar.scheduleDisplayName(),
+        title: calendar.currentPlanName(),
       });
     } catch (error) {
       // AbortError: the user closed the share dialog

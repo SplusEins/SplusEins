@@ -7,9 +7,9 @@
 
     <!-- there are many timetables, so only render groups once opened -->
     <template v-if="open">
-      <template v-for="(schedules, semester) in semesters">
+      <template v-for="(timetables, semester) in semesters">
         <v-list-group
-          v-if="schedules[0] && semesterLabel(schedules[0].semester)"
+          v-if="timetables[0] && semesterLabel(timetables[0].semester)"
           :key="path + semester"
           :value="path + semester"
         >
@@ -18,17 +18,17 @@
           </template>
 
           <timetable-list-item
-            v-for="schedule in schedules"
-            :key="schedule.id"
-            :timetable="schedule"
+            v-for="timetable in timetables"
+            :key="timetable.id"
+            :timetable="timetable"
           />
         </v-list-group>
 
         <template v-else>
           <timetable-list-item
-            v-for="schedule in schedules"
-            :key="schedule.id"
-            :timetable="schedule"
+            v-for="timetable in timetables"
+            :key="timetable.id"
+            :timetable="timetable"
           />
         </template>
       </template>
@@ -39,11 +39,11 @@
 <script setup lang="ts">
 import { semesterLabel } from '../lib/util';
 import TimetableListItem from './timetable-list-item.vue';
-import type { Schedule } from '../types';
+import type { TimetableEntry } from '../types';
 
 defineProps<{
   path: string;
-  semesters: Record<string, Schedule[]>;
+  semesters: Record<string, TimetableEntry[]>;
   open: boolean;
 }>();
 </script>

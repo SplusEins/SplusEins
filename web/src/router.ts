@@ -7,7 +7,7 @@ const routes = [
     // name and parameter are stored in the browser of users (favorites), do not rename
     name: 'plan-timetable',
     path: '/plan/:timetable?',
-    component: () => import('./pages/timetable.vue'),
+    component: () => import('./pages/plan.vue'),
   },
   {
     path: '/plaene',

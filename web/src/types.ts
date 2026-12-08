@@ -16,11 +16,6 @@ export interface TimetableEntry {
   degree: string;
 }
 
-/* a timetable of the Ostfalia, with the route that shows it */
-export interface Schedule extends TimetableEntry {
-  route: RouteLocationRaw;
-}
-
 /* courses of one or more timetables, created by the user */
 export interface CustomTimetable {
   id: string[];
@@ -29,7 +24,7 @@ export interface CustomTimetable {
   whitelist: string[];
 }
 
-export type AnyTimetable = Schedule | CustomTimetable;
+export type AnyTimetable = TimetableEntry | CustomTimetable;
 
 /* a timetable as shown in the agenda */
 export interface Plan {

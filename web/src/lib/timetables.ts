@@ -2,33 +2,25 @@ import TIMETABLES from '../assets/timetables.json';
 import { apiGet } from './api';
 import { locationOfFaculty } from './locations';
 import type { LocationKey } from './locations';
-import type { Lecture, Schedule } from '../types';
+import type { Lecture, TimetableEntry } from '../types';
 
 /* all timetables of the Ostfalia, they do not change while the app runs */
-export const SCHEDULES: Schedule[] = TIMETABLES.map((timetable) => ({
-  ...timetable,
-  route: {
-    name: 'plan-timetable',
-    params: { timetable: timetable.id },
-  },
-}));
-export const SCHEDULES_BY_ID = new Map(
-  SCHEDULES.map((schedule) => [schedule.id, schedule]),
-);
+export { TIMETABLES };
+export const TIMETABLES_BY_ID = new Map(TIMETABLES.map((t) => [t.id, t]));
 // every timetable id ends with its semester, e.g. '_ws26'
 export const semesterOf = (id: string) => /_[^_]+$/.exec(id)?.[0];
 // all timetables share the term of the last sked_parser run
 export const CURRENT_TERM = TIMETABLES[0]?.id.slice(-4).toUpperCase();
 export const CURRENT_SEMESTERS = new Set(
-  SCHEDULES.map(({ id }) => semesterOf(id)),
+  TIMETABLES.map(({ id }) => semesterOf(id)),
 );
 
 /**
  * Group the timetables: { 'faculty degree': { semester: timetables } }
  */
 export function timetablesAsTree() {
-  const tree: Record<string, Record<string, Schedule[]>> = {};
-  SCHEDULES.forEach((timetable) => {
+  const tree: Record<string, Record<string, TimetableEntry[]>> = {};
+  TIMETABLES.forEach((timetable) => {
     const semesters = (tree[`${timetable.faculty} ${timetable.degree}`] ??= {});
     (semesters[timetable.semester] ??= []).push(timetable);
   });
@@ -49,7 +41,7 @@ const searchText = (text: unknown) =>
 export function searchTimetables(
   query: string,
   location: LocationKey | null,
-): Schedule[] {
+): TimetableEntry[] {
   // skip "sem" or "semester" as in "3. Semester", but keep "se" for "SE"
   const queryWords = searchText(query)
     .split(' ')
@@ -61,11 +53,11 @@ export function searchTimetables(
     const words = searchText(text);
     return (word: string) => words.includes(` ${word}`);
   };
-  const inLabel = ({ label }: Schedule) =>
+  const inLabel = ({ label }: TimetableEntry) =>
     Number(queryWords.some(matches(label)));
-  const atLocation = ({ faculty }: Schedule) =>
+  const atLocation = ({ faculty }: TimetableEntry) =>
     Number(locationOfFaculty(faculty) === location);
-  return SCHEDULES.filter(({ label, faculty, degree, semester }) =>
+  return TIMETABLES.filter(({ label, faculty, degree, semester }) =>
     queryWords.every(matches(`${label} ${faculty} ${degree} ${semester}`)),
   ).sort((a, b) => atLocation(b) - atLocation(a) || inLabel(b) - inLabel(a));
 }
@@ -74,7 +66,7 @@ export function searchTimetables(
  * Return all unique lectures for the given timetable.
  */
 export async function loadUniqueLectures(
-  timetable: Schedule,
+  timetable: TimetableEntry,
 ): Promise<Lecture[]> {
   return (await apiGet<Lecture[]>(`/api/splus/${timetable.id}/lectures`)) ?? [];
 }
