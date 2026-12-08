@@ -2,20 +2,17 @@
   <v-list lines="two">
     <v-list-subheader>Deine Pläne</v-list-subheader>
     <v-expand-transition group>
-      <v-list-item
-        v-for="plan in plans.customSchedules"
-        :key="plan.label"
-        :to="customTimetableToRoute(plan)"
-        :active="plan.label === $route.query.name"
-        :title="plan.label"
-        :subtitle="`Eigener Plan · ${courseCount(plan.whitelist.length)}`"
-      />
-      <timetable-list-item
-        v-for="timetable in plans.favoriteSchedules"
-        :key="timetable.id"
-        :timetable="timetable"
-        subtitle
-      />
+      <div v-for="plan in plans.customSchedules" :key="plan.label">
+        <v-list-item
+          :to="customTimetableToRoute(plan)"
+          :active="plan.label === $route.query.name"
+          :title="plan.label"
+          :subtitle="`Eigener Plan · ${courseCount(plan.whitelist.length)}`"
+        />
+      </div>
+      <div v-for="timetable in plans.favoriteSchedules" :key="timetable.id">
+        <timetable-list-item :timetable="timetable" subtitle />
+      </div>
     </v-expand-transition>
     <div class="px-4 py-2">
       <v-btn
