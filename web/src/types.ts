@@ -16,18 +16,8 @@ export interface TimetableEntry {
   degree: string;
 }
 
-/* courses of one or more timetables, created by the user */
-export interface CustomTimetable {
-  id: string[];
-  label: string;
-  /* ids of the chosen courses */
-  whitelist: string[];
-}
-
-export type AnyTimetable = TimetableEntry | CustomTimetable;
-
-/* a timetable as shown in the agenda */
-export interface Plan {
+/* a plan as shown in the agenda */
+export interface PlanLink {
   name: string;
   route: RouteLocationRaw;
 }
@@ -47,10 +37,12 @@ export interface CalendarEvent {
   sources: string[];
   /* the timetables of the event, if the plan has several */
   origins: TimetableEntry[];
+  /* the page of the timetable at the Ostfalia, if the plan is a plain timetable */
+  ostfaliaUrl?: string;
   courseColor: string;
 }
 
 export interface AgendaEvent extends CalendarEvent {
-  plan: Plan;
+  plan: PlanLink;
   color: string;
 }

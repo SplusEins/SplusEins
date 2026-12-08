@@ -42,7 +42,10 @@ describe('splus', () => {
       .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
       .expect(200);
     expect(response.body.events).toHaveLength(6);
-    expect(response.body.meta.id).toBe(timetable.id);
+    expect(response.body.weeksWithLectures).toEqual([
+      '2026-11-09',
+      '2027-03-29',
+    ]);
     expect(response.body.skippedEntries).toBe(0);
   });
 
@@ -67,24 +70,25 @@ describe('splus', () => {
     expect(response.body[0].slots).toEqual([]);
   });
 
-  it('should return a personal timetable with selected lectures', async () => {
-    const titleId = await titleIdOf('Mathematik 1');
+  it('should return selected lectures of several timetables', async () => {
+    const math = await titleIdOf('Mathematik 1');
     const response = await request(app)
       .get(
-        `/api/splus/${timetable.id},${otherTimetable.id}/${FIXTURE_WEEK}/${titleId}/Mein%20Plan`,
+        `/api/splus/${timetable.id}:${math},${otherTimetable.id}!${math}.x/${FIXTURE_WEEK}`,
       )
       .expect(200);
-    expect(response.body.name).toBe('Mein Plan');
-    expect(response.body.events.map(({ title }: Event) => title)).toEqual([
-      'Mathematik 1',
+    const { events } = response.body;
+    const titles = events.map(({ title }: Event) => title);
+    expect(titles).toHaveLength(6);
+    expect(events[titles.indexOf('Mathematik 1')].sources).toEqual([
+      timetable.id,
     ]);
   });
 
-  it('should return a personal timetable without selected lectures', async () => {
+  it('should return all lectures of several timetables only once', async () => {
     const response = await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}/Mein%20Plan`)
+      .get(`/api/splus/${timetable.id},${otherTimetable.id}/${FIXTURE_WEEK}`)
       .expect(200);
-    expect(response.body.name).toBe('Mein Plan');
     expect(response.body.events).toHaveLength(6);
   });
 
@@ -149,7 +153,7 @@ describe('splus', () => {
     it('should return a calendar of selected lectures', async () => {
       const titleId = await titleIdOf('Mathematik 1');
       const response = await request(app)
-        .get(`/api/ics/v1/${timetable.id},${otherTimetable.id}/${titleId}`)
+        .get(`/api/ics/v1/${timetable.id}:${titleId},${otherTimetable.id}:`)
         .expect(200);
       expect(response.text).toContain('SUMMARY:Mathematik 1');
       expect(response.text).not.toContain('SUMMARY:B7');
