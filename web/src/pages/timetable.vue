@@ -6,16 +6,16 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import { useSplusStore } from '../stores/splus';
+import { useCalendarStore } from '../stores/calendar';
 import { setPageTitle } from '../router';
 import SpluseinsCalendar from '../components/spluseins-calendar.vue';
 import NotFoundPage from './not-found.vue';
 
-const splus = useSplusStore();
-const { schedule } = storeToRefs(splus);
+const calendar = useCalendarStore();
+const { schedule } = storeToRefs(calendar);
 
 // The timetable is described by the URL:
 // /plan/<id> for a regular one or /plan?id=...&course=...&name=... for a personalized one
-splus.importSchedule(useRoute());
-setPageTitle(splus.scheduleDisplayName());
+calendar.importSchedule(useRoute());
+setPageTitle(calendar.scheduleDisplayName());
 </script>

@@ -15,7 +15,7 @@
               size="10"
               class="mr-1 mb-1"
             />
-            {{ event.plan?.name ?? splus.scheduleDisplayName() }}
+            {{ event.plan?.name ?? calendar.scheduleDisplayName() }}
           </div>
           <div class="text-title-large text-wrap">{{ event.name }}</div>
         </div>
@@ -154,7 +154,8 @@ import {
   mdiPlus,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { useSplusStore } from '../stores/splus';
+import { useCalendarStore } from '../stores/calendar';
+import { usePlansStore } from '../stores/plans';
 import {
   customTimetableToRoute,
   isCustomTimetable,
@@ -164,12 +165,13 @@ import { useNow } from '../lib/now';
 import type { AgendaEvent, CalendarEvent, CustomTimetable } from '../types';
 
 const props = defineProps<{
-  /* see getCalendarEvents in stores/splus.ts, plan is only set in the agenda */
+  /* see getCalendarEvents in stores/plans.ts, plan is only set in the agenda */
   event?: CalendarEvent & Partial<AgendaEvent>;
 }>();
 const open = defineModel<boolean>();
 
-const splus = useSplusStore();
+const calendar = useCalendarStore();
+const plans = usePlansStore();
 const router = useRouter();
 const { mobile } = useDisplay();
 
@@ -191,11 +193,11 @@ const day = computed(() =>
 
 /* the open plan, the agenda has none */
 const openPlan = computed(() =>
-  props.event?.plan ? undefined : splus.schedule,
+  props.event?.plan ? undefined : calendar.schedule,
 );
 const customPlan = computed(() =>
   isCustomTimetable(openPlan.value)
-    ? splus.customSchedules[openPlan.value.label]
+    ? plans.customSchedules[openPlan.value.label]
     : undefined,
 );
 /* the normal plan that is open */
@@ -204,7 +206,7 @@ const regularPlan = computed(() =>
 );
 /* custom plans the course of a normal plan can be added to */
 const addTargets = computed(() =>
-  regularPlan.value ? Object.values(splus.customSchedules) : [],
+  regularPlan.value ? Object.values(plans.customSchedules) : [],
 );
 const onlyTarget = computed(() =>
   addTargets.value.length === 1 ? addTargets.value[0] : undefined,
@@ -214,7 +216,7 @@ const has = (plan: CustomTimetable) =>
 
 function addTo(plan: CustomTimetable) {
   if (!regularPlan.value || !props.event) return;
-  splus.addCourseToCustomSchedule(
+  plans.addCourseToCustomSchedule(
     plan.label,
     regularPlan.value.id,
     props.event.id,
@@ -224,7 +226,7 @@ function addTo(plan: CustomTimetable) {
 /* removes the course with all its lectures from the custom plan */
 function hideFromPlan() {
   if (!customPlan.value || !props.event) return;
-  const updated = splus.removeCourseFromCustomSchedule(
+  const updated = plans.removeCourseFromCustomSchedule(
     customPlan.value.label,
     props.event.id,
   );

@@ -8,7 +8,7 @@
       :color="isFavorite ? 'primary' : undefined"
       aria-label="Merken"
       :aria-pressed="isFavorite"
-      @click="splus.toggleFavoriteSchedule(regularSchedule)"
+      @click="plans.toggleFavoriteSchedule(regularSchedule)"
     />
     <responsive-icon-button
       :breakpoint="lgAndUp"
@@ -119,7 +119,8 @@ import {
   mdiPencilOutline,
   mdiCalendarSyncOutline,
 } from '@mdi/js';
-import { useSplusStore } from '../stores/splus';
+import { useCalendarStore } from '../stores/calendar';
+import { usePlansStore } from '../stores/plans';
 import { useAppStore } from '../stores/app';
 import { isCustomTimetable } from '../lib/util';
 import CalendarSubscribeList from './calendar-subscribe-list.vue';
@@ -128,9 +129,10 @@ import CustomTimetableDeleteDialog from './custom-timetable-delete-dialog.vue';
 import CustomTimetableDialog from './custom-timetable-dialog.vue';
 
 const router = useRouter();
-const splus = useSplusStore();
+const calendar = useCalendarStore();
+const plans = usePlansStore();
 const { schedule: currentSchedule, isCustomTimetable: isCustomSchedule } =
-  storeToRefs(splus);
+  storeToRefs(calendar);
 const customSchedule = computed(() =>
   isCustomTimetable(currentSchedule.value) ? currentSchedule.value : undefined,
 );
@@ -146,7 +148,7 @@ const linkCopied = ref(false);
 
 const isFavorite = computed(
   () =>
-    !!regularSchedule.value && splus.isFavoriteSchedule(regularSchedule.value),
+    !!regularSchedule.value && plans.isFavoriteSchedule(regularSchedule.value),
 );
 const timetableIds = computed(
   () =>
@@ -177,7 +179,7 @@ async function share() {
     try {
       await navigator.share({
         url: currentUrl(),
-        title: splus.scheduleDisplayName(),
+        title: calendar.scheduleDisplayName(),
       });
     } catch (error) {
       // AbortError: the user closed the share dialog

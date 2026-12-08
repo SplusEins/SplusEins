@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useSplusStore } from '../stores/splus';
+import { timetablesAsTree } from '../lib/timetables';
 import { useUiStore } from '../stores/ui';
 import {
   LOCATIONS,
@@ -50,7 +50,6 @@ import {
 } from '../lib/locations';
 import TimetableGroup from './timetable-group.vue';
 
-const splus = useSplusStore();
 const ui = useUiStore();
 
 /* names of the opened groups */
@@ -59,7 +58,7 @@ const rendered = ref(new Set<string>());
 watch(opened, (paths) => paths.forEach((path) => rendered.value.add(path)));
 
 const groups = computed(() =>
-  Object.entries(splus.getTimetablesAsTree).map(([path, semesters]) => ({
+  Object.entries(timetablesAsTree()).map(([path, semesters]) => ({
     path,
     semesters,
     location: locationOfFaculty(

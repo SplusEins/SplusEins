@@ -96,7 +96,8 @@ import { computed, defineAsyncComponent, provide, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { mdiArrowLeft, mdiClose, mdiPlus } from '@mdi/js';
 import { courseCount, customTimetableToRoute, uniq } from '../lib/util';
-import { useSplusStore, loadUniqueLectures } from '../stores/splus';
+import { usePlansStore } from '../stores/plans';
+import { SCHEDULES_BY_ID, loadUniqueLectures } from '../lib/timetables';
 import { useAppStore } from '../stores/app';
 import { TIMETABLE_PICKER } from '../lib/timetablePicker';
 import TimetableSearch from './timetable-search.vue';
@@ -116,7 +117,7 @@ const props = defineProps<{
 const dialogOpen = defineModel<boolean>({ default: false });
 
 const router = useRouter();
-const splus = useSplusStore();
+const plans = usePlansStore();
 
 // keeps the requests and the list manageable
 const maxSchedules = 8;
@@ -154,18 +155,17 @@ const selectedIds = computed(() => selectedSchedules.value.map(({ id }) => id));
 const rules = {
   required: (value: string) => !!value || 'Pflichtfeld',
   uniqueScheduleLabel: (value: string) =>
-    !splus.timetableIds.includes(value) || 'Name schon vergeben',
+    !SCHEDULES_BY_ID.has(value) || 'Name schon vergeben',
   uniqueCustomScheduleLabel: (value: string) =>
     value === props.customSchedule?.label ||
-    !splus.customTimetableLabels.includes(value) ||
+    !plans.customTimetableLabels.includes(value) ||
     'Name schon vergeben',
 };
 
 /* "Mein Plan", or "Mein Plan 2" etc. if that is taken */
 function defaultName() {
   const taken = (name: string) =>
-    splus.customTimetableLabels.includes(name) ||
-    splus.timetableIds.includes(name);
+    plans.customTimetableLabels.includes(name) || SCHEDULES_BY_ID.has(name);
   let name = 'Mein Plan';
   for (let i = 2; taken(name); i++) name = `Mein Plan ${i}`;
   return name;
@@ -228,7 +228,7 @@ function save() {
   if (isNew.value || !props.customSchedule) {
     void router.push(route);
   } else {
-    splus.replaceCustomSchedule(props.customSchedule, customSchedule);
+    plans.replaceCustomSchedule(props.customSchedule, customSchedule);
     void router.replace(route);
   }
 }
@@ -241,7 +241,7 @@ async function load(customSchedule: CustomTimetable) {
 
   await Promise.all(
     customSchedule.id
-      .map((id) => splus.getTimetableById(id))
+      .map((id) => SCHEDULES_BY_ID.get(id))
       // timetables which do not exist anymore
       .filter((schedule) => schedule !== undefined)
       .map(addSchedule),

@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title>Als Nächstes</v-card-title>
 
-    <template v-if="!splus.hasSubscribableTimetables">
+    <template v-if="!plans.hasSavedTimetables">
       <v-card-text class="pb-0">
         Such deinen Stundenplan und merke ihn dir mit
         <v-icon :icon="mdiHeartOutline" size="small" aria-label="Herz" />, dann
@@ -14,7 +14,7 @@
     <v-fade-transition v-else mode="out-in">
       <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
 
-      <v-card-text v-else-if="events.length === 0 && splus.agendaFailed">
+      <v-card-text v-else-if="events.length === 0 && plans.agendaFailed">
         <empty-hint :icon="mdiCloudOffOutline">
           Vorlesungen konnten nicht geladen werden.
         </empty-hint>
@@ -80,11 +80,11 @@
     <calendar-event-popover v-model="selectedOpen" :event="selected" />
 
     <v-card-actions
-      v-if="mobile && splus.hasSubscribableTimetables"
+      v-if="mobile && plans.hasSavedTimetables"
       class="flex-wrap ga-2 px-4"
     >
       <v-btn
-        v-for="plan in plans"
+        v-for="plan in chips"
         :key="plan.name"
         :to="plan.route"
         :append-icon="mdiChevronRight"
@@ -112,7 +112,8 @@ import {
   mdiMapMarkerOutline,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { planColor, useSplusStore } from '../stores/splus';
+import { planColor } from '../lib/events';
+import { usePlansStore } from '../stores/plans';
 import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
@@ -124,9 +125,9 @@ const MAX_EVENTS = 5;
 const MAX_DAYS = 2;
 const CHIP_LABEL_LENGTH = 24;
 
-const splus = useSplusStore();
+const plans = usePlansStore();
 const { mobile } = useDisplay();
-const loading = ref(splus.agendaEvents.length === 0);
+const loading = ref(plans.agendaEvents.length === 0);
 const selected = ref<AgendaEvent>();
 const selectedOpen = ref(false);
 
@@ -134,8 +135,8 @@ function showEvent(event: AgendaEvent) {
   selected.value = event;
   selectedOpen.value = true;
 }
-const plans = computed(() =>
-  splus.subscribableTimetables.map((timetable, i) => ({
+const chips = computed(() =>
+  plans.savedTimetables.map((timetable, i) => ({
     ...timetablePlan(timetable),
     name: timetableDisplayName(timetable, CHIP_LABEL_LENGTH),
     color: planColor(i),
@@ -146,7 +147,7 @@ const now = useNow();
 
 const events = computed(() => {
   const seen = new Set();
-  const upcoming = splus.agendaEvents
+  const upcoming = plans.agendaEvents
     .map((event) => {
       const start = dayjs(event.start);
       const end = dayjs(event.end);
@@ -173,11 +174,11 @@ const events = computed(() => {
 });
 
 async function load() {
-  if (!splus.hasSubscribableTimetables) return;
-  loading.value = splus.agendaEvents.length === 0;
-  await splus.loadAgendaEvents();
+  if (!plans.hasSavedTimetables) return;
+  loading.value = plans.agendaEvents.length === 0;
+  await plans.loadAgendaEvents();
   loading.value = false;
 }
 onMounted(load);
-watch(() => splus.subscribableTimetables, load);
+watch(() => plans.savedTimetables, load);
 </script>
