@@ -9,6 +9,7 @@
     :class="{ 'bg-surface': mobile }"
   >
     <plan-save-bar />
+    <plan-dialog v-model="planDialogOpen" :plan="currentPlan" />
     <v-toolbar flat density="compact" color="transparent" class="mb-2">
       <v-btn
         v-tooltip:bottom="'Vorherige Woche'"
@@ -49,6 +50,17 @@
 
       <calendar-action-bar />
     </v-toolbar>
+    <div v-if="chips.length" class="px-4 pb-2 d-flex flex-wrap ga-2">
+      <v-chip
+        v-for="chip in chips"
+        :key="chip.id"
+        :prepend-icon="chip.hidden ? mdiEyeOffOutline : undefined"
+        size="small"
+        @click="planDialogOpen = true"
+      >
+        {{ chip.text }}
+      </v-chip>
+    </div>
 
     <!-- the hours must not wrap like the text of cards does -->
     <v-card :border="!mobile" :rounded="mobile ? 0 : 'lg'">
@@ -191,18 +203,54 @@ import {
   mdiCalendarTodayOutline,
   mdiChevronLeft,
   mdiChevronRight,
+  mdiEyeOffOutline,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
 import { TIMETABLES_BY_ID } from '../lib/timetables';
+import { sourceCoursesHint } from '../lib/plans';
+import { timetableDisplayName } from '../lib/util';
 import type { CalendarEvent } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
 import PlanSaveBar from './plan-save-bar.vue';
+import PlanDialog from './plan-dialog.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 
 const calendar = useCalendarStore();
 const { currentPlan, week, getCalendarEvents: events } = storeToRefs(calendar);
 const { mobile } = useDisplay();
+
+const planDialogOpen = ref(false);
+/**
+ * The timetables of a combined plan, or the hidden courses of a single
+ * timetable, whose name is already in the header
+ */
+const chips = computed(() => {
+  const sources = currentPlan.value?.sources ?? [];
+  const [single] = sources;
+  if (sources.length === 1 && single) {
+    const hint = sourceCoursesHint(single);
+    return hint
+      ? [
+          {
+            id: single.id,
+            hidden: true,
+            text: hint.charAt(0).toUpperCase() + hint.slice(1),
+          },
+        ]
+      : [];
+  }
+  return sources.map((source) => {
+    const timetable = TIMETABLES_BY_ID.get(source.id);
+    const name = timetable ? timetableDisplayName(timetable) : source.id;
+    const hint = sourceCoursesHint(source);
+    return {
+      id: source.id,
+      hidden: !!hint,
+      text: hint ? `${name} · ${hint}` : name,
+    };
+  });
+});
 
 const weekTransition = ref('slide-x-reverse-transition');
 watch(week, (now, before) => {

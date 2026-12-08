@@ -1,4 +1,5 @@
 import {
+  courseCount,
   timetableDisplayName,
   timetableSubtitle,
   truncateText,
@@ -143,4 +144,13 @@ export function planSubtitle(plan: Plan): string {
   }
   const timetable = TIMETABLES_BY_ID.get(sources[0]?.id ?? '');
   return timetable ? timetableSubtitle(timetable) : '';
+}
+
+/**
+ * @returns e.g. 'ohne 1 Kurs' or 'nur 3 Kurse', '' for all courses
+ */
+export function sourceCoursesHint({ except, only }: Source): string {
+  if (except?.length) return `ohne ${courseCount(except.length)}`;
+  if (only) return `nur ${courseCount(only.length)}`;
+  return '';
 }
