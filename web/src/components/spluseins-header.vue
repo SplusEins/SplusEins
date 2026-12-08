@@ -72,6 +72,7 @@ import { useDisplay } from 'vuetify';
 import { mdiThemeLightDark, mdiDotsVertical } from '@mdi/js';
 import { useUiStore } from '../stores/ui';
 import { useCalendarStore } from '../stores/calendar';
+import { planDisplayName } from '../lib/plans';
 import { pendingRequests } from '../lib/api';
 import { staging, version } from '../lib/config';
 import InstallButtonList from './install-button-list.vue';
@@ -86,9 +87,9 @@ const { mobile } = useDisplay();
 
 const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 
-const planTitle = computed(() => calendar.currentPlanName(40));
+const planTitle = computed(() => planDisplayName(calendar.currentPlan, 40));
 const showPlanTitle = computed(
-  () => route.name === 'plan-timetable' && !!planTitle.value,
+  () => route.name === 'plan' && !!planTitle.value,
 );
 </script>
 

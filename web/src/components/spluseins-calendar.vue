@@ -156,7 +156,7 @@
         <div class="text-body-medium text-medium-emphasis mt-2">
           Prüfe im Zweifel den
           <a
-            :href="timetablePath ?? 'https://stundenplan.ostfalia.de/'"
+            :href="original ?? 'https://stundenplan.ostfalia.de/'"
             class="text-medium-emphasis"
             target="_blank"
             rel="nofollow noopener"
@@ -183,8 +183,8 @@
     >
       {{ skippedText }}
       <a
-        v-if="timetablePath"
-        :href="timetablePath"
+        v-if="original"
+        :href="original"
         target="_blank"
         rel="nofollow noopener"
       >
@@ -192,8 +192,8 @@
       </a>
     </div>
     <a
-      v-else-if="timetablePath"
-      :href="timetablePath"
+      v-else-if="original"
+      :href="original"
       class="pt-1 d-flex justify-end text-body-small text-medium-emphasis"
       target="_blank"
       rel="nofollow noopener"
@@ -217,7 +217,7 @@ import {
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
-import { isCustomTimetable } from '../lib/util';
+import { TIMETABLES_BY_ID } from '../lib/timetables';
 import { changeLabels, defaultWeek, formatDayjs } from '../lib/events';
 import type { CalendarEvent, Change } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
@@ -243,6 +243,14 @@ const calendarEvents = computed(() =>
   })),
 );
 
+/* sked page of a plan from one timetable */
+const original = computed(() => {
+  const [source, ...others] = currentPlan.value?.sources ?? [];
+  return source && others.length === 0
+    ? TIMETABLES_BY_ID.get(source.id)?.timetablePath
+    : undefined;
+});
+
 const calendarEndDate = computed(() =>
   dayjs(week.value)
     .add(calendar.lastWeekday - 1, 'days')
@@ -264,12 +272,6 @@ const skippedText = computed(() =>
   calendar.skippedEntries === 1
     ? '1 Eintrag konnte nicht gelesen werden.'
     : `${calendar.skippedEntries} Einträge konnten nicht gelesen werden.`,
-);
-
-const timetablePath = computed(() =>
-  isCustomTimetable(currentPlan.value)
-    ? undefined
-    : currentPlan.value?.timetablePath,
 );
 
 // a tab can stay open for days, so get changes when it is shown again

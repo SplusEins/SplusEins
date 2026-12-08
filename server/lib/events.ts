@@ -4,9 +4,12 @@ import { markChanges } from './changes.ts';
 import { shortHash } from './shortHash.ts';
 import type {
   Event,
+  PlanEvent,
   PlanEvents,
   TimetableEntry,
 } from '@spluseins/shared/api.ts';
+import { includesCourse } from '@spluseins/shared/sources.ts';
+import type { Source } from './timetables.ts';
 import { fetchTimetable } from './SkedApi.ts';
 import {
   parseSkedCSV,
@@ -20,9 +23,9 @@ import { getRoomLocations } from './Room/RoomLocationApi.ts';
 import { allowLinks, stripHtml } from './sanitize.ts';
 
 /* an event of one timetable, as cached */
-export type TimetableEvent = Omit<Event, 'colorIndex' | 'sources'>;
+export type TimetableEvent = Omit<Event, 'colorIndex'>;
 
-const CACHE_SECONDS = config.splusCacheSeconds;
+const CACHE_SECONDS = config.timetableCacheSeconds;
 const ACADEMIC_TITLES =
   /^(Prof\.?|Dr\.?|Dipl\.?|Ing\.?|Inform\.?|Herr|Frau|MA|BA|rer\.|nat\.|Master|Bachelor)$/i;
 
@@ -152,49 +155,39 @@ export function eventKey(event: TimetableEvent): string {
 }
 
 /**
- * @param timetables the timetables to merge
- * @param titleIds return only events with these ids, or all if empty
- * @returns the events of the semester, each only once even if it is in
- *   several timetables
+ * @param sources the timetables to merge, each with its selected courses
+ * @returns the events of the semester, each only once with all sources it
+ *   is in, and the number of entries of the timetables that could not be read
  */
-export async function getEvents(
-  timetables: TimetableEntry[],
-  titleIds: string[] = [],
-): Promise<PlanEvents> {
-  let skippedEntries = 0;
-  const events = (
-    await Promise.all(
-      timetables.map(async (timetable) => {
-        const { events: parsed, skippedEntries: skipped } =
-          await parseTimetable(timetable);
-        skippedEntries += skipped;
-        // index over the whole semester so a course keeps its color every week
-        const titles = [...new Set(parsed.map(({ title }) => title))].sort();
-        return (
-          parsed
-            .filter(
-              (event) => titleIds.length === 0 || titleIds.includes(event.id),
-            )
-            // copies, the parsed events are cached
-            .map((event) => ({
-              ...event,
-              colorIndex: titles.indexOf(event.title),
-              sources: [timetable.id],
-            }))
-        );
-      }),
-    )
-  ).flat();
-  console.log(
-    `Serving ${events.length} events for ${timetables.map(({ id }) => id).join(',')}`,
+export async function getEvents(sources: Source[]): Promise<PlanEvents> {
+  const results = await Promise.all(
+    sources.map(({ timetable }) => parseTimetable(timetable)),
   );
+  const parsed = results.map(({ events }) => events);
+  // index over the whole semester so a course keeps its color every week
+  const titles = [...new Set(parsed.flat().map(({ title }) => title))].sort();
+  const allEvents = sources.flatMap((source, i) => {
+    const events = (parsed[i] ?? [])
+      .filter((event) => includesCourse(source, event.id))
+      // copies, the parsed events are cached
+      .map((event) => ({
+        ...event,
+        colorIndex: titles.indexOf(event.title),
+        sources: [source.timetable.id],
+      }));
+    console.log(`Serving ${events.length} events for ${source.timetable.id}`);
+    return events;
+  });
 
   // filter duplicates
-  const eventsByKey = new Map<string, (typeof events)[number]>();
-  events.forEach((event) => {
+  const eventsByKey = new Map<string, PlanEvent>();
+  allEvents.forEach((event) => {
     const known = eventsByKey.get(eventKey(event));
     if (known) {
-      known.sources = [...new Set([...known.sources, ...event.sources])];
+      const [id] = event.sources;
+      if (id !== undefined && !known.sources.includes(id)) {
+        known.sources.push(id);
+      }
       // still in one of the timetables, so it takes place
       if (known.change === 'cancelled') known.change = event.change;
     } else {
@@ -203,6 +196,9 @@ export async function getEvents(
   });
   return {
     events: [...eventsByKey.values()],
-    skippedEntries,
+    skippedEntries: results.reduce(
+      (sum, { skippedEntries }) => sum + skippedEntries,
+      0,
+    ),
   };
 }

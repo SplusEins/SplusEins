@@ -1,15 +1,10 @@
 import dayjs from './dayjs';
 import { apiGet } from './api';
-import { isCustomTimetable } from './util';
+import { sourcesToString } from './plans';
 import { timetablesOf } from './timetables';
 import type { Dayjs } from 'dayjs';
-import type {
-  AnyTimetable,
-  CalendarEvent,
-  Change,
-  Event,
-  PlanEvents,
-} from '../types';
+import type { Plan } from './plans';
+import type { CalendarEvent, Change, PlanEvent, PlanEvents } from '../types';
 
 export const changeLabels: Record<Change, string> = {
   new: 'Neuer Termin',
@@ -42,35 +37,24 @@ const COURSE_COLORS = [
   '#0A7E84',
 ];
 
-// agenda and its plan chips colour by plan
+// colours courses in the week view, and plans in the agenda and its chips
 export function planColor(index: number): string {
   return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
-export function toCalendarEvent(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): CalendarEvent {
+export function toCalendarEvent(event: PlanEvent, plan?: Plan): CalendarEvent {
   return {
     ...event,
-    color: courseColor(event, timetable),
+    color: planColor(event.colorIndex),
     origins:
-      isCustomTimetable(timetable) && timetable.id.length > 1
+      plan && (plan.name || plan.sources.length > 1)
         ? timetablesOf(event.sources)
         : [],
+    ostfaliaUrl:
+      plan && !plan.name && plan.sources.length === 1
+        ? timetablesOf(event.sources)[0]?.timetablePath
+        : undefined,
   };
-}
-
-function courseColor(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): string {
-  // custom plans combine several plans, whose indexes would collide
-  const whitelist = isCustomTimetable(timetable) ? timetable.whitelist : [];
-  const index = whitelist.length
-    ? whitelist.indexOf(event.id)
-    : event.colorIndex;
-  return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
 export const formatDayjs = (date: Dayjs) => {
@@ -87,16 +71,16 @@ export function defaultWeek() {
 }
 
 /**
- * @returns all events of the semester of the given timetable and the number
- *   of entries the server could not read
+ * @returns all events of the semester of the plan and the number of entries
+ *   the server could not read
  */
 export async function loadEvents(
-  timetable: AnyTimetable,
+  plan: Plan,
   signal?: AbortSignal,
 ): Promise<PlanEvents> {
-  const path = isCustomTimetable(timetable)
-    ? `${timetable.id.join(',')}/${timetable.whitelist.join(',')}`
-    : timetable.id;
-  const data = await apiGet<PlanEvents>(`/api/splus/${path}`, signal);
+  const data = await apiGet<PlanEvents>(
+    `/api/events/${sourcesToString(plan.sources)}`,
+    signal,
+  );
   return data ?? { events: [], skippedEntries: 0 };
 }

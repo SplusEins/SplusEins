@@ -2,7 +2,7 @@
   <v-card>
     <v-card-title>Als Nächstes</v-card-title>
 
-    <template v-if="!plans.hasSavedTimetables">
+    <template v-if="!plans.hasPlans">
       <v-card-text class="pb-0">
         Such deinen Stundenplan und merke ihn dir mit
         <v-icon :icon="mdiHeartOutline" size="small" aria-label="Herz" />, dann
@@ -82,9 +82,6 @@
                   <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
                   {{ event.location }}
                 </v-list-item-subtitle>
-                <v-list-item-subtitle v-if="event.origin">
-                  {{ event.origin }}
-                </v-list-item-subtitle>
               </div>
             </div>
           </v-list-item>
@@ -94,10 +91,7 @@
 
     <calendar-event-popover v-model="selectedOpen" :event="selected" />
 
-    <v-card-actions
-      v-if="mobile && plans.hasSavedTimetables"
-      class="flex-wrap ga-2 px-4"
-    >
+    <v-card-actions v-if="mobile && plans.hasPlans" class="flex-wrap ga-2 px-4">
       <v-btn
         v-for="plan in chips"
         :key="plan.name"
@@ -127,9 +121,10 @@ import {
   mdiMapMarkerOutline,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { changeLabels, planColor } from '../lib/events';
 import { usePlansStore } from '../stores/plans';
-import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
+import { changeLabels, planColor } from '../lib/events';
+import { relativeDay } from '../lib/util';
+import { planLink } from '../lib/plans';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
@@ -151,9 +146,8 @@ function showEvent(event: CalendarEvent) {
   selectedOpen.value = true;
 }
 const chips = computed(() =>
-  plans.savedTimetables.map((timetable, i) => ({
-    ...timetablePlan(timetable),
-    name: timetableDisplayName(timetable, CHIP_LABEL_LENGTH),
+  plans.plans.map((plan, i) => ({
+    ...planLink(plan, CHIP_LABEL_LENGTH),
     color: planColor(i),
   })),
 );
@@ -170,7 +164,6 @@ const events = computed(() => {
       return {
         ...event,
         agendaEvent: event,
-        origin: event.origins.map((t) => timetableDisplayName(t)).join(', '),
         key: `${event.title}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
@@ -196,11 +189,11 @@ const events = computed(() => {
 });
 
 async function load() {
-  if (!plans.hasSavedTimetables) return;
+  if (!plans.hasPlans) return;
   loading.value = plans.agendaEvents.length === 0;
   await plans.loadAgendaEvents();
   loading.value = false;
 }
 onMounted(load);
-watch(() => plans.savedTimetables, load);
+watch(() => plans.plans, load);
 </script>

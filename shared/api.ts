@@ -71,8 +71,9 @@ export interface TimetableEntry {
   degree: string;
 }
 
+/* the events of a plan, see GET /events/:sources */
 export interface PlanEvents {
-  events: Event[];
+  events: PlanEvent[];
   /* number of entries of the timetables that could not be read */
   skippedEntries: number;
 }
@@ -97,13 +98,17 @@ export interface Event {
   organiserShortname: string;
   description: string;
   colorIndex: number;
-  /* ids of the requested timetables which contain the event */
-  sources?: string[];
   /* set until the event starts if it changed in the last version of the plan */
   change?: Change;
 }
 
 export type Change = 'new' | 'time' | 'room' | 'cancelled';
+
+/* an event of a plan */
+export interface PlanEvent extends Event {
+  /* ids of the requested timetables which contain the event */
+  sources: string[];
+}
 
 export interface BusDeparture {
   /* ISO date, including the delay */

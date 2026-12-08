@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  customTimetableToRoute,
   semesterLabel,
   timetableDisplayName,
   truncateText,
@@ -31,19 +30,5 @@ describe('util', () => {
     expect(
       timetableDisplayName(stub<TimetableEntry>({ label: 'A-Gebäude' })),
     ).toBe('A-Gebäude');
-  });
-
-  it('customTimetableToRoute describes the timetable in the query', () => {
-    expect(
-      customTimetableToRoute({
-        id: ['a', 'b'],
-        label: 'Mein Plan',
-        whitelist: ['x'],
-      }),
-    ).toEqual({
-      name: 'plan-timetable',
-      params: {},
-      query: { id: ['a', 'b'], course: ['x'], name: 'Mein Plan', v: '1' },
-    });
   });
 });

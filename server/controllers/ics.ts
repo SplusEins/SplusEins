@@ -7,7 +7,7 @@ import type { Event } from '@spluseins/shared/api.ts';
 import { eventKey, getEvents } from '../lib/events.ts';
 import { stripHtml } from '../lib/sanitize.ts';
 import { roomsToText } from '../lib/Room/RoomLocationApi.ts';
-import { findTimetables, splitList } from '../lib/timetables.ts';
+import { parseSources } from '../lib/timetables.ts';
 
 const router = express.Router();
 const sha256 = (x: string) =>
@@ -31,28 +31,23 @@ function eventToICSEvent(event: Event) {
 }
 
 /**
- * Get all events of the semester for the given timetables,
- * then filter for the given titles.
+ * Get the events of the semester of the given timetables
  *
  * @param version Reserved for later use, should be 'v1'
- * @param timetables Comma-separated list of timetable IDs
- * @param courses Comma-separated list of course IDs
+ * @param sources Timetables and courses like in GET /events/:sources
  * @return An ICS calendar
  */
-router.get('/:version/:timetables{/:courses}', async (req, res, next) => {
-  const timetables = findTimetables(req.params.timetables);
+router.get('/:version/:sources', async (req, res, next) => {
+  const sources = parseSources(req.params.sources);
 
-  if (timetables.length === 0) {
+  if (sources.length === 0) {
     res.set('Cache-Control', BROWSER_CACHE);
     res.sendStatus(404);
     return;
   }
 
   try {
-    const { events } = await getEvents(
-      timetables,
-      splitList(req.params.courses),
-    );
+    const { events } = await getEvents(sources);
     const cal = ical({ events: events.map(eventToICSEvent) });
 
     res.set('Content-Type', 'text/plain');

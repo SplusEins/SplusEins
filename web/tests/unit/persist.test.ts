@@ -7,12 +7,11 @@ import { usePlansStore } from '../../src/stores/plans';
 import { useCalendarStore } from '../../src/stores/calendar';
 import { useAppStore } from '../../src/stores/app';
 import { before, nextTimetable, stub, timetable } from '../helpers';
-import type { Event } from '../../src/types';
+import type { PlanEvent } from '../../src/types';
 
-const custom = { id: [timetable.id], label: 'Plan', whitelist: ['x'] };
+const plan = { name: 'Plan', sources: [{ id: timetable.id, only: ['x'] }] };
 
 const STORAGE_KEY = 'spluseins-state';
-const LEGACY_STORAGE_KEY = 'spluseins';
 
 function stubLocalStorage(items: Record<string, string> = {}) {
   vi.stubGlobal('localStorage', {
@@ -33,138 +32,59 @@ describe('persistStores', () => {
     pinia = createPinia();
   });
 
-  it('restores the saved settings and timetables', () => {
+  it('restores the saved settings and plans', () => {
     stubLocalStorage({
       [STORAGE_KEY]: JSON.stringify({
-        version: 19,
+        version: 20,
         ui: { isDark: true },
-        splus: { favoriteIds: [timetable.id] },
+        plans: [plan],
       }),
     });
     persistStores(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
+    expect(usePlansStore(pinia).plans).toEqual([plan]);
   });
 
-  it('converts the timetables saved by version 18', () => {
-    const items = stubLocalStorage({
-      [LEGACY_STORAGE_KEY]: JSON.stringify({
-        version: 18,
-        splus: {
-          customSchedules: { Plan: custom },
-          favoriteSchedules: [timetable],
-        },
-      }),
-    });
-    persistStores(pinia);
-    const plans = usePlansStore(pinia);
-    expect(plans.favoriteIds).toEqual([timetable.id]);
-    expect(saved(items)).toHaveProperty('splus', {
-      customSchedules: { Plan: custom },
-      favoriteIds: [timetable.id],
-    });
-  });
-
-  it('converts incomplete data of version 18', () => {
-    stubLocalStorage({
-      [LEGACY_STORAGE_KEY]: JSON.stringify({
-        version: 18,
-        ui: { isDark: true },
-        splus: {
-          customSchedules: null,
-          favoriteSchedules: [null, timetable],
-        },
-      }),
-    });
-    persistStores(pinia);
-    const plans = usePlansStore(pinia);
-    expect(useUiStore(pinia).isDark).toBe(true);
-    expect(plans.favoriteIds).toEqual([timetable.id]);
-  });
-
-  it('starts without timetables if the saved ones cannot be read', () => {
+  it('starts without plans if the saved ones cannot be read', () => {
     stubLocalStorage({
       [STORAGE_KEY]: JSON.stringify({
-        version: 19,
+        version: 20,
         ui: { isDark: true },
-        splus: { favoriteIds: 'broken', customSchedules: { Plan: custom } },
+        plans: 'broken',
       }),
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     persistStores(pinia);
-    const plans = usePlansStore(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(plans.favoriteIds).toEqual([]);
-    expect(plans.customSchedules).toEqual({});
-  });
-
-  it('drops broken timetables of version 18 but keeps the settings', () => {
-    stubLocalStorage({
-      [LEGACY_STORAGE_KEY]: JSON.stringify({
-        version: 18,
-        ui: { isDark: true },
-        splus: { customSchedules: 'broken', favoriteSchedules: 'broken' },
-      }),
-    });
-    persistStores(pinia);
-    const plans = usePlansStore(pinia);
-    expect(useUiStore(pinia).isDark).toBe(true);
-    expect(plans.favoriteIds).toEqual([]);
-    expect(plans.customSchedules).toEqual({});
-  });
-
-  it('leaves the data of version 18 for older app versions', async () => {
-    const legacy = JSON.stringify({
-      version: 18,
-      splus: { favoriteSchedules: [timetable] },
-    });
-    const items = stubLocalStorage({ [LEGACY_STORAGE_KEY]: legacy });
-    persistStores(pinia);
-    useUiStore(pinia).toggleDark();
-    await nextTick();
-    expect(items[LEGACY_STORAGE_KEY]).toBe(legacy);
-  });
-
-  it('prefers the data of the current version', () => {
-    stubLocalStorage({
-      [LEGACY_STORAGE_KEY]: JSON.stringify({
-        version: 18,
-        splus: { favoriteSchedules: [] },
-      }),
-      [STORAGE_KEY]: JSON.stringify({
-        version: 19,
-        splus: { favoriteIds: [timetable.id] },
-      }),
-    });
-    persistStores(pinia);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
+    expect(usePlansStore(pinia).plans).toEqual([]);
   });
 
   it('forgets timetables of past semesters', () => {
     stubLocalStorage({
       [STORAGE_KEY]: JSON.stringify({
-        version: 19,
-        splus: { favoriteIds: ['old_ss25', timetable.id] },
+        version: 20,
+        plans: [{ sources: [{ id: 'old_ss25' }] }, plan],
       }),
     });
     persistStores(pinia);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
+    expect(usePlansStore(pinia).plans).toEqual([plan]);
   });
 
-  it('deletes the timetables of an unknown older version but keeps the settings', () => {
+  it('deletes the plans of older versions but keeps the settings', () => {
     stubLocalStorage({
-      [LEGACY_STORAGE_KEY]: JSON.stringify({
-        version: 17,
+      [STORAGE_KEY]: JSON.stringify({
+        version: 18,
         ui: { isDark: true },
         splus: { favoriteIds: [timetable.id] },
+        plans: [plan],
       }),
     });
     persistStores(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([]);
+    expect(usePlansStore(pinia).plans).toEqual([]);
   });
 
-  it('moves favorites to the next semester and tells so', () => {
+  it('moves the remembered timetables of version 19 to the next semester', () => {
     stubLocalStorage({
       [STORAGE_KEY]: JSON.stringify({
         version: 19,
@@ -172,7 +92,9 @@ describe('persistStores', () => {
       }),
     });
     persistStores(pinia);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([nextTimetable.id]);
+    expect(usePlansStore(pinia).plans).toEqual([
+      { sources: [{ id: nextTimetable.id }] },
+    ]);
     expect(useAppStore(pinia).messageQueue).toEqual([
       'Willkommen zurück! Deine gemerkten Pläne zeigen jetzt das nächste Semester.',
     ]);
@@ -187,14 +109,14 @@ describe('persistStores', () => {
 
   it('restores the location and drops unknown ones', () => {
     stubLocalStorage({
-      [STORAGE_KEY]: JSON.stringify({ version: 19, ui: { location: 'sz' } }),
+      [STORAGE_KEY]: JSON.stringify({ version: 20, ui: { location: 'sz' } }),
     });
     persistStores(pinia);
     expect(useUiStore(pinia).location).toBe('sz');
 
     pinia = createPinia();
     stubLocalStorage({
-      [STORAGE_KEY]: JSON.stringify({ version: 19, ui: { location: 'xy' } }),
+      [STORAGE_KEY]: JSON.stringify({ version: 20, ui: { location: 'xy' } }),
     });
     persistStores(pinia);
     expect(useUiStore(pinia).location).toBeNull();
@@ -204,20 +126,23 @@ describe('persistStores', () => {
     const items = stubLocalStorage();
     persistStores(pinia);
     useUiStore(pinia).toggleDark();
-    usePlansStore(pinia).toggleFavoriteSchedule(timetable);
+    usePlansStore(pinia).toggleRemembered({ id: timetable.id });
     await nextTick();
     expect(saved(items)).toMatchObject({
-      version: 19,
+      version: 20,
       ui: { isDark: true, hasSeenDisclaimer: false, location: null },
-      splus: { favoriteIds: [timetable.id] },
+      plans: [{ sources: [{ id: timetable.id }] }],
     });
   });
 
   it('does not save other changes', async () => {
     const items = stubLocalStorage();
     persistStores(pinia);
+    useUiStore(pinia).toggleDark();
+    await nextTick();
     const before = items[STORAGE_KEY];
-    useCalendarStore(pinia).events = [stub<Event>({ title: 'Vorlesung' })];
+    expect(before).toBeDefined();
+    useCalendarStore(pinia).events = [stub<PlanEvent>({ title: 'Vorlesung' })];
     await nextTick();
     expect(items[STORAGE_KEY]).toBe(before);
   });

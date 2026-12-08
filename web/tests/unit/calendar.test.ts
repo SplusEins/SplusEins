@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useCalendarStore } from '../../src/stores/calendar';
 import { usePlansStore } from '../../src/stores/plans';
 import { useAppStore } from '../../src/stores/app';
+import type { Source } from '../../src/lib/plans';
 import {
   otherTimetable,
   stub,
@@ -10,13 +11,19 @@ import {
   stubPendingFetch,
   timetable,
 } from '../helpers';
-import type { Event } from '../../src/types';
+import type { PlanEvent } from '../../src/types';
 
-const open = (id: string) => ({ params: { timetable: id }, query: {} });
-const event = (fields: Partial<Event>) => stub<Event>(fields);
+const event = (fields: Partial<PlanEvent>) => stub<PlanEvent>(fields);
+const remembered = (id = timetable.id) => ({ sources: [{ id }] });
+const named = (
+  name: string,
+  sources: Source[] = [{ id: timetable.id, only: ['x'] }],
+) => ({ name, sources });
 
 describe('calendar store', () => {
   let calendar: ReturnType<typeof useCalendarStore>;
+  const open = (sources: string, name?: string) =>
+    calendar.openPlan({ params: { sources }, query: name ? { name } : {} });
 
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -28,49 +35,44 @@ describe('calendar store', () => {
     vi.restoreAllMocks();
   });
 
-  describe('importSchedule', () => {
-    it('opens a regular timetable', () => {
-      calendar.importSchedule(open(timetable.id));
-      expect(calendar.currentPlan?.id).toBe(timetable.id);
-      expect(calendar.isCustomTimetable).toBe(false);
+  describe('openPlan', () => {
+    it('opens a timetable', () => {
+      open(timetable.id);
+      expect(calendar.currentPlan).toEqual(remembered());
+      expect(usePlansStore().plans).toEqual([]);
     });
 
-    it('opens and saves a personal timetable', () => {
-      calendar.importSchedule({
-        params: {},
-        query: { v: '1', id: timetable.id, course: 'x', name: 'Mein Plan' },
-      });
-      expect(calendar.currentPlan).toEqual({
-        id: [timetable.id],
-        label: 'Mein Plan',
-        whitelist: ['x'],
-      });
-      expect(calendar.isCustomTimetable).toBe(true);
-      expect(usePlansStore().customTimetableLabels).toEqual(['Mein Plan']);
+    it('opens and saves a shared plan with a name', () => {
+      open(`${timetable.id}:x,unknown`, 'Mein Plan');
+      expect(calendar.currentPlan).toEqual(named('Mein Plan'));
+      expect(usePlansStore().plans).toEqual([named('Mein Plan')]);
     });
 
-    it('reads an empty course parameter as no courses', () => {
-      calendar.importSchedule({
-        params: {},
-        query: { v: '1', id: timetable.id, course: '', name: 'Leer' },
-      });
-      expect(calendar.currentPlan).toMatchObject({ whitelist: [] });
+    it('keeps a saved plan with the name of an opened one', () => {
+      usePlansStore().savePlan(undefined, named('Mein Plan'));
+      open(`${timetable.id}:y`, 'Mein Plan');
+      expect(usePlansStore().plans).toEqual([named('Mein Plan')]);
     });
 
-    it('never shows the events or warning of the timetable opened before', () => {
-      calendar.importSchedule(open(timetable.id));
+    it('opens nothing without known timetables', () => {
+      open('unknown');
+      expect(calendar.currentPlan).toBeUndefined();
+    });
+
+    it('never shows the events or warning of the plan opened before', () => {
+      open(timetable.id);
       calendar.events = [event({ title: 'old' })];
       calendar.skippedEntries = 3;
-      calendar.importSchedule(open(otherTimetable.id));
+      open(otherTimetable.id);
       expect(calendar.events).toBeUndefined();
       expect(calendar.skippedEntries).toBe(0);
     });
 
-    it('cancels the request of the timetable opened before', async () => {
+    it('cancels the request of the plan opened before', async () => {
       const { fetch, respond } = stubPendingFetch();
-      calendar.importSchedule(open(timetable.id));
+      open(timetable.id);
       const loading = calendar.load();
-      calendar.importSchedule(open(otherTimetable.id));
+      open(otherTimetable.id);
       expect(fetch.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
       respond(Response.json({ events: [{ title: 'old' }] }));
       await loading;
@@ -88,17 +90,17 @@ describe('calendar store', () => {
     expect(calendar.lastWeekday).toBe(5);
   });
 
-  it('shows the events of the week and finds the next lecture', () => {
+  it('shows the events of the week and finds the next event', () => {
     calendar.week = '2026-11-09';
     expect(calendar.planHasEvents).toBeUndefined();
     calendar.events = [
-      event({ title: 'now', start: '2026-11-10T10:00' }),
+      event({ title: 'now', start: '2026-11-10T10:00:00.000Z' }),
       event({
         title: 'cancelled',
-        start: '2026-11-17T10:00',
+        start: '2026-11-17T10:00:00.000Z',
         change: 'cancelled',
       }),
-      event({ title: 'later', start: '2026-11-24T10:00' }),
+      event({ title: 'later', start: '2026-11-24T10:00:00.000Z' }),
     ];
     expect(calendar.weekEvents.map(({ title }) => title)).toEqual(['now']);
     expect(calendar.nextEventDay).toBe('2026-11-24');
@@ -107,15 +109,15 @@ describe('calendar store', () => {
 
   describe('load', () => {
     beforeEach(() => {
-      calendar.importSchedule(open(timetable.id));
+      open(timetable.id);
     });
 
-    it('loads the whole semester of the timetable', async () => {
+    it('loads the whole semester of the plan', async () => {
       const fetch = stubFetch(() =>
         Response.json({ events: [{ title: 'new' }], skippedEntries: 3 }),
       );
       await calendar.load();
-      expect(fetch.mock.calls[0]?.[0]).toBe(`/api/splus/${timetable.id}`);
+      expect(fetch.mock.calls[0]?.[0]).toBe(`/api/events/${timetable.id}`);
       expect(calendar.events).toEqual([{ title: 'new' }]);
       expect(calendar.skippedEntries).toBe(3);
     });

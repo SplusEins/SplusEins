@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import type { TimetableEntry } from '@spluseins/shared/api.ts';
+import type { Source } from '../lib/timetables.ts';
 import { fixture, mockFetch } from './helpers.ts';
 
 import type * as Events from '../lib/events.ts';
@@ -15,6 +16,10 @@ const timetable = (id: string): TimetableEntry => ({
   type: 'graphical',
   semester: 1,
   degree: 'Bachelor',
+});
+const source = (id: string, courses: Partial<Source> = {}): Source => ({
+  timetable: timetable(id),
+  ...courses,
 });
 
 describe('events', () => {
@@ -29,7 +34,7 @@ describe('events', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('should return the events of the semester', async () => {
-    const { events } = await lib.getEvents([timetable('a')]);
+    const { events } = await lib.getEvents([source('a')]);
     expect(events.map(({ title }) => title)).toEqual([
       'Zeile B & Co',
       'S-Modul 3',
@@ -42,8 +47,61 @@ describe('events', () => {
   });
 
   it('should remove events which are in several timetables', async () => {
-    const { events } = await lib.getEvents([timetable('a'), timetable('b')]);
+    const { events } = await lib.getEvents([source('a'), source('b')]);
     expect(events).toHaveLength(7);
+    expect(events[0]?.sources).toEqual(['a', 'b']);
+  });
+
+  describe('with selected courses', () => {
+    const idOf = async (title: string) => {
+      const event = (await lib.getEvents([source('a')])).events.find(
+        (event) => event.title === title,
+      );
+      if (!event) throw new Error(`no course ${title}`);
+      return event.id;
+    };
+
+    it('should leave out courses', async () => {
+      const { events } = await lib.getEvents([
+        source('a', { except: [await idOf('X'), await idOf('Nur Titel')] }),
+      ]);
+      expect(events.map(({ title }) => title)).toEqual([
+        'Zeile B & Co',
+        'S-Modul 3',
+        'Mathematik 1',
+        'Sommerzeit',
+      ]);
+    });
+
+    it('should return only some courses', async () => {
+      const { events } = await lib.getEvents([
+        source('a', { only: [await idOf('X')] }),
+      ]);
+      expect(events.map(({ title }) => title)).toEqual(['X', 'X']);
+    });
+
+    it('should name only the sources which contain the course', async () => {
+      const {
+        events: [nurTitel],
+      } = await lib.getEvents([
+        source('a', { only: [await idOf('Nur Titel')] }),
+        source('b', { only: [] }),
+      ]);
+      expect(nurTitel?.sources).toEqual(['a']);
+    });
+
+    it('should keep the color of a course when others are left out', async () => {
+      const color = async (sources: Source[]) => {
+        const event = (await lib.getEvents(sources)).events.find(
+          ({ title }) => title === 'Mathematik 1',
+        );
+        if (!event) throw new Error('no course Mathematik 1');
+        return event.colorIndex;
+      };
+      expect(
+        await color([source('a', { only: [await idOf('Mathematik 1')] })]),
+      ).toBe(await color([source('a')]));
+    });
   });
 
   it('should add up the entries of all timetables that cannot be read', async () => {
@@ -57,10 +115,7 @@ describe('events', () => {
         ),
     );
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { skippedEntries } = await lib.getEvents([
-      timetable('a'),
-      timetable('b'),
-    ]);
+    const { skippedEntries } = await lib.getEvents([source('a'), source('b')]);
     expect(skippedEntries).toBe(2);
     expect(console.warn).toHaveBeenCalledWith(
       'Skipped 1 entries of a: kaputt<br>Nur Titel<br>B7',
@@ -77,7 +132,7 @@ describe('events', () => {
           ),
         ),
     );
-    const { events } = await lib.getEvents([timetable('a')]);
+    const { events } = await lib.getEvents([source('a')]);
     expect(events[0]?.title).toBe('Zeile B & C & D');
   });
 
@@ -88,7 +143,7 @@ describe('events', () => {
     );
     const {
       events: [event],
-    } = await lib.getEvents([timetable('a')]);
+    } = await lib.getEvents([source('a')]);
     expect(event?.location).toBe('A012, X1');
     expect(event?.rooms).toEqual([
       { name: 'A012', url: expect.stringContaining('indoorequal.org') },
@@ -113,10 +168,9 @@ describe('events', () => {
     });
 
     it('should remove duplicates of cached and freshly loaded timetables', async () => {
-      await lib.getEvents([timetable('a')]);
-      const { events } = await lib.getEvents([timetable('a'), timetable('b')]);
+      await lib.getEvents([source('a')]);
+      const { events } = await lib.getEvents([source('a'), source('b')]);
       expect(events).toHaveLength(7);
-      expect(events[0]?.sources).toEqual(['a', 'b']);
     });
   });
 });
