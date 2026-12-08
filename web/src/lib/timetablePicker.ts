@@ -1,10 +1,10 @@
 import type { InjectionKey, Ref } from 'vue';
-import type { Schedule } from '../types';
+import type { TimetableEntry } from '../types';
 
-/* provided by the custom timetable dialog: list rows add the timetable instead of opening it */
+/* provided by the plan dialog: list rows add the timetable instead of opening it */
 export interface TimetablePicker {
   selectedIds: Ref<string[]>;
-  add: (schedule: Schedule) => Promise<void>;
+  add: (timetable: TimetableEntry) => Promise<void>;
 }
 
 export const TIMETABLE_PICKER: InjectionKey<TimetablePicker> =

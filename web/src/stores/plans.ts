@@ -10,14 +10,14 @@ import {
 } from '../lib/events';
 import {
   CURRENT_SEMESTERS,
-  SCHEDULES_BY_ID,
+  TIMETABLES_BY_ID,
   semesterOf,
 } from '../lib/timetables';
 import type {
   AgendaEvent,
   AnyTimetable,
   CustomTimetable,
-  Schedule,
+  TimetableEntry,
 } from '../types';
 
 /* the running request, a newer one aborts it */
@@ -55,8 +55,8 @@ export const usePlansStore = defineStore('plans', {
   getters: {
     favoriteSchedules: (state) => {
       return state.favoriteIds
-        .map((id) => SCHEDULES_BY_ID.get(id))
-        .filter((schedule) => schedule !== undefined);
+        .map((id) => TIMETABLES_BY_ID.get(id))
+        .filter((timetable) => timetable !== undefined);
     },
     customTimetableLabels: (state) => {
       return Object.keys(state.customSchedules);
@@ -70,11 +70,11 @@ export const usePlansStore = defineStore('plans', {
     /* faculties of the favorite and custom timetables */
     savedFaculties(): string[] {
       const ids = this.savedTimetables.flatMap(({ id }) => id);
-      return uniq(ids.map((id) => SCHEDULES_BY_ID.get(id)?.faculty)).filter(
+      return uniq(ids.map((id) => TIMETABLES_BY_ID.get(id)?.faculty)).filter(
         (faculty) => faculty !== undefined,
       );
     },
-    isFavoriteSchedule: (state) => (timetable: Schedule) =>
+    isFavoriteSchedule: (state) => (timetable: TimetableEntry) =>
       state.favoriteIds.includes(timetable.id),
     hasSavedTimetables(): boolean {
       return this.savedTimetables.length > 0;
@@ -119,7 +119,7 @@ export const usePlansStore = defineStore('plans', {
       this.replaceCustomSchedule(old, updated);
       return updated;
     },
-    toggleFavoriteSchedule(timetable: Schedule) {
+    toggleFavoriteSchedule(timetable: TimetableEntry) {
       if (this.isFavoriteSchedule(timetable)) {
         this.favoriteIds = this.favoriteIds.filter((id) => id !== timetable.id);
       } else {
@@ -133,7 +133,7 @@ export const usePlansStore = defineStore('plans', {
      */
     forgetPastSemesters() {
       const keep = (id: string) =>
-        SCHEDULES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id));
+        TIMETABLES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id));
       this.favoriteIds = this.favoriteIds.filter(keep);
       this.customSchedules = Object.fromEntries(
         // saved data may be broken, so do not trust the types here

@@ -199,7 +199,7 @@ import CalendarActionBar from './calendar-action-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 
 const calendar = useCalendarStore();
-const { schedule, week, getCalendarEvents: events } = storeToRefs(calendar);
+const { currentPlan, week, getCalendarEvents: events } = storeToRefs(calendar);
 const { mobile } = useDisplay();
 
 const weekTransition = ref('slide-x-reverse-transition');
@@ -232,7 +232,9 @@ const skippedText = computed(() =>
 );
 
 const timetablePath = computed(() =>
-  isCustomTimetable(schedule.value) ? undefined : schedule.value?.timetablePath,
+  isCustomTimetable(currentPlan.value)
+    ? undefined
+    : currentPlan.value?.timetablePath,
 );
 
 onMounted(() => calendar.showWeek(calendar.week));

@@ -99,7 +99,7 @@ const { mobile } = useDisplay();
 
 const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 
-const planTitle = computed(() => calendar.scheduleDisplayName(40));
+const planTitle = computed(() => calendar.currentPlanName(40));
 const showPlanTitle = computed(
   () => route.name === 'plan-timetable' && !!planTitle.value,
 );

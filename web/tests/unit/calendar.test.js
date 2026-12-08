@@ -26,7 +26,7 @@ describe('calendar store', () => {
         params: { timetable: timetable.id },
         query: {},
       });
-      expect(calendar.schedule.id).toBe(timetable.id);
+      expect(calendar.currentPlan.id).toBe(timetable.id);
       expect(calendar.isCustomTimetable).toBe(false);
     });
 
@@ -35,7 +35,7 @@ describe('calendar store', () => {
         params: {},
         query: { v: '1', id: timetable.id, course: 'x', name: 'Mein Plan' },
       });
-      expect(calendar.schedule).toEqual({
+      expect(calendar.currentPlan).toEqual({
         id: [timetable.id],
         label: 'Mein Plan',
         whitelist: ['x'],
@@ -49,7 +49,7 @@ describe('calendar store', () => {
         params: {},
         query: { v: '1', id: timetable.id, course: '', name: 'Leer' },
       });
-      expect(calendar.schedule.whitelist).toEqual([]);
+      expect(calendar.currentPlan.whitelist).toEqual([]);
     });
 
     it('never shows the events of the timetable opened before', () => {

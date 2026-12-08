@@ -1,6 +1,6 @@
 <template>
   <v-list-item
-    :to="picker ? undefined : timetable.route"
+    :to="picker ? undefined : timetablePlan(timetable).route"
     :title="timetable.label"
     :subtitle="subtitle ? timetableSubtitle(timetable) : undefined"
     :disabled="selected"
@@ -42,11 +42,15 @@ import {
 import { usePlansStore } from '../stores/plans';
 import { useUiStore } from '../stores/ui';
 import { locationByKey, locationOfFaculty } from '../lib/locations';
-import { timetableDisplayName, timetableSubtitle } from '../lib/util';
+import {
+  timetableDisplayName,
+  timetablePlan,
+  timetableSubtitle,
+} from '../lib/util';
 import { TIMETABLE_PICKER } from '../lib/timetablePicker';
-import type { Schedule } from '../types';
+import type { TimetableEntry } from '../types';
 
-const props = defineProps<{ timetable: Schedule; subtitle?: boolean }>();
+const props = defineProps<{ timetable: TimetableEntry; subtitle?: boolean }>();
 
 const picker = inject(TIMETABLE_PICKER, undefined);
 
