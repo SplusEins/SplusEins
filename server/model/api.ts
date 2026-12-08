@@ -102,6 +102,8 @@ export interface Event {
   rooms: Room[];
   meta: EventMetadata;
   colorIndex?: number;
+  /* ids of the requested timetables which contain the event */
+  sources?: string[];
 }
 
 /* a weekly time: ISO weekday (1 is monday) and times like '08:00' */

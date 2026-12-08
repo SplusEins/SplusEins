@@ -43,6 +43,10 @@ export interface CalendarEvent {
   rooms: Room[];
   lecturer: string;
   info: string;
+  /* ids of the timetables of the plan which contain the event */
+  sources: string[];
+  /* the timetables of the event, if the plan has several */
+  origins: TimetableEntry[];
   courseColor: string;
 }
 

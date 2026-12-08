@@ -1,6 +1,7 @@
 import dayjs from './dayjs';
 import { apiGet } from './api';
 import { isCustomTimetable } from './util';
+import { timetablesOf } from './timetables';
 import type { Dayjs } from 'dayjs';
 import type { AnyTimetable, CalendarEvent, Event, Timetable } from '../types';
 
@@ -46,6 +47,11 @@ export function toCalendarEvent(
     rooms: event.rooms,
     lecturer: event.meta.organiserName,
     info: event.meta.description,
+    sources: event.sources ?? [],
+    origins:
+      isCustomTimetable(timetable) && timetable.id.length > 1
+        ? timetablesOf(event.sources)
+        : [],
     courseColor: courseColor(event, timetable),
   };
 }

@@ -204,6 +204,14 @@ export async function getUniqueEvents(
   return uniqueEvents;
 }
 
+/* identifies a lecture, also in different timetables */
+export function eventKey(event: Event): string {
+  return (
+    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
+    `${event.start} ${event.end}`
+  );
+}
+
 /* e.g. ['2026-09-21', '2026-09-29'] for lectures from Monday and from Tuesday a week later */
 function firstLectureDays(events: Event[]): string[] {
   const days = [
@@ -247,8 +255,13 @@ export async function getEvents(
         parsed.forEach((event) => {
           event.colorIndex = titles.indexOf(event.title);
         });
-        return parsed.filter(
-          (event) => titleIds.length === 0 || titleIds.includes(event.id),
+        return (
+          parsed
+            .filter(
+              (event) => titleIds.length === 0 || titleIds.includes(event.id),
+            )
+            // copies, the parsed events are cached
+            .map((event) => ({ ...event, sources: [timetable.id] }))
         );
       }),
     )
@@ -261,11 +274,15 @@ export async function getEvents(
   );
 
   // filter duplicates
-  const key = (event: Event) =>
-    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
-    `${event.start} ${event.end}`;
-  const eventsByKey = new Map<string, Event>();
-  events.forEach((event) => eventsByKey.set(key(event), event));
+  const eventsByKey = new Map<string, (typeof events)[number]>();
+  events.forEach((event) => {
+    const known = eventsByKey.get(eventKey(event));
+    if (known) {
+      known.sources = [...new Set([...known.sources, ...event.sources])];
+    } else {
+      eventsByKey.set(eventKey(event), event);
+    }
+  });
   return {
     events: [...eventsByKey.values()],
     weeksWithLectures: firstLectureDays(lectures),
