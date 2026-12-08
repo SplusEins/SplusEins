@@ -9,7 +9,7 @@ import type { Event } from '../model/api.ts';
 import { eventKey, getEvents } from '../lib/SplusApi.ts';
 import { stripHtml } from '../lib/sanitize.ts';
 import { roomsToText } from '../lib/Room/RoomLocationApi.ts';
-import { findTimetables, splitList } from '../lib/timetables.ts';
+import { parseSources } from '../lib/timetables.ts';
 
 const router = express.Router();
 const sha256 = (x: string) =>
@@ -38,18 +38,16 @@ function eventToICSEvent(lecture: Event) {
 }
 
 /**
- * Get all lectures for the given timetables in the
- * upcoming weeks, then filter for the given titles.
+ * Get the events of the given timetables in the upcoming weeks
  *
  * @param version Reserved for later use, should be 'v1'
- * @param timetables Comma-separated list of timetable IDs
- * @param lectures Comma-separated list of lecture title IDs
+ * @param sources Timetables and courses like in GET /splus/:sources/:weeks
  * @return An ICS calendar
  */
-router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
-  const timetables = findTimetables(req.params.timetables);
+router.get('/:version/:sources', async (req, res, next) => {
+  const sources = parseSources(req.params.sources);
 
-  if (timetables.length === 0) {
+  if (sources.length === 0) {
     res.set('Cache-Control', BROWSER_CACHE);
     res.sendStatus(404);
     return;
@@ -59,11 +57,7 @@ router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
   const weeks = upcomingIsoWeeks(config.icsPreloadWeeks);
 
   try {
-    const { events } = await getEvents(
-      timetables,
-      weeks,
-      splitList(req.params.lectures),
-    );
+    const { events } = await getEvents(sources, weeks);
     const cal = ical({ events: events.map(eventToICSEvent) });
 
     res.set('Content-Type', 'text/plain');

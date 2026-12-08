@@ -1,15 +1,10 @@
 import dayjs from './dayjs';
 import { apiGet } from './api';
-import { isCustomTimetable } from './util';
+import { sourcesToString } from './plans';
 import { timetablesOf } from './timetables';
 import type { Dayjs } from 'dayjs';
-import type {
-  AnyTimetable,
-  CalendarEvent,
-  Change,
-  Event,
-  Timetable,
-} from '../types';
+import type { Plan } from './plans';
+import type { CalendarEvent, Change, PlanEvent, PlanEvents } from '../types';
 
 export const changeLabels: Record<Change, string> = {
   new: 'Neuer Termin',
@@ -42,15 +37,12 @@ const COURSE_COLORS = [
   '#0A7E84',
 ];
 
-// agenda and its plan chips colour by plan
+// colours courses in the week view, and plans in the agenda and its chips
 export function planColor(index: number): string {
   return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
-export function toCalendarEvent(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): CalendarEvent {
+export function toCalendarEvent(event: PlanEvent, plan?: Plan): CalendarEvent {
   return {
     id: event.id,
     name: event.title,
@@ -60,29 +52,19 @@ export function toCalendarEvent(
     rooms: event.rooms,
     lecturer: event.meta.organiserName,
     info: event.meta.description,
-    sources: event.sources ?? [],
+    sources: event.sources,
     origins:
-      isCustomTimetable(timetable) && timetable.id.length > 1
+      plan && (plan.name || plan.sources.length > 1)
         ? timetablesOf(event.sources)
         : [],
-    courseColor: courseColor(event, timetable),
+    ostfaliaUrl:
+      plan && !plan.name && plan.sources.length === 1
+        ? timetablesOf(event.sources)[0]?.timetablePath
+        : undefined,
+    courseColor: planColor(event.colorIndex),
     change: event.change,
     cancelled: event.change === 'cancelled',
   };
-}
-
-function courseColor(
-  event: Event,
-  timetable: AnyTimetable | undefined,
-): string {
-  // custom plans combine several plans, whose indexes would collide
-  const whitelist = isCustomTimetable(timetable) ? timetable.whitelist : [];
-  const index = whitelist.length
-    ? whitelist.indexOf(event.id)
-    : event.colorIndex;
-  // grey for responses cached before the API sent colorIndex
-  if (index === undefined) return '#616161';
-  return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 
 export const formatDayjs = (date: Dayjs) => {
@@ -103,38 +85,18 @@ export const firstDayFrom = (days: string[], from: Dayjs) =>
   days.filter((day) => !dayjs(day).isBefore(from, 'day')).sort()[0];
 
 /**
- * @returns the events of the given timetable and weeks, the day of the first
+ * @returns the events of the plan in the given weeks, the day of the first
  *   lecture of each week of the semester with lectures, e.g. ['2026-09-21'],
  *   and the number of entries the server could not read
  */
 export async function loadEvents(
-  timetable: AnyTimetable,
+  plan: Plan,
   weeks: number | string,
   signal?: AbortSignal,
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
-  let data;
-  if (isCustomTimetable(timetable)) {
-    const ids = timetable.id.join(',');
-    const whitelist = timetable.whitelist.join(',');
-    data = await apiGet<Timetable>(
-      `/api/splus/${ids}/${weeks}/${whitelist}/${encodeURIComponent(timetable.label)}`,
-      signal,
-    );
-  } else {
-    data = await apiGet<Timetable>(
-      `/api/splus/${timetable.id}/${weeks}`,
-      signal,
-    );
-  }
-
-  return {
-    events: data?.events ?? [],
-    weeksWithLectures: data?.weeksWithLectures ?? [],
-    // responses cached by the service worker before the field existed lack it
-    skippedEntries: data?.skippedEntries ?? 0,
-  };
+): Promise<PlanEvents> {
+  const data = await apiGet<PlanEvents>(
+    `/api/splus/${sourcesToString(plan.sources)}/${weeks}`,
+    signal,
+  );
+  return data ?? { events: [], weeksWithLectures: [], skippedEntries: 0 };
 }
