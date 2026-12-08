@@ -3,23 +3,21 @@
 import { watch } from 'vue';
 import type { Pinia } from 'pinia';
 import { useUiStore } from './ui';
-import { subscriptionKey, useSplusStore } from './splus';
+import { usePlansStore } from './plans';
 import { useMensaStore } from './mensa';
 import { locationByKey } from '../lib/locations';
-import type { AnyTimetable, CustomTimetable, Schedule } from '../types';
+import type { CustomTimetable, Schedule } from '../types';
 import type { Diet } from '../lib/mensa';
 
 interface SavedSplus {
   customSchedules?: Record<string, CustomTimetable>;
   favoriteIds?: string[];
-  subscribedKey?: string | null;
 }
 
 /* what version 18 saved */
 interface SavedSplus18 {
   customSchedules?: Record<string, CustomTimetable>;
   favoriteSchedules?: Schedule | Schedule[] | null;
-  subscribedTimetable?: AnyTimetable | null;
 }
 
 /* the saved data may be of any older version, or broken */
@@ -63,7 +61,6 @@ function readSavedState(): SavedState {
 function migrateFrom18({
   customSchedules,
   favoriteSchedules,
-  subscribedTimetable,
 }: SavedSplus18): SavedSplus {
   return {
     customSchedules,
@@ -71,15 +68,12 @@ function migrateFrom18({
       .concat(favoriteSchedules ?? [])
       .map((t) => t?.id)
       .filter((id) => id !== undefined),
-    subscribedKey: subscribedTimetable?.id
-      ? subscriptionKey(subscribedTimetable)
-      : null,
   };
 }
 
 export function persistStores(pinia: Pinia) {
   const ui = useUiStore(pinia);
-  const splus = useSplusStore(pinia);
+  const plans = usePlansStore(pinia);
   const mensa = useMensaStore(pinia);
 
   // restore
@@ -96,11 +90,12 @@ export function persistStores(pinia: Pinia) {
     } else if (saved.version !== undefined && saved.version < VERSION) {
       delete saved.splus;
     }
-    splus.$patch(saved.splus ?? {});
-    splus.forgetPastSemesters();
+    const { customSchedules, favoriteIds } = saved.splus ?? {};
+    plans.$patch({ customSchedules, favoriteIds });
+    plans.forgetPastSemesters();
   } catch (error) {
     console.error('could not restore saved timetables', errorMessage(error));
-    splus.$reset();
+    plans.$reset();
   }
 
   // save when one of the saved values changes
@@ -113,9 +108,8 @@ export function persistStores(pinia: Pinia) {
       location: ui.location,
     },
     splus: {
-      customSchedules: splus.customSchedules,
-      favoriteIds: splus.favoriteIds,
-      subscribedKey: splus.subscribedKey,
+      customSchedules: plans.customSchedules,
+      favoriteIds: plans.favoriteIds,
     },
     mensa: {
       diet: mensa.diet,

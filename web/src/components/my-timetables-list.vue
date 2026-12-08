@@ -3,7 +3,7 @@
     <v-list-subheader>Deine Pläne</v-list-subheader>
     <v-expand-transition group>
       <v-list-item
-        v-for="schedule in splus.customSchedules"
+        v-for="schedule in plans.customSchedules"
         :key="schedule.label"
         :to="customTimetableToRoute(schedule)"
         :active="schedule.label === $route.query.name"
@@ -11,7 +11,7 @@
         :subtitle="`Eigener Plan · ${courseCount(schedule.whitelist.length)}`"
       />
       <timetable-list-item
-        v-for="schedule in splus.favoriteSchedules"
+        v-for="schedule in plans.favoriteSchedules"
         :key="schedule.id"
         :timetable="schedule"
         subtitle
@@ -35,11 +35,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { mdiPlus } from '@mdi/js';
-import { useSplusStore } from '../stores/splus';
+import { usePlansStore } from '../stores/plans';
 import { courseCount, customTimetableToRoute } from '../lib/util';
 import TimetableListItem from './timetable-list-item.vue';
 import CustomTimetableDialog from './custom-timetable-dialog.vue';
 
-const splus = useSplusStore();
+const plans = usePlansStore();
 const customTimetableDialogOpen = ref(false);
 </script>

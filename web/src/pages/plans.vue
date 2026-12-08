@@ -12,5 +12,5 @@
 import TimetableSearch from '../components/timetable-search.vue';
 import MyTimetablesList from '../components/my-timetables-list.vue';
 import GeneralTimetablesList from '../components/general-timetables-list.vue';
-import { CURRENT_TERM } from '../stores/splus';
+import { CURRENT_TERM } from '../lib/timetables';
 </script>

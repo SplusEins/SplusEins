@@ -38,14 +38,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { mdiMagnify, mdiMagnifyClose } from '@mdi/js';
-import { CURRENT_TERM, useSplusStore } from '../stores/splus';
+import { CURRENT_TERM, searchTimetables } from '../lib/timetables';
+import { useUiStore } from '../stores/ui';
 import TimetableListItem from './timetable-list-item.vue';
 import EmptyHint from './empty-hint.vue';
 
 /* v-model: the search input */
 const query = defineModel<string>({ default: '' });
 
-const splus = useSplusStore();
+const ui = useUiStore();
 
-const hits = computed(() => splus.searchTimetables(query.value));
+const hits = computed(() => searchTimetables(query.value, ui.location));
 </script>

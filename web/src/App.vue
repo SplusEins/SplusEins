@@ -25,7 +25,8 @@ import { storeToRefs } from 'pinia';
 import { useTheme } from 'vuetify';
 import { useUiStore } from './stores/ui';
 import { useAppStore } from './stores/app';
-import { useSplusStore } from './stores/splus';
+import { useCalendarStore } from './stores/calendar';
+import { usePlansStore } from './stores/plans';
 import { useMensaStore } from './stores/mensa';
 import { useBusStore } from './stores/bus';
 import SpluseinsHeader from './components/spluseins-header.vue';
@@ -39,11 +40,12 @@ const { errorQueue } = storeToRefs(useAppStore());
 
 // load again what failed while offline
 window.addEventListener('online', () => {
-  const splus = useSplusStore();
+  const plans = usePlansStore();
+  const calendar = useCalendarStore();
   const mensa = useMensaStore();
   const bus = useBusStore();
-  if (splus.agendaFailed) void splus.loadAgendaEvents();
-  if (splus.weekFailed) void splus.showWeek(splus.week);
+  if (plans.agendaFailed) void plans.loadAgendaEvents();
+  if (calendar.weekFailed) void calendar.showWeek(calendar.week);
   if (mensa.plans?.length === 0) void mensa.load();
   if (bus.failed) void bus.load();
 });

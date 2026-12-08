@@ -84,7 +84,7 @@ import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
 import { mdiWifiOff, mdiThemeLightDark, mdiDotsVertical } from '@mdi/js';
 import { useUiStore } from '../stores/ui';
-import { useSplusStore } from '../stores/splus';
+import { useCalendarStore } from '../stores/calendar';
 import { pendingRequests } from '../lib/api';
 import { staging, version } from '../lib/config';
 import InstallButtonList from './install-button-list.vue';
@@ -92,14 +92,14 @@ import LocationPicker from './location-picker.vue';
 import SpluseinsFooter from './spluseins-footer.vue';
 
 const route = useRoute();
-const splus = useSplusStore();
+const calendar = useCalendarStore();
 const ui = useUiStore();
 const { isDark } = storeToRefs(ui);
 const { mobile } = useDisplay();
 
 const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 
-const planTitle = computed(() => splus.scheduleDisplayName(40));
+const planTitle = computed(() => calendar.scheduleDisplayName(40));
 const showPlanTitle = computed(
   () => route.name === 'plan-timetable' && !!planTitle.value,
 );

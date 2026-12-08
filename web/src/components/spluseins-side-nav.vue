@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useUiStore } from '../stores/ui';
-import { CURRENT_TERM } from '../stores/splus';
+import { CURRENT_TERM } from '../lib/timetables';
 import TimetableSearch from './timetable-search.vue';
 import MyTimetablesList from './my-timetables-list.vue';
 import GeneralTimetablesList from './general-timetables-list.vue';

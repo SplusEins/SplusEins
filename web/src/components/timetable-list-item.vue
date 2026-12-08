@@ -24,7 +24,7 @@
         :aria-pressed="isFavorite"
         variant="text"
         size="small"
-        @click.prevent.stop="splus.toggleFavoriteSchedule(timetable)"
+        @click.prevent.stop="plans.toggleFavoriteSchedule(timetable)"
       />
       <v-icon v-else-if="selected" :icon="mdiCheck" aria-label="Hinzugefügt" />
     </template>
@@ -39,7 +39,7 @@ import {
   mdiHeartOutline,
   mdiMapMarkerOutline,
 } from '@mdi/js';
-import { useSplusStore } from '../stores/splus';
+import { usePlansStore } from '../stores/plans';
 import { useUiStore } from '../stores/ui';
 import { locationByKey, locationOfFaculty } from '../lib/locations';
 import { timetableDisplayName, timetableSubtitle } from '../lib/util';
@@ -50,12 +50,12 @@ const props = defineProps<{ timetable: Schedule; subtitle?: boolean }>();
 
 const picker = inject(TIMETABLE_PICKER, undefined);
 
-const splus = useSplusStore();
+const plans = usePlansStore();
 
 const selected = computed(
   () => !!picker?.selectedIds.value.includes(props.timetable.id),
 );
-const isFavorite = computed(() => splus.isFavoriteSchedule(props.timetable));
+const isFavorite = computed(() => plans.isFavoriteSchedule(props.timetable));
 const name = computed(() => timetableDisplayName(props.timetable));
 
 const ui = useUiStore();

@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { useSplusStore } from '../stores/splus';
+import { usePlansStore } from '../stores/plans';
 import type { CustomTimetable } from '../types';
 
 const props = defineProps<{ customSchedule: CustomTimetable }>();
@@ -23,7 +23,7 @@ const dialogOpen = defineModel<boolean>({ default: false });
 
 function confirmDelete() {
   dialogOpen.value = false;
-  useSplusStore().deleteCustomSchedule(props.customSchedule);
+  usePlansStore().deleteCustomSchedule(props.customSchedule);
   emit('on-delete');
 }
 </script>

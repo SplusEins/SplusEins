@@ -1,8 +1,8 @@
 <template>
   <v-container
     v-touch="{
-      right: () => splus.moveWeek(-1),
-      left: () => splus.moveWeek(1),
+      right: () => calendar.moveWeek(-1),
+      left: () => calendar.moveWeek(1),
     }"
     max-width="none"
     class="px-0 py-2 pa-md-3 position-relative"
@@ -13,22 +13,27 @@
         v-tooltip:bottom="'Vorherige Woche'"
         :icon="mdiChevronLeft"
         aria-label="Vorherige Woche"
-        @click="splus.moveWeek(-1)"
+        @click="calendar.moveWeek(-1)"
       />
       <v-btn
         v-tooltip:bottom="'Nächste Woche'"
         :icon="mdiChevronRight"
         aria-label="Nächste Woche"
-        @click="splus.moveWeek(1)"
+        @click="calendar.moveWeek(1)"
       />
-      <template v-if="!splus.showsCurrentWeek">
+      <template v-if="!calendar.showsCurrentWeek">
         <v-btn
           v-if="mobile"
           :icon="mdiCalendarTodayOutline"
           aria-label="Heute"
-          @click="splus.showWeek()"
+          @click="calendar.showWeek()"
         />
-        <v-btn v-else variant="outlined" class="mx-2" @click="splus.showWeek()">
+        <v-btn
+          v-else
+          variant="outlined"
+          class="mx-2"
+          @click="calendar.showWeek()"
+        >
           Heute
         </v-btn>
       </template>
@@ -88,7 +93,9 @@
     </v-card>
 
     <v-overlay
-      :model-value="events.length === 0 && splus.planHasLectures !== undefined"
+      :model-value="
+        events.length === 0 && calendar.planHasLectures !== undefined
+      "
       contained
       persistent
       no-click-animation
@@ -138,7 +145,9 @@
           :append-icon="mdiArrowRight"
           text="Zur nächsten Vorlesung"
           @click="
-            splus.showWeek(nextLecture.startOf('isoWeek').format('YYYY-MM-DD'))
+            calendar.showWeek(
+              nextLecture.startOf('isoWeek').format('YYYY-MM-DD'),
+            )
           "
         />
       </v-card>
@@ -147,7 +156,7 @@
     <calendar-event-popover v-model="selectedOpen" :event="selectedEvent" />
 
     <div
-      v-if="splus.skippedEntries > 0"
+      v-if="calendar.skippedEntries > 0"
       class="pt-1 d-flex flex-wrap justify-end ga-1 text-body-small text-warning"
     >
       {{ skippedText }}
@@ -183,14 +192,14 @@ import {
   mdiChevronRight,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { useSplusStore } from '../stores/splus';
+import { useCalendarStore } from '../stores/calendar';
 import { isCustomTimetable } from '../lib/util';
 import type { CalendarEvent } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 
-const splus = useSplusStore();
-const { schedule, week, getCalendarEvents: events } = storeToRefs(splus);
+const calendar = useCalendarStore();
+const { schedule, week, getCalendarEvents: events } = storeToRefs(calendar);
 const { mobile } = useDisplay();
 
 const weekTransition = ref('slide-x-reverse-transition');
@@ -201,11 +210,11 @@ watch(week, (now, before) => {
 
 const calendarEndDate = computed(() =>
   dayjs(week.value)
-    .add(splus.lastWeekday - 1, 'days')
+    .add(calendar.lastWeekday - 1, 'days')
     .format('YYYY-MM-DD'),
 );
 const nextLecture = computed(
-  () => splus.nextLectureDay && dayjs(splus.nextLectureDay),
+  () => calendar.nextLectureDay && dayjs(calendar.nextLectureDay),
 );
 const monthSummary = computed(() => {
   const startDate = dayjs(week.value);
@@ -217,16 +226,16 @@ const monthSummary = computed(() => {
 });
 
 const skippedText = computed(() =>
-  splus.skippedEntries === 1
+  calendar.skippedEntries === 1
     ? '1 Eintrag konnte nicht gelesen werden.'
-    : `${splus.skippedEntries} Einträge konnten nicht gelesen werden.`,
+    : `${calendar.skippedEntries} Einträge konnten nicht gelesen werden.`,
 );
 
 const timetablePath = computed(() =>
   isCustomTimetable(schedule.value) ? undefined : schedule.value?.timetablePath,
 );
 
-onMounted(() => splus.showWeek(splus.week));
+onMounted(() => calendar.showWeek(calendar.week));
 
 function formatInterval(interval: { hour: number; time: string }) {
   if (mobile.value) {

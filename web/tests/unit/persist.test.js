@@ -3,7 +3,8 @@ import { nextTick } from 'vue';
 import { createPinia } from 'pinia';
 import { persistStores } from '../../src/stores/persist';
 import { useUiStore } from '../../src/stores/ui';
-import { useSplusStore } from '../../src/stores/splus';
+import { usePlansStore } from '../../src/stores/plans';
+import { useCalendarStore } from '../../src/stores/calendar';
 import TIMETABLES from '../../src/assets/timetables.json';
 
 const [timetable] = TIMETABLES;
@@ -36,13 +37,12 @@ describe('persistStores', () => {
       [STORAGE_KEY]: JSON.stringify({
         version: 19,
         ui: { isDark: true },
-        splus: { favoriteIds: [timetable.id], subscribedKey: timetable.id },
+        splus: { favoriteIds: [timetable.id] },
       }),
     });
     persistStores(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(useSplusStore(pinia).favoriteIds).toEqual([timetable.id]);
-    expect(useSplusStore(pinia).subscribedTimetable.id).toBe(timetable.id);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
   });
 
   it('converts the timetables saved by version 18', () => {
@@ -52,18 +52,15 @@ describe('persistStores', () => {
         splus: {
           customSchedules: { Plan: custom },
           favoriteSchedules: [timetable],
-          subscribedTimetable: custom,
         },
       }),
     });
     persistStores(pinia);
-    const splus = useSplusStore(pinia);
-    expect(splus.favoriteIds).toEqual([timetable.id]);
-    expect(splus.subscribedTimetable).toEqual(custom);
+    const plans = usePlansStore(pinia);
+    expect(plans.favoriteIds).toEqual([timetable.id]);
     expect(saved(items).splus).toEqual({
       customSchedules: { Plan: custom },
       favoriteIds: [timetable.id],
-      subscribedKey: 'custom:Plan',
     });
   });
 
@@ -75,15 +72,13 @@ describe('persistStores', () => {
         splus: {
           customSchedules: null,
           favoriteSchedules: [null, timetable],
-          subscribedTimetable: null,
         },
       }),
     });
     persistStores(pinia);
-    const splus = useSplusStore(pinia);
+    const plans = usePlansStore(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(splus.favoriteIds).toEqual([timetable.id]);
-    expect(splus.subscribedTimetable.id).toBe(timetable.id);
+    expect(plans.favoriteIds).toEqual([timetable.id]);
   });
 
   it('starts without timetables if the saved ones cannot be read', () => {
@@ -96,10 +91,10 @@ describe('persistStores', () => {
     });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     persistStores(pinia);
-    const splus = useSplusStore(pinia);
+    const plans = usePlansStore(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(splus.favoriteIds).toEqual([]);
-    expect(splus.customSchedules).toEqual({});
+    expect(plans.favoriteIds).toEqual([]);
+    expect(plans.customSchedules).toEqual({});
   });
 
   it('drops broken timetables of version 18 but keeps the settings', () => {
@@ -111,10 +106,10 @@ describe('persistStores', () => {
       }),
     });
     persistStores(pinia);
-    const splus = useSplusStore(pinia);
+    const plans = usePlansStore(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(splus.favoriteIds).toEqual([]);
-    expect(splus.customSchedules).toEqual({});
+    expect(plans.favoriteIds).toEqual([]);
+    expect(plans.customSchedules).toEqual({});
   });
 
   it('leaves the data of version 18 for older app versions', async () => {
@@ -141,7 +136,7 @@ describe('persistStores', () => {
       }),
     });
     persistStores(pinia);
-    expect(useSplusStore(pinia).favoriteIds).toEqual([timetable.id]);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
   });
 
   it('forgets timetables of past semesters', () => {
@@ -152,7 +147,7 @@ describe('persistStores', () => {
       }),
     });
     persistStores(pinia);
-    expect(useSplusStore(pinia).favoriteIds).toEqual([timetable.id]);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([timetable.id]);
   });
 
   it('deletes the timetables of an unknown older version but keeps the settings', () => {
@@ -165,7 +160,7 @@ describe('persistStores', () => {
     });
     persistStores(pinia);
     expect(useUiStore(pinia).isDark).toBe(true);
-    expect(useSplusStore(pinia).favoriteIds).toEqual([]);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([]);
   });
 
   it('starts empty if the saved data is broken', () => {
@@ -194,7 +189,7 @@ describe('persistStores', () => {
     const items = stubLocalStorage();
     persistStores(pinia);
     useUiStore(pinia).toggleDark();
-    useSplusStore(pinia).addFavoriteSchedule(timetable);
+    usePlansStore(pinia).toggleFavoriteSchedule(timetable);
     await nextTick();
     expect(saved(items)).toEqual(
       expect.objectContaining({
@@ -202,7 +197,6 @@ describe('persistStores', () => {
         ui: { isDark: true, hasSeenDisclaimer: false, location: null },
         splus: expect.objectContaining({
           favoriteIds: [timetable.id],
-          subscribedKey: timetable.id,
         }),
       }),
     );
@@ -212,7 +206,7 @@ describe('persistStores', () => {
     const items = stubLocalStorage();
     persistStores(pinia);
     const before = items[STORAGE_KEY];
-    useSplusStore(pinia).events = [{ title: 'Vorlesung' }];
+    useCalendarStore(pinia).events = [{ title: 'Vorlesung' }];
     await nextTick();
     expect(items[STORAGE_KEY]).toBe(before);
   });
