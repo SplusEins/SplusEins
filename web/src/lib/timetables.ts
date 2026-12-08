@@ -23,6 +23,16 @@ export const CURRENT_SEMESTERS = new Set(
   TIMETABLES.map(({ id }) => semesterOf(id)),
 );
 
+/* e.g. 'inf_3_ss26' becomes 'inf_4_ws26', if that timetable exists */
+export function nextSemesterId(id: string): string | undefined {
+  const match = /^(.+)_(\d+)_[^_]+$/.exec(id);
+  if (!match) return undefined;
+  const next = `${match[1]}_${Number(match[2]) + 1}`;
+  return [...CURRENT_SEMESTERS]
+    .map((semester) => `${next}${semester}`)
+    .find((nextId) => TIMETABLES_BY_ID.has(nextId));
+}
+
 /**
  * Group the timetables: { 'faculty degree': { semester: timetables } }
  */

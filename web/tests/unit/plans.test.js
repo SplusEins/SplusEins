@@ -4,6 +4,10 @@ import TIMETABLES from '../../src/assets/timetables.json';
 import { usePlansStore } from '../../src/stores/plans';
 
 const [timetable, otherTimetable] = TIMETABLES;
+// a current timetable and its id in the semester before, e.g. 'inf_2_ws26' and 'inf_1_ss00'
+const nextTimetables = TIMETABLES.filter(({ id }) => /_[2-9]_[^_]+$/.test(id));
+const before = ({ id }) =>
+  id.replace(/_(\d)_[^_]+$/, (_, n) => `_${Number(n) - 1}_ss00`);
 const custom = (label, id = [timetable.id]) => ({
   id,
   label,
@@ -28,9 +32,19 @@ describe('plans store', () => {
     plans.toggleFavoriteSchedule({ id: 'old_ss25' });
     plans.addCustomSchedule(custom('Alt', ['old_ss25']));
     plans.addCustomSchedule(custom('Gemischt', ['old_ss25', timetable.id]));
-    plans.forgetPastSemesters();
+    expect(plans.forgetPastSemesters()).toBe('removed');
     expect(plans.favoriteIds).toEqual([timetable.id]);
     expect(plans.customTimetableLabels).toEqual(['Gemischt']);
+  });
+
+  it('moves favorites to their next semester', () => {
+    const [first, second] = nextTimetables;
+    plans.toggleFavoriteSchedule({ id: before(first) });
+    plans.toggleFavoriteSchedule({ id: first.id });
+    plans.toggleFavoriteSchedule({ id: before(second) });
+    plans.toggleFavoriteSchedule({ id: 'gone_99_ss00' });
+    expect(plans.forgetPastSemesters()).toBe('moved');
+    expect(plans.favoriteIds).toEqual([first.id, second.id]);
   });
 
   it('keeps unknown timetables of the current semester', () => {
@@ -44,7 +58,7 @@ describe('plans store', () => {
 
   it('forgets broken personal timetables', () => {
     plans.customSchedules = { Kaputt: { label: 'Kaputt' }, Null: null };
-    plans.forgetPastSemesters();
+    expect(plans.forgetPastSemesters()).toBeUndefined();
     expect(plans.customTimetableLabels).toEqual([]);
   });
 

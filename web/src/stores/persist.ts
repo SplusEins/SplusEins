@@ -5,6 +5,7 @@ import type { Pinia } from 'pinia';
 import { useUiStore } from './ui';
 import { usePlansStore } from './plans';
 import { useMensaStore } from './mensa';
+import { useAppStore } from './app';
 import { locationByKey } from '../lib/locations';
 import type { CustomTimetable, TimetableEntry } from '../types';
 import type { Diet } from '../lib/mensa';
@@ -92,7 +93,16 @@ export function persistStores(pinia: Pinia) {
     }
     const { customSchedules, favoriteIds } = saved.splus ?? {};
     plans.$patch({ customSchedules, favoriteIds });
-    plans.forgetPastSemesters();
+    const result = plans.forgetPastSemesters();
+    if (result === 'moved') {
+      useAppStore(pinia).enqueueMessage(
+        'Willkommen zurück! Deine gemerkten Pläne zeigen jetzt das nächste Semester.',
+      );
+    } else if (result === 'removed') {
+      useAppStore(pinia).enqueueMessage(
+        'Willkommen zurück! Deine Pläne vom letzten Semester wurden entfernt.',
+      );
+    }
   } catch (error) {
     console.error('could not restore saved timetables', errorMessage(error));
     plans.$reset();
