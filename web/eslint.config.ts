@@ -19,7 +19,6 @@ export default withVueTs(
         ...globals.browser,
         // defined in vite.config.ts
         __TEAM__: 'readonly',
-        __STAGING__: 'readonly',
         __VERSION__: 'readonly',
       },
     },

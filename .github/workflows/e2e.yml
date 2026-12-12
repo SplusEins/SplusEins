@@ -2,9 +2,11 @@ name: "E2E"
 
 on:
   push:
-    branches: [master, "renovate/**"]
+    branches: ["renovate/**"]
   pull_request:
   merge_group:
+  # deploy.yml runs it on master before deploying
+  workflow_call:
 
 permissions:
   contents: read

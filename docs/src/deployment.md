@@ -2,29 +2,15 @@
 
 ## Dokku
 
-Die Ordner `server/`, `web/` und `docs/` enthalten Projekte, die auf [Heroku](https://heroku.com) oder mit einer Heroku-kompatiblen Plattform wie [Dokku](https://dokku.viewdocs.io) gebaut werden können.
+Die Ordner `server/`, `web/` und `docs/` enthalten jeweils ein `Dockerfile`. GitHub Actions baut daraus die Images, lädt sie in die GitHub Container Registry (`ghcr.io/spluseins/server`, `web` und `docs`, für Staging dieselben Images) und lässt sie von [Dokku](https://dokku.viewdocs.io) mit `git:from-image` deployen. Auf dem Server wird nichts gebaut.
 
-Nach der Einrichtung des Dokku-Servers (siehe unten) muss zum Deployen bei neuen Änderungen nur folgendes ausgeführt werden: `git push web` für das Frontend, `git push api` für das Backend und `git push docs` für diese Dokumentation.
-
-### Einrichten der lokalen Maschine fürs Deployment
-
-1. Das Spluseins-Repository clonen.
-2. Einrichten der fürs Deployment notwendigen git Remotes im geklonten Repository. Dafür sind Zugriffsrechte über SSH Public Keys auf dem Server notwendig.
-   ```bash
-   git remote add web dokku@SERVER_IP_ADRESSE:web
-   git remote add api dokku@SERVER_IP_ADRESSE:api
-   git remote add docs dokku@SERVER_IP_ADRESSE:docs
-   ```
-   ::: tip
-   Hierbei ist wichtig, dass der Teil hinter dem Doppelpunkt in der Datei `.dokku-monorpo` referenziert wird. Der Remote-Name (nach `remote add`) darf beliebig gewählt werden.
-   :::
-3. Deployen der Module mittels `git push NAME_DER_REMOTE`, also z.B. mit der vorherigen Einrichtung `git push web`, um das Frontend zu deployen. Dokku sorgt dann automatisch dafür, dass ein Node-Build-Environment auf dem Server angelegt wird, die Applikation gebaut wird und dann inklusive Hot-Swap deployt wird. Das spart sehr viel Arbeit im Vergleich zu manuellen Deployments.
+`deploy.yml` deployt bei jedem Push auf `master` die Apps `api`, `web` und `docs`, `deploy-dev.yml` (manuell) die Apps `api-staging` und `web-staging`. Ein bereits gebautes Image kann auch von Hand deployt werden, z.B. `dokku git:from-image api ghcr.io/spluseins/server:COMMIT_SHA`.
 
 ### Aufsetzen des Dokku-Servers
 
 1. Installation von Dokku [nach Anleitung](http://dokku.viewdocs.io/dokku/getting-started/installation/). Im anschließenden Web-Setup **VHOSTS aktivieren**.
-2. Installation des [dokku-monorepo](https://github.com/notpushkin/dokku-monorepo/)-Plugin mit `dokku plugin:install https://gitlab.com/notpushkin/dokku-monorepo`.
-3. Einmal **alle** Module mit der lokalen Maschine deployen, wie im vorherigen Kapitel erklärt. Dabei werden die Container automatisch erzeugt.
+2. Apps anlegen: `dokku apps:create api`, ebenso für `web`, `docs`, `api-staging` und `web-staging`.
+3. In GitHub die Secrets `PRIVATE_KEY` (SSH-Key für den `dokku`-Benutzer) und `PROTECTED_INFORMATION` (siehe [Umgebungsvariablen](./konfiguration.md#umgebungsvariablen)) setzen. Die Packages in der GitHub Container Registry müssen öffentlich sein, damit Dokku sie ohne Login laden kann.
 4. Netzwerk-Konfiguration für Dokku anlegen, damit die Container untereinander kommunizieren können.
    ```bash
    dokku network:create spluseins
@@ -32,8 +18,6 @@ Nach der Einrichtung des Dokku-Servers (siehe unten) muss zum Deployen bei neuen
    dokku network:set api attach-post-deploy spluseins
    dokku network:set docs attach-post-deploy spluseins
    dokku network:rebuildall
-   dokku config:set api HOST=0.0.0.0
-   dokku config:set docs HOST=0.0.0.0
    dokku ps:restart web
    dokku ps:restart api
    dokku ps:restart docs
@@ -43,7 +27,7 @@ Nach der Einrichtung des Dokku-Servers (siehe unten) muss zum Deployen bei neuen
    dokku domains:add web spluseins.de spluseins-i.ostfalia.de
    dokku config:set web API_URL=http://api.web:5000/ DOCS_URL=http://docs.web:5000/
    ```
-   Die Variablen `PROTECTED_INFORMATION`, `STAGING` und `GIT_REV` werden beim Bauen fest in das Frontend eingebaut. Nach einer Änderung muss es deshalb neu gebaut werden, z.B. mit `dokku ps:rebuild web`.
+   Die Variablen `PROTECTED_INFORMATION` und `GIT_REV` werden beim Bauen in GitHub Actions fest in das Frontend eingebaut. Nach einer Änderung muss der Deploy-Workflow erneut laufen.
    ::: tip
    Port 5000 ist der Standard für die Anwendung **innerhalb** des Dokku-Containers, welcher mit `APP_NAME.web` angesprochen werden kann. Die `web`-Anwendung bringt einen Proxy mit (`web/server.ts`), der dann Requests von `/api` und `/docs` auf die URLs in den Umgebungsvariablen weiterleitet.
    :::

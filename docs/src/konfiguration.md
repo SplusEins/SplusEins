@@ -17,7 +17,6 @@ Zur Laufzeit (`npm start` bzw. `npm run dev`):
 Beim Bauen (`npm run build`), da diese Werte fest in die App eingebaut werden:
 
 - `PROTECTED_INFORMATION`: Namen der Team-Mitglieder für das Impressum und die Datenschutz-Seite
-- `STAGING`: `true` für den Staging-Server, zeigt einen Hinweis in der Kopfzeile
 - `GIT_REV`: Git-Commit des Builds, wird auf dem Staging-Server verlinkt
 
 ### Backend
