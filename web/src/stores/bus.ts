@@ -4,6 +4,8 @@ import { LOCATIONS, type LocationKey } from '../lib/locations';
 import { useUiStore } from './ui';
 import type { BusDepartures } from '../types';
 
+let request: AbortController | undefined;
+
 export const useBusStore = defineStore('bus', {
   state: () => ({
     /**
@@ -11,6 +13,10 @@ export const useBusStore = defineStore('bus', {
      */
     departures: null as BusDepartures | null,
     failed: false,
+    /**
+     * index of the stop shown on small screens
+     */
+    shownStop: 0,
   }),
   getters: {
     location(): LocationKey {
@@ -19,12 +25,20 @@ export const useBusStore = defineStore('bus', {
   },
   actions: {
     async load() {
+      request?.abort();
+      request = new AbortController();
+      const { signal } = request;
       try {
-        this.departures = await apiGet<BusDepartures>(
+        const departures = await apiGet<BusDepartures>(
           `/api/bus/${this.location}`,
+          signal,
         );
+        // e.g. the user switched the location before the response arrived
+        if (signal.aborted) return;
+        this.departures = departures;
         this.failed = false;
       } catch (error) {
+        if (signal.aborted) return;
         // keep departures which were loaded earlier, they show when they were updated
         console.error(
           'could not load Busplan',

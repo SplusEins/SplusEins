@@ -1,6 +1,20 @@
 <template>
   <v-container max-width="1440">
-    <h1 class="text-title-large">Abfahrten</h1>
+    <div class="d-flex align-center ga-3">
+      <h1 class="text-title-large">Abfahrten</h1>
+      <v-chip
+        v-if="bus.departures"
+        :color="live ? 'success' : 'warning'"
+        size="small"
+        variant="tonal"
+        :label="false"
+      >
+        <template #prepend>
+          <v-icon :icon="mdiCircle" size="8" class="me-1" />
+        </template>
+        {{ live ? 'Live' : `vor ${age} min aktualisiert` }}
+      </v-chip>
+    </div>
 
     <v-fade-transition mode="out-in">
       <empty-hint v-if="stops?.length === 0" :icon="mdiBusAlert" class="py-4">
@@ -16,7 +30,7 @@
             Abfahrt ab
           </div>
           <v-btn-toggle
-            v-model="shownStop"
+            v-model="bus.shownStop"
             aria-labelledby="departure-stop"
             mandatory
             rounded="lg"
@@ -99,12 +113,6 @@
                             +{{ departure.delay }}
                           </span>
                         </span>
-                        <span
-                          v-if="departure.delay === null"
-                          class="text-body-small text-medium-emphasis"
-                        >
-                          Fahrplan
-                        </span>
                         <v-chip
                           v-if="minutesUntilDate(departure.date) < 60"
                           v-bind="departsSoon(departure.date) ? SOON_CHIP : {}"
@@ -146,21 +154,11 @@
       </v-row>
     </v-fade-transition>
 
-    <div class="pt-4 d-flex ga-2 text-body-small text-medium-emphasis">
-      <span
-        v-if="bus.departures"
-        class="d-flex align-center ga-1 font-weight-medium"
-        :class="live ? 'text-success' : 'text-warning'"
+    <div class="pt-4 text-right text-body-small text-medium-emphasis">
+      Quelle:
+      <a href="https://transitous.org/" class="text-decoration-none"
+        >Transitous</a
       >
-        <v-icon :icon="mdiCircle" size="8" />
-        {{ live ? 'Live' : `Stand vor ${age} min` }}
-      </span>
-      <span class="ms-auto">
-        Quelle:
-        <a href="https://transitous.org/" class="text-decoration-none"
-          >Transitous</a
-        >
-      </span>
     </div>
   </v-container>
 </template>
@@ -203,18 +201,16 @@ onUnmounted(() => {
 const stops = computed(() => bus.departures?.stops);
 
 // on small screens only one stop is shown, by default the campus
-const shownStop = ref(0);
 const visibleStops = computed(() =>
   mdAndUp.value
     ? (stops.value ?? [])
-    : (stops.value ?? []).slice(shownStop.value, shownStop.value + 1),
+    : (stops.value ?? []).slice(bus.shownStop, bus.shownStop + 1),
 );
 
 watch(
   () => bus.location,
   () => {
     bus.$reset();
-    shownStop.value = 0;
     refresh();
   },
 );
@@ -238,7 +234,11 @@ const timeColor = ({ delay }: BusDeparture) =>
       ? 'text-success'
       : undefined;
 const minutesUntilDate = (date: string) => dayjs(date).diff(dayjs(), 'minutes');
-const SOON_CHIP = { color: 'accent', variant: 'flat' } as const;
+const SOON_CHIP = {
+  color: 'accent',
+  variant: 'flat',
+  class: 'font-weight-bold',
+} as const;
 const departsSoon = (date: string) => minutesUntilDate(date) <= 5;
 const departureLabel = (date: string) => {
   const minutes = minutesUntilDate(date);
@@ -257,7 +257,7 @@ function details({ arrival, stop, exitStop }: BusDeparture) {
 
 // departures which have left are no longer shown
 const upcoming = (departures: BusDeparture[]) =>
-  departures.filter(({ date }) => minutesUntilDate(date) >= 0);
+  departures.filter(({ date }) => dayjs(date).isAfter(dayjs()));
 </script>
 
 <style scoped>
