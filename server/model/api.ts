@@ -104,7 +104,11 @@ export interface Event {
   colorIndex?: number;
   /* ids of the requested timetables which contain the event */
   sources?: string[];
+  /* set until the event starts if it changed in the last version of the plan */
+  change?: Change;
 }
+
+export type Change = 'new' | 'time' | 'room' | 'cancelled';
 
 /* a weekly time: ISO weekday (1 is monday) and times like '08:00' */
 export interface Slot {
