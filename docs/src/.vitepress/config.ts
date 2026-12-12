@@ -12,7 +12,7 @@ export default defineConfig({
     search: {
       provider: 'local',
     },
-    logo: '/logo.png',
+    logo: '/logo.svg',
 
     sidebar: [
       {
