@@ -1,165 +1,141 @@
 import { defineStore } from 'pinia';
 
 import dayjs from '../lib/dayjs';
-import { timetablePlan, uniq } from '../lib/util';
+import { uniq } from '../lib/util';
 import {
   defaultWeek,
   loadEvents,
   planColor,
   toCalendarEvent,
 } from '../lib/events';
+import { planKey, planLink, withCourse } from '../lib/plans';
 import {
   CURRENT_SEMESTERS,
   TIMETABLES_BY_ID,
   nextSemesterId,
   semesterOf,
 } from '../lib/timetables';
-import type {
-  AgendaEvent,
-  AnyTimetable,
-  CustomTimetable,
-  TimetableEntry,
-} from '../types';
+import type { Plan, Source } from '../lib/plans';
+import type { AgendaEvent } from '../types';
 
 /* the running request, a newer one aborts it */
 let agendaRequest: AbortController | undefined;
 
-/* the saved timetables and their upcoming events */
+/* the saved plans and their upcoming events */
 export const usePlansStore = defineStore('plans', {
   state: () => ({
     /**
-     * Map of created or visited custom timetables.
-     * Key: label
-     *
-     * Values: custom timetable like this:
-     * { ...timetable, label, whitelist: [ titleId ] }
-     *
-     * where
-     * timetable: Base timetable.
-     * label: Custom name.
-     * filters: Whitelist array of keys.
-     */
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Pinia infers the state type from it
-    customSchedules: {} as Record<string, CustomTimetable>,
-    /**
-     * Ids of the favorite timetables. Only ids are saved, so that labels
+     * Saved plans, see lib/plans.ts. Only ids are saved, so that labels
      * stay current and timetables of past semesters can be dropped.
      */
-    favoriteIds: [] as string[],
+    plans: [] as Plan[],
     /**
-     * Events of all favorite and custom timetables for this and next week
+     * Events of all saved plans for this and next week
      */
     agendaEvents: [] as AgendaEvent[],
     /* whether a plan of the agenda could not be loaded */
     agendaFailed: false,
   }),
   getters: {
-    favoriteSchedules: (state) => {
-      return state.favoriteIds
-        .map((id) => TIMETABLES_BY_ID.get(id))
-        .filter((timetable) => timetable !== undefined);
-    },
-    customTimetableLabels: (state) => {
-      return Object.keys(state.customSchedules);
-    },
-    savedTimetables(): AnyTimetable[] {
-      return [
-        ...Object.values(this.customSchedules),
-        ...this.favoriteSchedules,
-      ];
-    },
-    /* faculties of the favorite and custom timetables */
-    savedFaculties(): string[] {
-      const ids = this.savedTimetables.flatMap(({ id }) => id);
+    planByKey: (state) => (key: string) =>
+      state.plans.find((plan) => planKey(plan) === key),
+    /* faculties of the saved plans */
+    savedFaculties: (state): string[] => {
+      const ids = state.plans.flatMap(({ sources }) =>
+        sources.map(({ id }) => id),
+      );
       return uniq(ids.map((id) => TIMETABLES_BY_ID.get(id)?.faculty)).filter(
         (faculty) => faculty !== undefined,
       );
     },
-    isFavoriteSchedule: (state) => (timetable: TimetableEntry) =>
-      state.favoriteIds.includes(timetable.id),
-    hasSavedTimetables(): boolean {
-      return this.savedTimetables.length > 0;
-    },
+    /* whether the timetable is saved as a plan without name */
+    isRemembered: (state) => (id: string) =>
+      state.plans.some((plan) => !plan.name && plan.sources[0]?.id === id),
+    hasPlans: (state) => state.plans.length > 0,
   },
   actions: {
-    addCustomSchedule(customTimetable: CustomTimetable) {
-      // never overwrite a stored timetable with the same name
-      if (customTimetable.label in this.customSchedules) return;
-      this.customSchedules[customTimetable.label] = customTimetable;
+    /**
+     * Save the plan in place of the one with oldKey, or of the one with the
+     * same key.
+     */
+    savePlan(oldKey: string | undefined, plan: Plan) {
+      const keys = [oldKey, planKey(plan)];
+      const index = this.plans.findIndex((p) => keys.includes(planKey(p)));
+      this.plans = this.plans.filter((p) => !keys.includes(planKey(p)));
+      this.plans.splice(index < 0 ? this.plans.length : index, 0, plan);
     },
-    deleteCustomSchedule(customTimetable: CustomTimetable) {
-      delete this.customSchedules[customTimetable.label];
+    deletePlan(key: string) {
+      this.plans = this.plans.filter((plan) => planKey(plan) !== key);
     },
-    replaceCustomSchedule(
-      oldTimetable: CustomTimetable,
-      newTimetable: CustomTimetable,
-    ) {
-      delete this.customSchedules[oldTimetable.label];
-      this.customSchedules[newTimetable.label] = newTimetable;
-    },
-    addCourseToCustomSchedule(
-      label: string,
-      timetableId: string,
-      courseId: string,
-    ) {
-      const old = this.customSchedules[label];
-      if (!old) return;
-      this.replaceCustomSchedule(old, {
-        ...old,
-        id: uniq([...old.id, timetableId]),
-        whitelist: [...old.whitelist, courseId],
-      });
-    },
-    removeCourseFromCustomSchedule(label: string, courseId: string) {
-      const old = this.customSchedules[label];
-      if (!old) return undefined;
-      const updated = {
-        ...old,
-        whitelist: old.whitelist.filter((id) => id !== courseId),
-      };
-      this.replaceCustomSchedule(old, updated);
-      return updated;
-    },
-    toggleFavoriteSchedule(timetable: TimetableEntry) {
-      if (this.isFavoriteSchedule(timetable)) {
-        this.favoriteIds = this.favoriteIds.filter((id) => id !== timetable.id);
+    /* remember the timetable, or forget it */
+    toggleRemembered(source: Source) {
+      if (this.isRemembered(source.id)) {
+        this.deletePlan(source.id);
       } else {
-        this.favoriteIds.push(timetable.id);
+        this.savePlan(undefined, { sources: [source] });
       }
     },
-    /**
-     * Move favorites of past semesters to their next semester, forget other
-     * saved timetables of past semesters and broken ones. Unknown
-     * timetables of the current semester are kept, as they may come back
-     * with the next update of timetables.json.
-     * @returns 'moved' if a favorite was moved, 'removed' if favorites of
-     * past semesters were forgotten
-     */
-    forgetPastSemesters(): 'moved' | 'removed' | undefined {
-      const keep = (id: string) =>
-        TIMETABLES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id));
-      const favorites = this.favoriteIds.map((id) =>
-        keep(id) ? id : nextSemesterId(id),
-      );
-      const pastSemester = this.favoriteIds.some((id) => !keep(id));
-      const moved = favorites.some(
-        (id, i) => id !== undefined && id !== this.favoriteIds[i],
-      );
-      this.favoriteIds = uniq(favorites).filter((id) => id !== undefined);
-      this.customSchedules = Object.fromEntries(
-        // saved data may be broken, so do not trust the types here
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        Object.entries(this.customSchedules ?? {}).filter(([, custom]) =>
-          ([] as unknown[])
-            .concat((custom as CustomTimetable | undefined)?.id)
-            .some((id) => typeof id === 'string' && keep(id)),
-        ),
-      );
-      if (moved) return 'moved';
-      return pastSemester ? 'removed' : undefined;
+    addCourse(key: string, sourceId: string, courseId: string) {
+      const plan = this.planByKey(key);
+      if (!plan) return;
+      this.savePlan(key, withCourse(plan, sourceId, courseId));
     },
     /**
-     * Request events of all saved timetables for this and next week
+     * Move timetables of past semesters to their next semester with all
+     * courses, forget the others and broken plans. Unknown
+     * timetables of the current semester are kept, as they may come back
+     * with the next update of timetables.json.
+     * @returns 'moved' if a timetable was moved, 'removed' if only timetables
+     * of past semesters were forgotten
+     */
+    forgetPastSemesters(): 'moved' | 'removed' | undefined {
+      // saved data may be broken, so do not trust the types here
+      const keep = (source: Source | undefined) => {
+        const id = source?.id;
+        return (
+          typeof id === 'string' &&
+          (TIMETABLES_BY_ID.has(id) || CURRENT_SEMESTERS.has(semesterOf(id)))
+        );
+      };
+      const valid = this.plans.filter((plan) =>
+        Array.isArray((plan as Plan | undefined)?.sources),
+      );
+      const pastSemester = valid.some((plan) =>
+        plan.sources.some(
+          (source) =>
+            typeof (source as Source | undefined)?.id === 'string' &&
+            !keep(source),
+        ),
+      );
+      let moved = 0;
+      const plans = valid.flatMap((plan): Plan[] => {
+        const sources = plan.sources.flatMap((source): Source[] => {
+          if (keep(source)) return [source];
+          // picked courses, e.g. catch-up ones, are not needed in the next semester
+          if ((source as Source | undefined)?.only) return [];
+          // the courses of the next semester are others, so all are shown
+          const next =
+            typeof (source as Source | undefined)?.id === 'string' &&
+            nextSemesterId(source.id);
+          if (!next) return [];
+          moved++;
+          return [{ id: next }];
+        });
+        const unique = sources.filter(
+          (source, i) => sources.findIndex(({ id }) => id === source.id) === i,
+        );
+        return unique.length > 0 ? [{ ...plan, sources: unique }] : [];
+      });
+      // e.g. the next semester was already remembered
+      this.plans = plans.filter(
+        (plan, i) => plans.findIndex((p) => planKey(p) === planKey(plan)) === i,
+      );
+      if (moved > 0) return 'moved';
+      return pastSemester ? 'removed' : undefined;
+    },
+
+    /**
+     * Request events of all saved plans for this and next week
      */
     async loadAgendaEvents() {
       agendaRequest?.abort();
@@ -168,16 +144,16 @@ export const usePlansStore = defineStore('plans', {
       const week = dayjs(defaultWeek());
       const weeks = [week.isoWeek(), week.add(1, 'week').isoWeek()].join(',');
       const perTimetable = await Promise.allSettled(
-        this.savedTimetables.map(async (timetable, i) => {
-          const { events } = await loadEvents(timetable, weeks, signal);
+        this.plans.map(async (plan, i) => {
+          const { events } = await loadEvents(plan, weeks, signal);
           return events.map((event) => ({
-            ...toCalendarEvent(event, timetable),
+            ...toCalendarEvent(event, plan),
             color: planColor(i),
-            plan: timetablePlan(timetable),
+            plan: planLink(plan),
           }));
         }),
       );
-      // e.g. a timetable was removed before the response arrived
+      // e.g. a plan was removed before the response arrived
       if (signal.aborted) return;
       // a failing plan must not hide the events of the others
       this.agendaFailed = perTimetable.some(

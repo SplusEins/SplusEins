@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="dialogOpen" max-width="400">
-    <v-card :title="`${customSchedule.label} löschen?`">
+    <v-card :title="`${plan.name} löschen?`">
       <v-card-actions>
         <v-spacer />
         <v-btn @click="dialogOpen = false"> Abbrechen </v-btn>
@@ -14,16 +14,17 @@
 
 <script setup lang="ts">
 import { usePlansStore } from '../stores/plans';
-import type { CustomTimetable } from '../types';
+import { planKey } from '../lib/plans';
+import type { Plan } from '../lib/plans';
 
-const props = defineProps<{ customSchedule: CustomTimetable }>();
+const props = defineProps<{ plan: Plan }>();
 const emit = defineEmits<{ 'on-delete': [] }>();
 /* v-model: whether the dialog is open */
 const dialogOpen = defineModel<boolean>({ default: false });
 
 function confirmDelete() {
   dialogOpen.value = false;
-  usePlansStore().deleteCustomSchedule(props.customSchedule);
+  usePlansStore().deletePlan(planKey(props.plan));
   emit('on-delete');
 }
 </script>

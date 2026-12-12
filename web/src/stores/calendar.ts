@@ -5,42 +5,32 @@ import { ApiError } from '../lib/api';
 import { useAppStore } from './app';
 import { usePlansStore } from './plans';
 import {
-  isCustomTimetable,
-  timetableDisplayName,
-  truncateText,
-} from '../lib/util';
-import {
   defaultWeek,
   firstDayFrom,
   formatDayjs,
   loadEvents,
   toCalendarEvent,
 } from '../lib/events';
+import { parseSources, planKey, sourcesToString } from '../lib/plans';
 import { TIMETABLES_BY_ID } from '../lib/timetables';
+import type { Plan } from '../lib/plans';
 import type { LocationQuery, RouteParams } from 'vue-router';
-import type { AnyTimetable, Event } from '../types';
-
-/* the values of a query parameter, which may be given several times */
-function strings(value: LocationQuery[string] | undefined): string[] {
-  return ([] as (string | null)[])
-    .concat(value || [])
-    .filter((item) => item !== null);
-}
+import type { PlanEvent } from '../types';
 
 /* the running request, a newer one aborts it */
 let weekRequest: AbortController | undefined;
 
-/* the open timetable and its shown week */
+/* the open plan and its shown week */
 export const useCalendarStore = defineStore('calendar', {
   state: () => ({
     /**
-     * Current timetable, either one of TIMETABLES or customTimetable.
+     * Plan of the page, described by its URL: { name?, sources }
      */
-    currentPlan: undefined as AnyTimetable | undefined,
+    currentPlan: undefined as Plan | undefined,
     /**
      * Events
      */
-    events: [] as Event[],
+    events: [] as PlanEvent[],
     /**
      * Currently viewed week as a date string. The date string specifies the first day of that week.
      */
@@ -82,18 +72,29 @@ export const useCalendarStore = defineStore('calendar', {
         toCalendarEvent(event, state.currentPlan),
       );
     },
-    isCustomTimetable: (state) => {
-      return isCustomTimetable(state.currentPlan);
+    /* the saved plan with the key of the open one */
+    savedPlan(): Plan | undefined {
+      return (
+        this.currentPlan && usePlansStore().planByKey(planKey(this.currentPlan))
+      );
     },
-    // pass maxLabelLength to truncate for space-constrained UI (see timetableDisplayName)
-    currentPlanName:
-      (state) =>
-      (maxLabelLength = Infinity) => {
-        if (!state.currentPlan) return '';
-        return isCustomTimetable(state.currentPlan)
-          ? truncateText(state.currentPlan.label, maxLabelLength)
-          : timetableDisplayName(state.currentPlan, maxLabelLength);
-      },
+    /**
+     * 'changed' if the open plan differs from the saved one with its key,
+     * 'unsaved' if it has a name or selected courses and is not saved
+     */
+    unsavedState(): 'changed' | 'unsaved' | undefined {
+      if (!this.currentPlan) return undefined;
+      const { name, sources } = this.currentPlan;
+      if (!this.savedPlan) {
+        const selected =
+          sources.length === 1 && (sources[0]?.except ?? sources[0]?.only);
+        return name || selected ? 'unsaved' : undefined;
+      }
+      return sourcesToString(this.savedPlan.sources) ===
+        sourcesToString(sources)
+        ? undefined
+        : 'changed';
+    },
   },
   actions: {
     /**
@@ -150,43 +151,25 @@ export const useCalendarStore = defineStore('calendar', {
       return this.showWeek(formatDayjs(week));
     },
     /**
-     * Import timetable from route and set as current timetable.
+     * Open the plan of the route, e.g. /plan/se3,wpf:a.b?name=Mein%20Plan
      */
-    importSchedule({
-      params,
-      query,
-    }: {
-      params: RouteParams;
-      query: LocationQuery;
-    }) {
-      // never show events of the timetable opened before
+    openPlan({ params, query }: { params: RouteParams; query: LocationQuery }) {
+      // never show events of the plan opened before
       weekRequest?.abort();
       this.events = [];
       this.nextLectureDay = undefined;
       this.planHasLectures = undefined;
       this.skippedEntries = 0;
 
-      switch (parseFloat(String(query.v))) {
-        case 1: {
-          // query parameters are arrays only if they are given multiple times
-          const whitelist = strings(query.course);
-          const id = strings(query.id);
-          const label = String(query.name || '');
-          const customTimetable = { id, label, whitelist };
-
-          usePlansStore().addCustomSchedule(customTimetable);
-          this.currentPlan = customTimetable;
-          break;
-        }
-        default: {
-          if (query.v !== undefined) {
-            console.log('unsupported custom timetable query version', query);
-          }
-
-          // standard, no filters
-          this.currentPlan = TIMETABLES_BY_ID.get(String(params.timetable));
-        }
+      const sources = parseSources(
+        typeof params.sources === 'string' ? params.sources : '',
+      ).filter(({ id }) => TIMETABLES_BY_ID.has(id));
+      if (sources.length === 0) {
+        this.currentPlan = undefined;
+        return;
       }
+      const name = typeof query.name === 'string' ? query.name : '';
+      this.currentPlan = name ? { name, sources } : { sources };
     },
   },
 });

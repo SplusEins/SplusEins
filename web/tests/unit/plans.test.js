@@ -2,17 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import TIMETABLES from '../../src/assets/timetables.json';
 import { usePlansStore } from '../../src/stores/plans';
+import { planKey } from '../../src/lib/plans';
 
 const [timetable, otherTimetable] = TIMETABLES;
+const remembered = (id = timetable.id) => ({ sources: [{ id }] });
+const named = (name, sources = [{ id: timetable.id, only: ['x'] }]) => ({
+  name,
+  sources,
+});
+const keys = (plans) => plans.map(planKey);
 // a current timetable and its id in the semester before, e.g. 'inf_2_ws26' and 'inf_1_ss00'
 const nextTimetables = TIMETABLES.filter(({ id }) => /_[2-9]_[^_]+$/.test(id));
 const before = ({ id }) =>
   id.replace(/_(\d)_[^_]+$/, (_, n) => `_${Number(n) - 1}_ss00`);
-const custom = (label, id = [timetable.id]) => ({
-  id,
-  label,
-  whitelist: ['x'],
-});
 
 describe('plans store', () => {
   let plans;
@@ -22,57 +24,124 @@ describe('plans store', () => {
     plans = usePlansStore();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
+  afterEach(() => vi.unstubAllGlobals());
+
+  describe('savePlan', () => {
+    it('replaces the plan with the same key in place', () => {
+      plans.toggleRemembered({ id: timetable.id });
+      plans.toggleRemembered({ id: otherTimetable.id });
+      const edited = { sources: [{ id: timetable.id, except: ['x'] }] };
+      plans.savePlan(undefined, edited);
+      expect(plans.plans).toEqual([edited, remembered(otherTimetable.id)]);
+    });
+
+    it('keeps the place of a renamed plan', () => {
+      plans.savePlan(undefined, named('Mein Plan'));
+      plans.toggleRemembered({ id: otherTimetable.id });
+      plans.savePlan('Mein Plan', named('Neuer Plan'));
+      expect(keys(plans.plans)).toEqual(['Neuer Plan', otherTimetable.id]);
+    });
+
+    it('replaces a plan which got the key of another', () => {
+      plans.toggleRemembered({ id: timetable.id });
+      plans.savePlan(undefined, named('Mein Plan'));
+      plans.savePlan('Mein Plan', remembered());
+      expect(plans.plans).toEqual([remembered()]);
+    });
   });
 
-  it('forgets timetables of past semesters', () => {
-    plans.toggleFavoriteSchedule(timetable);
-    plans.toggleFavoriteSchedule({ id: 'old_ss25' });
-    plans.addCustomSchedule(custom('Alt', ['old_ss25']));
-    plans.addCustomSchedule(custom('Gemischt', ['old_ss25', timetable.id]));
-    expect(plans.forgetPastSemesters()).toBe('removed');
-    expect(plans.favoriteIds).toEqual([timetable.id]);
-    expect(plans.customTimetableLabels).toEqual(['Gemischt']);
+  it('remembers a timetable only once', () => {
+    plans.toggleRemembered({ id: timetable.id });
+    expect(plans.isRemembered(timetable.id)).toBe(true);
+    plans.savePlan(undefined, named('Mein Plan'));
+    expect(plans.isRemembered(otherTimetable.id)).toBe(false);
+    plans.toggleRemembered({ id: timetable.id });
+    expect(plans.isRemembered(timetable.id)).toBe(false);
+    expect(keys(plans.plans)).toEqual(['Mein Plan']);
   });
 
-  it('moves favorites to their next semester', () => {
-    const [first, second] = nextTimetables;
-    plans.toggleFavoriteSchedule({ id: before(first) });
-    plans.toggleFavoriteSchedule({ id: first.id });
-    plans.toggleFavoriteSchedule({ id: before(second) });
-    plans.toggleFavoriteSchedule({ id: 'gone_99_ss00' });
-    expect(plans.forgetPastSemesters()).toBe('moved');
-    expect(plans.favoriteIds).toEqual([first.id, second.id]);
+  it('adds a course to a plan', () => {
+    plans.savePlan(undefined, named('Mein Plan'));
+    plans.addCourse('Mein Plan', timetable.id, 'y');
+    plans.addCourse('Mein Plan', otherTimetable.id, 'z');
+    expect(plans.plans[0].sources).toEqual([
+      { id: timetable.id, only: ['x', 'y'] },
+      { id: otherTimetable.id, only: ['z'] },
+    ]);
   });
 
-  it('keeps unknown timetables of the current semester', () => {
-    const gone = `gone${timetable.id.slice(timetable.id.lastIndexOf('_'))}`;
-    plans.toggleFavoriteSchedule({ id: gone });
-    plans.addCustomSchedule(custom('Weg', [gone]));
-    plans.forgetPastSemesters();
-    expect(plans.favoriteIds).toEqual([gone]);
-    expect(plans.customTimetableLabels).toEqual(['Weg']);
+  describe('forgetPastSemesters', () => {
+    it('forgets timetables of past semesters', () => {
+      plans.toggleRemembered({ id: timetable.id });
+      plans.toggleRemembered({ id: 'old_ss25' });
+      plans.savePlan(undefined, named('Alt', [{ id: 'old_ss25' }]));
+      plans.savePlan(
+        undefined,
+        named('Gemischt', [{ id: 'old_ss25' }, { id: timetable.id }]),
+      );
+      expect(plans.forgetPastSemesters()).toBe('removed');
+      expect(plans.plans).toEqual([
+        remembered(),
+        named('Gemischt', [{ id: timetable.id }]),
+      ]);
+    });
+
+    it('moves remembered timetables to their next semester', () => {
+      const [first, second] = nextTimetables;
+      plans.toggleRemembered({ id: before(first) });
+      plans.toggleRemembered({ id: first.id });
+      plans.toggleRemembered({ id: before(second) });
+      plans.toggleRemembered({ id: 'gone_99_ss00' });
+      expect(plans.forgetPastSemesters()).toBe('moved');
+      expect(plans.plans).toEqual([
+        remembered(first.id),
+        remembered(second.id),
+      ]);
+    });
+
+    it('moves the timetables of named plans with all courses', () => {
+      const [first, second] = nextTimetables;
+      plans.savePlan(
+        undefined,
+        named('Mein Plan', [
+          { id: before(first), except: ['x'] },
+          { id: before(second), only: ['y'] },
+          { id: 'wpf_ss00' },
+        ]),
+      );
+      expect(plans.forgetPastSemesters()).toBe('moved');
+      expect(plans.plans).toEqual([named('Mein Plan', [{ id: first.id }])]);
+    });
+
+    it('keeps unknown timetables of the current semester', () => {
+      const gone = `gone${timetable.id.slice(timetable.id.lastIndexOf('_'))}`;
+      plans.toggleRemembered({ id: gone });
+      plans.forgetPastSemesters();
+      expect(plans.plans).toEqual([remembered(gone)]);
+    });
+
+    it('forgets broken plans', () => {
+      plans.plans = [{ name: 'Kaputt' }, null, { sources: [null] }];
+      expect(plans.forgetPastSemesters()).toBeUndefined();
+      expect(plans.plans).toEqual([]);
+    });
   });
 
-  it('forgets broken personal timetables', () => {
-    plans.customSchedules = { Kaputt: { label: 'Kaputt' }, Null: null };
-    expect(plans.forgetPastSemesters()).toBeUndefined();
-    expect(plans.customTimetableLabels).toEqual([]);
+  it('finds the saved version of a timetable', () => {
+    const hidden = { sources: [{ id: timetable.id, except: ['x'] }] };
+    plans.savePlan(undefined, hidden);
+    expect(plans.planByKey(timetable.id)).toEqual(hidden);
+    expect(plans.planByKey(otherTimetable.id)).toBeUndefined();
   });
 
-  it('never overwrites a custom timetable', () => {
-    plans.addCustomSchedule(custom('Mein Plan'));
-    plans.addCustomSchedule(custom('Mein Plan', [otherTimetable.id]));
-    expect(plans.customSchedules['Mein Plan'].id).toEqual([timetable.id]);
-  });
-
-  it('knows the faculties of the saved timetables', () => {
+  it('knows the faculties of the saved plans', () => {
     expect(plans.savedFaculties).toEqual([]);
     const law = TIMETABLES.find(({ faculty }) => faculty === 'Recht');
-    plans.addCustomSchedule(custom('Mein Plan', [timetable.id, law.id]));
-    plans.toggleFavoriteSchedule(otherTimetable);
+    plans.savePlan(
+      undefined,
+      named('Mein Plan', [{ id: timetable.id }, { id: law.id }]),
+    );
+    plans.toggleRemembered({ id: otherTimetable.id });
     expect(plans.savedFaculties).toEqual([timetable.faculty, 'Recht']);
   });
 
@@ -83,13 +152,23 @@ describe('plans store', () => {
         'fetch',
         vi.fn(() => new Promise((resolve) => responses.push(resolve))),
       );
-      plans.toggleFavoriteSchedule(timetable);
+      plans.toggleRemembered({ id: timetable.id });
 
       const first = plans.loadAgendaEvents();
       const second = plans.loadAgendaEvents();
-      responses[1](Response.json({ events: [{ title: 'new', meta: {} }] }));
+      responses[1](
+        Response.json({
+          events: [{ title: 'new', meta: {} }],
+          weeksWithLectures: [],
+        }),
+      );
       await second;
-      responses[0](Response.json({ events: [{ title: 'old', meta: {} }] }));
+      responses[0](
+        Response.json({
+          events: [{ title: 'old', meta: {} }],
+          weeksWithLectures: [],
+        }),
+      );
       await first;
 
       expect(plans.agendaEvents.map(({ name }) => name)).toEqual(['new']);
@@ -103,11 +182,14 @@ describe('plans store', () => {
         vi.fn(async (url) =>
           url.includes(otherTimetable.id)
             ? new Response('', { status: 500 })
-            : Response.json({ events: [{ title: 'ok', meta: {} }] }),
+            : Response.json({
+                events: [{ title: 'ok', meta: {} }],
+                weeksWithLectures: [],
+              }),
         ),
       );
-      plans.toggleFavoriteSchedule(timetable);
-      plans.toggleFavoriteSchedule(otherTimetable);
+      plans.toggleRemembered({ id: timetable.id });
+      plans.toggleRemembered({ id: otherTimetable.id });
 
       await plans.loadAgendaEvents();
 
