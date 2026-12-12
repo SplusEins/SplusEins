@@ -34,14 +34,6 @@
     </div>
     <template #append>
       <location-picker />
-      <v-icon
-        v-show="isOffline"
-        v-tooltip:bottom="'Keine Internetverbindung'"
-        color="warning"
-        :icon="mdiWifiOff"
-        aria-label="Keine Internetverbindung"
-        class="mx-3"
-      />
       <v-btn
         v-if="!mobile"
         :icon="mdiThemeLightDark"
@@ -78,11 +70,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
-import { mdiWifiOff, mdiThemeLightDark, mdiDotsVertical } from '@mdi/js';
+import { mdiThemeLightDark, mdiDotsVertical } from '@mdi/js';
 import { useUiStore } from '../stores/ui';
 import { useCalendarStore } from '../stores/calendar';
 import { pendingRequests } from '../lib/api';
@@ -103,14 +95,6 @@ const planTitle = computed(() => calendar.currentPlanName(40));
 const showPlanTitle = computed(
   () => route.name === 'plan-timetable' && !!planTitle.value,
 );
-
-const isOffline = ref(!navigator.onLine);
-window.addEventListener('offline', () => {
-  isOffline.value = true;
-});
-window.addEventListener('online', () => {
-  isOffline.value = false;
-});
 </script>
 
 <style scoped>

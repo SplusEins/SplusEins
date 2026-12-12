@@ -3,6 +3,7 @@
     <spluseins-header />
     <spluseins-side-nav v-if="!$vuetify.display.mobile" />
     <v-main>
+      <offline-banner />
       <!-- the key re-creates the page when e.g. another timetable is opened -->
       <router-view :key="$route.fullPath" />
       <v-snackbar-queue
@@ -31,6 +32,7 @@ import { usePlansStore } from './stores/plans';
 import { useMensaStore } from './stores/mensa';
 import { useBusStore } from './stores/bus';
 import SpluseinsHeader from './components/spluseins-header.vue';
+import OfflineBanner from './components/offline-banner.vue';
 import SpluseinsSideNav from './components/spluseins-side-nav.vue';
 import SpluseinsBottomNav from './components/spluseins-bottom-nav.vue';
 import SpluseinsDisclaimer from './components/spluseins-disclaimer.vue';
