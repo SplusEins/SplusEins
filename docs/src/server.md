@@ -41,6 +41,8 @@ Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Even
 
 `skippedEntries` zählt die Einträge des Plans, die nicht gelesen werden konnten.
 
+Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/changes.ts`). Neue oder verschobene Termine der nächsten zwei Wochen haben eine Woche lang `changedAt`, gestrichene bleiben eine Woche mit `cancelled: true` enthalten.
+
 **Beispiel:**
 `/splus/informatik-wpf/33,34`
 
@@ -91,6 +93,7 @@ Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.
 **Rückgabe:**
 Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
 Die Anzahl der Wochen wird über die Umgebungsvariable `ICS_PRELOAD_WEEKS` bestimmt. Der Standardwert liegt bei 4 Wochen.
+Gestrichene Termine haben den Status `CANCELLED` und „Entfällt: “ vor dem Titel.
 
 **Beispiel:**
 `/ics/v1/informatik-wpf,informatik-1/D123A,GA31R`
