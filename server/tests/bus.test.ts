@@ -74,7 +74,7 @@ describe('bus', () => {
     ]);
     expect(data.stops[0]?.departures[0]).toEqual({
       date: at('07:20'),
-      delay: 0,
+      delay: null,
       arrival: at('08:00'),
       line: 'RE2',
       mode: 'train',
@@ -124,7 +124,7 @@ describe('bus', () => {
       ]),
     ).toEqual([
       ['612', 16, 'Haltestelle', 'Ziel'],
-      ['614', 0, undefined, undefined],
+      ['614', null, undefined, undefined],
     ]);
   });
 

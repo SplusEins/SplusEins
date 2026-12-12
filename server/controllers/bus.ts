@@ -68,7 +68,10 @@ function toDeparture({ legs }: Journey, to: string): BusDeparture | undefined {
   }
   return {
     date: ride.departure,
-    delay: Math.round((ride.departureDelay ?? 0) / 60),
+    delay:
+      typeof ride.departureDelay === 'number'
+        ? Math.round(ride.departureDelay / 60)
+        : null,
     arrival,
     line: lineName(ride.line.name),
     mode: ride.line.mode ?? 'bus',

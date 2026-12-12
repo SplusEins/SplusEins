@@ -89,10 +89,21 @@
                         <span
                           class="text-body-large font-weight-medium tabular-nums"
                         >
-                          {{ plannedTime(departure) }}
-                          <span v-if="departure.delay > 0" class="text-error">
+                          <span :class="timeColor(departure)">
+                            {{ plannedTime(departure) }}
+                          </span>
+                          <span
+                            v-if="(departure.delay ?? 0) > 0"
+                            class="text-error"
+                          >
                             +{{ departure.delay }}
                           </span>
+                        </span>
+                        <span
+                          v-if="departure.delay === null"
+                          class="text-body-small text-medium-emphasis"
+                        >
+                          Fahrplan
                         </span>
                         <v-chip
                           v-if="minutesUntilDate(departure.date) < 60"
@@ -135,14 +146,21 @@
       </v-row>
     </v-fade-transition>
 
-    <div class="pt-4 text-right text-body-small text-medium-emphasis">
-      Quelle:
-      <a href="https://transitous.org/" class="text-decoration-none"
-        >Transitous</a
+    <div class="pt-4 d-flex ga-2 text-body-small text-medium-emphasis">
+      <span
+        v-if="bus.departures"
+        class="d-flex align-center ga-1 font-weight-medium"
+        :class="live ? 'text-success' : 'text-warning'"
       >
-      <template v-if="bus.departures?.lastUpdated">
-        · Stand {{ absoluteDate(bus.departures.lastUpdated) }}
-      </template>
+        <v-icon :icon="mdiCircle" size="8" />
+        {{ live ? 'Live' : `Stand vor ${age} min` }}
+      </span>
+      <span class="ms-auto">
+        Quelle:
+        <a href="https://transitous.org/" class="text-decoration-none"
+          >Transitous</a
+        >
+      </span>
     </div>
   </v-container>
 </template>
@@ -154,6 +172,7 @@ import {
   mdiBus,
   mdiBusAlert,
   mdiBusClock,
+  mdiCircle,
   mdiCloudOffOutline,
   mdiTrain,
 } from '@mdi/js';
@@ -166,12 +185,14 @@ const bus = useBusStore();
 const { mdAndUp } = useDisplay();
 
 // load now and then every minute, but only while the page is visible
+const now = ref(Date.now());
 function refresh() {
-  if (document.visibilityState === 'visible') void bus.load();
+  if (document.visibilityState !== 'visible') return;
+  void bus.load().then(() => (now.value = Date.now()));
 }
 let refreshTimer: ReturnType<typeof setInterval> | undefined;
 onMounted(() => {
-  void bus.load();
+  refresh();
   refreshTimer = setInterval(refresh, 60000);
   document.addEventListener('visibilitychange', refresh);
 });
@@ -194,13 +215,28 @@ watch(
   () => {
     bus.$reset();
     shownStop.value = 0;
-    void bus.load();
+    refresh();
   },
 );
 
-const absoluteDate = (date: string | number) => dayjs(date).format('HH:mm');
+// with the refresh every minute and the server cache, data is up to 2 min old
+const age = computed(() =>
+  Math.floor((now.value - (bus.departures?.lastUpdated ?? 0)) / 60000),
+);
+const live = computed(() => age.value < 2);
+
+const absoluteDate = (date: string) => dayjs(date).format('HH:mm');
 const plannedTime = ({ date, delay }: BusDeparture) =>
-  dayjs(date).subtract(delay, 'minutes').format('HH:mm');
+  dayjs(date)
+    .subtract(delay ?? 0, 'minutes')
+    .format('HH:mm');
+// green only for a confirmed time which is on time
+const timeColor = ({ delay }: BusDeparture) =>
+  delay === null
+    ? 'text-medium-emphasis'
+    : delay === 0 && live.value
+      ? 'text-success'
+      : undefined;
 const minutesUntilDate = (date: string) => dayjs(date).diff(dayjs(), 'minutes');
 const SOON_CHIP = { color: 'accent', variant: 'flat' } as const;
 const departsSoon = (date: string) => minutesUntilDate(date) <= 5;
