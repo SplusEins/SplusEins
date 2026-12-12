@@ -1,6 +1,6 @@
 import express from 'express';
 import { BROWSER_CACHE } from '../lib/browserCache';
-import ical from 'ical-generator';
+import ical, { ICalEventStatus } from 'ical-generator';
 import { createHash } from 'crypto';
 
 import { config } from '../config';
@@ -25,7 +25,8 @@ function eventToICSEvent(lecture: Event) {
     start: lecture.start,
     end: lecture.end,
     timestamp: new Date(),
-    summary: lecture.title,
+    summary: (lecture.cancelled ? 'Entfällt: ' : '') + lecture.title,
+    status: lecture.cancelled ? ICalEventStatus.CANCELLED : undefined,
     description:
       lecture.meta.organiserName +
       (lecture.meta.description !== '' ? ' - ' : '') +

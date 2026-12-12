@@ -104,6 +104,10 @@ export interface Event {
   colorIndex?: number;
   /* ids of the requested timetables which contain the event */
   sources?: string[];
+  /* ISO date, set for a week when the event was added or moved */
+  changedAt?: string;
+  /* the event was removed from the plan, kept for a week */
+  cancelled?: boolean;
 }
 
 /* a weekly time: ISO weekday (1 is monday) and times like '08:00' */
