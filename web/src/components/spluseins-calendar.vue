@@ -78,10 +78,20 @@
             <div
               :key="week"
               class="custom-event"
+              :class="{ 'opacity-60': event.cancelled }"
               :style="{ '--course': event.courseColor }"
             >
-              <div class="font-weight-bold">
+              <div
+                class="font-weight-bold"
+                :class="{ 'text-decoration-line-through': event.cancelled }"
+              >
                 {{ event.name }}
+              </div>
+              <div
+                v-if="event.changedAt"
+                class="text-label-small font-weight-bold"
+              >
+                {{ event.cancelled ? 'Entfällt' : 'Geändert' }}
               </div>
               <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
                 {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}

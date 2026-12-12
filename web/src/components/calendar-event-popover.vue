@@ -54,6 +54,15 @@
           @click="open = false"
         />
       </div>
+      <v-alert
+        v-if="event.changedAt"
+        :type="event.cancelled ? 'error' : 'warning'"
+        :icon="event.cancelled ? mdiCancel : mdiUpdate"
+        :text="event.cancelled ? 'Entfällt' : 'Geändert'"
+        density="compact"
+        variant="tonal"
+        class="mx-4 mt-2"
+      />
 
       <div
         v-if="running"
@@ -169,6 +178,8 @@ import { VBottomSheet } from 'vuetify/components/VBottomSheet';
 import { VDialog } from 'vuetify/components/VDialog';
 import {
   mdiAccountOutline,
+  mdiCancel,
+  mdiUpdate,
   mdiCheck,
   mdiChevronRight,
   mdiCircle,
@@ -212,6 +223,7 @@ const end = computed(() => dayjs(props.event?.end));
 const running = computed(
   () => start.value.valueOf() <= now.value && now.value < end.value.valueOf(),
 );
+
 const timeframe = computed(
   () => `${start.value.format('HH:mm')} bis ${end.value.format('HH:mm')} Uhr`,
 );
