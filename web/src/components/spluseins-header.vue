@@ -14,12 +14,7 @@
       class="header-title d-flex align-center flex-1-1 overflow-hidden"
       :class="{ 'position-absolute header-title--center': !mobile }"
     >
-      <img
-        src="../assets/img/headerLogo.png"
-        alt=""
-        height="35"
-        class="bg-white rounded-lg pa-1 mx-4"
-      />
+      <img src="../assets/img/logo.svg" alt="" height="32" class="mx-4" />
       <a v-if="staging" :href="commitUrl"> STAGING </a>
       <router-link
         v-else-if="showPlanTitle"
