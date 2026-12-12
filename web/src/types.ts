@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router';
-import type { Room } from '../../server/model/api';
+import type { Change, Room } from '../../server/model/api';
 
 // API responses, shared with the server so that they cannot drift apart
 export type * from '../../server/model/api';
@@ -48,6 +48,8 @@ export interface CalendarEvent {
   /* the timetables of the event, if the plan has several */
   origins: TimetableEntry[];
   courseColor: string;
+  change?: Change;
+  cancelled: boolean;
 }
 
 export interface AgendaEvent extends CalendarEvent {

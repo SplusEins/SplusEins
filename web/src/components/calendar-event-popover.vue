@@ -64,6 +64,14 @@
 
       <v-list>
         <v-list-item
+          v-if="event.change"
+          :prepend-icon="event.cancelled ? mdiCancel : mdiUpdate"
+          :title="changeLabels[event.change]"
+          :subtitle="event.cancelled ? 'Steht nicht mehr im Plan' : undefined"
+          :base-color="event.cancelled ? 'error' : 'warning'"
+        />
+
+        <v-list-item
           :prepend-icon="mdiClockOutline"
           :title="timeframe"
           :subtitle="day"
@@ -169,6 +177,8 @@ import { VBottomSheet } from 'vuetify/components/VBottomSheet';
 import { VDialog } from 'vuetify/components/VDialog';
 import {
   mdiAccountOutline,
+  mdiCancel,
+  mdiUpdate,
   mdiCheck,
   mdiChevronRight,
   mdiCircle,
@@ -192,6 +202,7 @@ import {
 } from '../lib/util';
 import { timetablesOf } from '../lib/timetables';
 import { useNow } from '../lib/now';
+import { changeLabels } from '../lib/events';
 import type { AgendaEvent, CalendarEvent, CustomTimetable } from '../types';
 
 const props = defineProps<{
@@ -212,6 +223,7 @@ const end = computed(() => dayjs(props.event?.end));
 const running = computed(
   () => start.value.valueOf() <= now.value && now.value < end.value.valueOf(),
 );
+
 const timeframe = computed(
   () => `${start.value.format('HH:mm')} bis ${end.value.format('HH:mm')} Uhr`,
 );

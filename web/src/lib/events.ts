@@ -3,7 +3,20 @@ import { apiGet } from './api';
 import { isCustomTimetable } from './util';
 import { timetablesOf } from './timetables';
 import type { Dayjs } from 'dayjs';
-import type { AnyTimetable, CalendarEvent, Event, Timetable } from '../types';
+import type {
+  AnyTimetable,
+  CalendarEvent,
+  Change,
+  Event,
+  Timetable,
+} from '../types';
+
+export const changeLabels: Record<Change, string> = {
+  new: 'Neuer Termin',
+  time: 'Neue Uhrzeit',
+  room: 'Neuer Raum',
+  cancelled: 'Entfällt',
+};
 
 // 20 evenly spread hues, the first ten are 36° apart
 const COURSE_COLORS = [
@@ -53,6 +66,8 @@ export function toCalendarEvent(
         ? timetablesOf(event.sources)
         : [],
     courseColor: courseColor(event, timetable),
+    change: event.change,
+    cancelled: event.change === 'cancelled',
   };
 }
 
