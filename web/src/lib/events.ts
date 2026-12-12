@@ -53,6 +53,8 @@ export function toCalendarEvent(
         ? timetablesOf(event.sources)
         : [],
     courseColor: courseColor(event, timetable),
+    changedAt: event.changedAt,
+    cancelled: !!event.cancelled,
   };
 }
 

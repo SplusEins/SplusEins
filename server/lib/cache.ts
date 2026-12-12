@@ -49,6 +49,26 @@ async function writeEntry(file: string, entry: CacheEntry): Promise<void> {
   }
 }
 
+/* the stored value of the key, also if it expired */
+export async function readCache<T>(
+  key: string,
+): Promise<Jsonify<T> | undefined> {
+  if (config.cacheDisable) return undefined;
+  return (await readEntry(fileOf(key)))?.value as Jsonify<T> | undefined;
+}
+
+export async function writeCache(
+  key: string,
+  ttlSeconds: number,
+  value: unknown,
+): Promise<void> {
+  if (config.cacheDisable) return;
+  await writeEntry(fileOf(key), {
+    expires: Date.now() + ttlSeconds * 1000,
+    value,
+  });
+}
+
 /**
  * Return the cached value for the key. If there is none (or it is too old),
  * call `load` and cache its result. If `load` fails, nothing is cached.

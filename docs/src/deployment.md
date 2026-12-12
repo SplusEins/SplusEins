@@ -28,6 +28,13 @@ Die Ordner `server/`, `web/` und `docs/` enthalten jeweils ein `Dockerfile`. Git
    dokku config:set web API_URL=http://api.web:5000/ DOCS_URL=http://docs.web:5000/
    ```
    Die Variablen `PROTECTED_INFORMATION` und `GIT_REV` werden beim Bauen in GitHub Actions fest in das Frontend eingebaut. Nach einer Änderung muss der Deploy-Workflow erneut laufen.
+   Der Cache der API enthält auch den vorigen Stand jedes Plans für die Änderungsmarkierungen und muss Deployments überstehen:
+   ```bash
+   dokku storage:ensure-directory spluseins-cache
+   chown 1000:1000 /var/lib/dokku/data/storage/spluseins-cache
+   dokku storage:mount api /var/lib/dokku/data/storage/spluseins-cache:/tmp/spluseins-cache
+   ```
+   Für `api-staging` genauso mit `spluseins-staging-cache`.
    ::: tip
    Port 5000 ist der Standard für die Anwendung **innerhalb** des Dokku-Containers, welcher mit `APP_NAME.web` angesprochen werden kann. Die `web`-Anwendung bringt einen Proxy mit (`web/server.ts`), der dann Requests von `/api` und `/docs` auf die URLs in den Umgebungsvariablen weiterleitet.
    :::

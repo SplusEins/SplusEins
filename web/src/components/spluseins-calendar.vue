@@ -78,12 +78,32 @@
             <div
               :key="week"
               class="custom-event"
+              :class="{ cancelled: event.cancelled }"
               :style="{ '--course': event.courseColor }"
             >
-              <div class="font-weight-bold">
+              <v-avatar
+                v-if="event.changedAt"
+                :color="event.cancelled ? 'error' : 'accent'"
+                :aria-label="event.cancelled ? 'Entfällt' : 'Geändert'"
+                size="20"
+                class="float-right ml-1"
+              >
+                <v-icon
+                  :icon="event.cancelled ? mdiCancel : mdiUpdate"
+                  size="14"
+                />
+              </v-avatar>
+              <div
+                class="font-weight-bold"
+                :class="{ 'text-decoration-line-through': event.cancelled }"
+              >
                 {{ event.name }}
               </div>
-              <div v-if="!$vuetify.display.mobile" class="pt-1 tabular-nums">
+              <div
+                v-if="!$vuetify.display.mobile"
+                class="pt-1 tabular-nums"
+                :class="{ 'text-decoration-line-through': event.cancelled }"
+              >
                 {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
               </div>
             </div>
@@ -188,8 +208,10 @@ import { useDisplay } from 'vuetify';
 import {
   mdiArrowRight,
   mdiCalendarTodayOutline,
+  mdiCancel,
   mdiChevronLeft,
   mdiChevronRight,
+  mdiUpdate,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
@@ -295,5 +317,19 @@ function showEvent(_: Event, { event }: { event: object }) {
 .v-theme--dark .custom-event {
   background: oklch(from var(--course) 0.32 0.05 h);
   color: oklch(from var(--course) 0.9 0.05 h);
+}
+.custom-event.cancelled {
+  background: repeating-linear-gradient(
+    135deg,
+    oklch(from var(--course) 0.95 0.03 h) 0 6px,
+    rgb(var(--v-theme-surface)) 6px 12px
+  );
+}
+.v-theme--dark .custom-event.cancelled {
+  background: repeating-linear-gradient(
+    135deg,
+    oklch(from var(--course) 0.32 0.05 h) 0 6px,
+    rgb(var(--v-theme-surface)) 6px 12px
+  );
 }
 </style>

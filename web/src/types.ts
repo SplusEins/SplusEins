@@ -48,6 +48,9 @@ export interface CalendarEvent {
   /* the timetables of the event, if the plan has several */
   origins: TimetableEntry[];
   courseColor: string;
+  /* ISO date of the last change in the past week */
+  changedAt?: string;
+  cancelled: boolean;
 }
 
 export interface AgendaEvent extends CalendarEvent {
