@@ -1,0 +1,50 @@
+name: Deploy App
+
+# Builds the Docker image of one package and lets Dokku deploy it.
+# Production and staging use the same images.
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: "Name of the Dokku app"
+        required: true
+        type: string
+      directory:
+        description: "Package directory, also used as image name"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/spluseins/${{ inputs.directory }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: ${{ inputs.directory }}
+          push: true
+          tags: ${{ env.IMAGE }}
+          build-args: GIT_REV=${{ github.sha }}
+          secrets: protected_information=${{ secrets.PROTECTED_INFORMATION }}
+          cache-from: type=gha,scope=${{ inputs.directory }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.directory }}
+      - name: Deploy with dokku
+        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
+        with:
+          git_remote_url: "ssh://dokku@spluseins-i.ostfalia.de:8080/${{ inputs.app }}"
+          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
+          deploy_docker_image: ${{ env.IMAGE }}

@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Names for the Impressum. The real ones are passed as environment variable
 // so they do not have to be committed to the repository.
 const protectedInformation = JSON.parse(
-  process.env.PROTECTED_INFORMATION ??
+  process.env.PROTECTED_INFORMATION ||
     readFileSync('./src/assets/protected-information.json', 'utf8'),
 ) as { team: Record<string, string> };
 
@@ -81,7 +81,6 @@ export default defineConfig({
   // constants which are replaced in the code during the build, see src/lib/config.ts
   define: {
     __TEAM__: JSON.stringify(protectedInformation.team),
-    __STAGING__: JSON.stringify(process.env.STAGING === 'true'),
     __VERSION__: JSON.stringify(process.env.GIT_REV || ''),
   },
   server: {

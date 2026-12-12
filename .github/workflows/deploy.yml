@@ -1,61 +1,39 @@
 name: Deploy
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the master branch
 on:
   push:
     branches: [master]
-
-# Define common variables for all jobs since all use the dokku action
-env:
-  REMOTE_HOST: "ssh://dokku@spluseins-i.ostfalia.de:8080"
 
 concurrency: deploy
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
-  deploy-api:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Deploy with dokku
-        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
-        with:
-          git_remote_url: "${{ env.REMOTE_HOST }}/api"
-          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
-          git_push_flags: "--force"
-  deploy-web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Deploy with dokku
-        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
-        with:
-          git_remote_url: "${{ env.REMOTE_HOST }}/web"
-          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
-          git_push_flags: "--force"
-  deploy-docs:
-    if: ${{ always() }} # always run this job, even if previous one failed
-    needs: deploy-web # run sequentially to reduce server load
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Deploy with dokku
-        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
-        with:
-          git_remote_url: "${{ env.REMOTE_HOST }}/docs"
-          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
-          git_push_flags: "--force"
+  build-server:
+    uses: ./.github/workflows/build-server.yml
+  build-web:
+    uses: ./.github/workflows/build-web.yml
+  build-docs:
+    uses: ./.github/workflows/build-docs.yml
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+  deploy:
+    needs: [build-server, build-web, build-docs, e2e]
+    strategy:
+      matrix:
+        include:
+          - { app: api, directory: server }
+          - { app: web, directory: web }
+          - { app: docs, directory: docs }
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      app: ${{ matrix.app }}
+      directory: ${{ matrix.directory }}
+    secrets: inherit
   record-deployment:
-    needs: [deploy-api, deploy-web, deploy-docs]
+    needs: deploy
     runs-on: ubuntu-latest
     environment:
       name: production

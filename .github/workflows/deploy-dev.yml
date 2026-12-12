@@ -3,42 +3,26 @@ name: Dev Deploy
 # Allow the staging builds to be triggered manually
 on: workflow_dispatch
 
-# Define common variables for all jobs since all use the dokku action
-env:
-  REMOTE_HOST: "ssh://dokku@spluseins-i.ostfalia.de:8080"
-
 concurrency: deploy-dev
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
-  deploy-web-staging:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Deploy with dokku
-        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
-        with:
-          git_remote_url: "${{ env.REMOTE_HOST }}/web-staging"
-          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
-          git_push_flags: "--force"
-  deploy-api-staging:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-      - name: Deploy with dokku
-        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
-        with:
-          git_remote_url: "${{ env.REMOTE_HOST }}/api-staging"
-          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
-          git_push_flags: "--force"
+  deploy:
+    strategy:
+      matrix:
+        include:
+          - { app: api-staging, directory: server }
+          - { app: web-staging, directory: web }
+    uses: ./.github/workflows/deploy-app.yml
+    with:
+      app: ${{ matrix.app }}
+      directory: ${{ matrix.directory }}
+    secrets: inherit
   record-deployment:
-    needs: [deploy-web-staging, deploy-api-staging]
+    needs: deploy
     runs-on: ubuntu-latest
     environment:
       name: dev
