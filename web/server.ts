@@ -33,7 +33,7 @@ app.use(
   express.static('dist/assets', { immutable: true, maxAge: '1y' }),
 );
 // Everything else (index.html, sw.js, ...) must be checked for updates.
-app.use(express.static('dist'));
+app.use(express.static('dist', { dotfiles: 'allow' }));
 // Missing files and API requests without API_URL must not be answered with the app.
 app.use(['/assets', '/api', '/docs'], (req, res) => res.sendStatus(404));
 // Other paths are pages of the single page app - the router in the browser handles them.
