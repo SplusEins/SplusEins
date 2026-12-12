@@ -64,6 +64,16 @@
 
       <v-list>
         <v-list-item
+          v-if="event.changedAt"
+          :prepend-icon="event.cancelled ? mdiCancel : mdiUpdate"
+          :title="event.cancelled ? 'Entfällt' : 'Geändert'"
+          :subtitle="
+            event.cancelled ? 'Steht nicht mehr im Plan' : 'Zeit oder Raum neu'
+          "
+          :base-color="event.cancelled ? 'error' : 'warning'"
+        />
+
+        <v-list-item
           :prepend-icon="mdiClockOutline"
           :title="timeframe"
           :subtitle="day"
@@ -169,6 +179,8 @@ import { VBottomSheet } from 'vuetify/components/VBottomSheet';
 import { VDialog } from 'vuetify/components/VDialog';
 import {
   mdiAccountOutline,
+  mdiCancel,
+  mdiUpdate,
   mdiCheck,
   mdiChevronRight,
   mdiCircle,
@@ -212,6 +224,7 @@ const end = computed(() => dayjs(props.event?.end));
 const running = computed(
   () => start.value.valueOf() <= now.value && now.value < end.value.valueOf(),
 );
+
 const timeframe = computed(
   () => `${start.value.format('HH:mm')} bis ${end.value.format('HH:mm')} Uhr`,
 );
