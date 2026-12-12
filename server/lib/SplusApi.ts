@@ -1,7 +1,8 @@
 import { config } from '../config.ts';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs.ts';
-import { cached } from './cache.ts';
+import { cached, readCache, writeCache } from './cache.ts';
+import { markChanges } from './changes.ts';
 import type { Event, Lecture, Slot } from '../model/api.ts';
 import type { TimetableRequest } from '../model/SplusEinsModel.ts';
 import { createEvent } from '../model/SplusEinsModel.ts';
@@ -16,6 +17,7 @@ import { getLectureRoomLocations } from './Room/RoomLocationApi.ts';
 import { allowLinks, stripHtml } from './sanitize.ts';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
+const PREVIOUS_PLAN_SECONDS = 90 * 24 * 60 * 60;
 const TIMEOUT_MILLISECONDS = 20 * 1000;
 
 /**
@@ -147,10 +149,15 @@ export async function parseTimetable(
     console.log(
       `Storing ${lectures.length} parsed lectures for ${key} in cache`,
     );
-    const events = lectures.map((lecture) => ({
-      ...createEvent(lecture),
-      rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
-    }));
+    const previousKey = `previous-${key}`;
+    const events = markChanges(
+      await readCache<Event[]>(previousKey),
+      lectures.map((lecture) => ({
+        ...createEvent(lecture),
+        rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
+      })),
+    );
+    await writeCache(previousKey, PREVIOUS_PLAN_SECONDS, events);
     return { events, skippedEntries: skipped.length };
   });
 }
@@ -191,7 +198,8 @@ export function weeklySlots(events: Times[]): Slot[] {
 export async function getUniqueEvents(
   timetable: TimetableRequest,
 ): Promise<Lecture[]> {
-  const { events: allEvents } = await parseTimetable(timetable);
+  const { events } = await parseTimetable(timetable);
+  const allEvents = events.filter(({ change }) => change !== 'cancelled');
   const eventsById = Map.groupBy(allEvents, ({ id }) => id);
   const uniqueEvents: Lecture[] = [];
   for (const events of eventsById.values()) {
@@ -285,7 +293,9 @@ export async function getEvents(
   });
   return {
     events: [...eventsByKey.values()],
-    weeksWithLectures: firstLectureDays(lectures),
+    weeksWithLectures: firstLectureDays(
+      lectures.filter((e) => e.change !== 'cancelled'),
+    ),
     skippedEntries,
   };
 }
