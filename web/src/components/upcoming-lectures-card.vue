@@ -34,10 +34,14 @@
               {{ event.day }}
             </div>
           </template>
-          <v-list-item @click="showEvent(event.agendaEvent)">
+          <v-list-item
+            :class="{ 'opacity-60': event.cancelled }"
+            @click="showEvent(event.agendaEvent)"
+          >
             <div class="d-flex align-start">
               <div
                 class="d-flex flex-column mr-4 text-body-medium tabular-nums"
+                :class="{ 'text-decoration-line-through': event.cancelled }"
               >
                 <span class="font-weight-medium">
                   {{ event.start.format('HH:mm') }}
@@ -63,9 +67,17 @@
                 </v-chip>
                 <v-list-item-title
                   class="text-wrap text-body-large font-weight-medium"
+                  :class="{ 'text-decoration-line-through': event.cancelled }"
                 >
                   {{ event.name }}
                 </v-list-item-title>
+                <div
+                  v-if="event.change"
+                  class="text-label-medium font-weight-bold"
+                  :class="event.cancelled ? 'text-error' : 'text-warning'"
+                >
+                  {{ changeLabels[event.change] }}
+                </div>
                 <v-list-item-subtitle v-if="event.location">
                   <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
                   {{ event.location }}
@@ -115,7 +127,7 @@ import {
   mdiMapMarkerOutline,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { planColor } from '../lib/events';
+import { changeLabels, planColor } from '../lib/events';
 import { usePlansStore } from '../stores/plans';
 import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
 import { useNow } from '../lib/now';
@@ -162,7 +174,7 @@ const events = computed(() => {
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
         end,
-        running: start.valueOf() <= now.value,
+        running: !event.cancelled && start.valueOf() <= now.value,
       };
     })
     .filter((event) => event.end.valueOf() > now.value)
