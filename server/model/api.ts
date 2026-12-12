@@ -121,8 +121,8 @@ export interface Lecture extends Event {
 export interface BusDeparture {
   /* ISO date, including the delay */
   date: string;
-  /* minutes */
-  delay: number;
+  /* minutes, null without real-time data */
+  delay: number | null;
   /* ISO date of the arrival at the destination */
   arrival: string;
   /* e.g. '420' or 'RE2' */
