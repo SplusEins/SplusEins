@@ -17,7 +17,7 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 - `lib/cache.ts`: speichert Antworten langsamer Anfragen (z.B. an die Ostfalia-Server) als Dateien zwischen
 - `lib/dayjs.ts`: konfiguriert die Datumsbibliothek [Day.js](https://day.js.org)
 
-Im Entwicklungsmodus (`npm run dev`) wird der Server mit [tsx](https://tsx.is) direkt aus den TypeScript-Dateien gestartet. Für den produktiven Betrieb übersetzt `npm run build` den Code mit dem TypeScript-Compiler nach `dist/`, `npm start` startet ihn.
+Node führt die TypeScript-Dateien direkt aus, sowohl im Entwicklungsmodus (`npm run dev`) als auch mit `npm start`. Es gibt keinen Build-Schritt, `npm run typecheck` prüft die Typen.
 
 # API
 

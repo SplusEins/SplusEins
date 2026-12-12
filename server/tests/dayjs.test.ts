@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import dayjs, { upcomingIsoWeeks } from '../lib/dayjs';
+import dayjs, { upcomingIsoWeeks } from '../lib/dayjs.ts';
 
 describe('Test upcomingIsoWeeks', () => {
   it('should count up within a year', () => {

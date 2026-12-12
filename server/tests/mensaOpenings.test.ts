@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { filterMensaOpenings } from '../lib/mensaOpenings';
-import type { MensaOpening } from '../model/api';
+import { filterMensaOpenings } from '../lib/mensaOpenings.ts';
+import type { MensaOpening } from '../model/api.ts';
 
 const opening = (
   start_day: number,

@@ -1,4 +1,4 @@
-import TIMETABLES from '../assets/timetables.json';
+import TIMETABLES from '../assets/timetables.json' with { type: 'json' };
 
 /**
  * @param csv comma-separated values from a URL, e.g. 'a,b,'

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import TIMETABLES from '../assets/timetables.json';
+import TIMETABLES from '../assets/timetables.json' with { type: 'json' };
 
 describe('Test Timetables JSON', () => {
   const duplicates = (values: string[]) =>

@@ -20,7 +20,6 @@ Each package is its own Dokku app, deployed as an image built from its `Dockerfi
 # server/
 npm run dev          # API at 127.0.0.1:3001/api, loads server/.env (SKED_USER, SKED_PASSWORD)
 npm run typecheck    # tsc, including tests
-npm run build        # tsc -p tsconfig.build.json -> dist/
 npx vitest run tests/SkedParser.test.ts   # single file
 npx vitest run -u    # update parser snapshots after an intended parser change
 

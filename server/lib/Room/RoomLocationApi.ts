@@ -1,8 +1,8 @@
-import LOCATION_OF_FACULTY_JSON from '../../assets/locationOfFaculty.json';
+import LOCATION_OF_FACULTY_JSON from '../../assets/locationOfFaculty.json' with { type: 'json' };
 
-import { createRoomAddress } from './RoomAddressCreator';
-import { createOSMLink } from './RoomOSMLinkCreator';
-import type { Room } from '../../model/api';
+import { createRoomAddress } from './RoomAddressCreator.ts';
+import { createOSMLink } from './RoomOSMLinkCreator.ts';
+import type { Room } from '../../model/api.ts';
 
 /**
  * Make sure in the locationOfFaculty.json the values are only of the following types:

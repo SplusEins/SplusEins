@@ -1,11 +1,11 @@
-import OSM_ROOMS_DATA_WF from '../../assets/overpass_osm/WF.json';
-import OSM_ROOMS_DATA_SZ from '../../assets/overpass_osm/SZ.json';
-import OSM_ROOMS_DATA_WOB from '../../assets/overpass_osm/WOB.json';
-import OSM_ROOMS_DATA_SUD from '../../assets/overpass_osm/SUD.json';
-import ROOM_ALIASES_JSON from '../../assets/roomAliases.json';
+import OSM_ROOMS_DATA_WF from '../../assets/overpass_osm/WF.json' with { type: 'json' };
+import OSM_ROOMS_DATA_SZ from '../../assets/overpass_osm/SZ.json' with { type: 'json' };
+import OSM_ROOMS_DATA_WOB from '../../assets/overpass_osm/WOB.json' with { type: 'json' };
+import OSM_ROOMS_DATA_SUD from '../../assets/overpass_osm/SUD.json' with { type: 'json' };
+import ROOM_ALIASES_JSON from '../../assets/roomAliases.json' with { type: 'json' };
 
-import type { FacultyLocation } from './RoomLocationApi';
-import { isRecord } from '../isRecord';
+import type { FacultyLocation } from './RoomLocationApi.ts';
+import { isRecord } from '../isRecord.ts';
 
 interface OSMRoomEntry {
   id: number;

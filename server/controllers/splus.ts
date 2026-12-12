@@ -1,9 +1,9 @@
 import express from 'express';
-import { BROWSER_CACHE } from '../lib/browserCache';
+import { BROWSER_CACHE } from '../lib/browserCache.ts';
 
-import type { TimetableMetadata, Timetable } from '../model/api';
-import { getEvents, getUniqueEvents } from '../lib/SplusApi';
-import { findTimetables, splitList } from '../lib/timetables';
+import type { TimetableMetadata, Timetable } from '../model/api.ts';
+import { getEvents, getUniqueEvents } from '../lib/SplusApi.ts';
+import { findTimetables, splitList } from '../lib/timetables.ts';
 
 const router = express.Router();
 

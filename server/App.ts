@@ -1,17 +1,19 @@
 import type { ErrorRequestHandler } from 'express';
 import express from 'express';
 import cors from 'cors';
-import splusController from './controllers/splus';
-import mensaController from './controllers/mensa';
-import newsController from './controllers/news';
-import icsController from './controllers/ics';
-import busController from './controllers/bus';
-import { SkedError } from './lib/SplusApi';
+import splusController from './controllers/splus.ts';
+import mensaController from './controllers/mensa.ts';
+import newsController from './controllers/news.ts';
+import icsController from './controllers/ics.ts';
+import busController from './controllers/bus.ts';
+import { SkedError } from './lib/SplusApi.ts';
 
 class App {
   public app: express.Application;
+  private basePath: string;
 
-  constructor(private basePath = '/api') {
+  constructor(basePath = '/api') {
+    this.basePath = basePath;
     this.app = express();
     this.app.use(cors());
     this.routes();

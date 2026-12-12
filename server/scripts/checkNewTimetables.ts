@@ -1,10 +1,10 @@
-// Usage: tsx scripts/checkNewTimetables.ts <previous.json> <summary.md> <timetables.json>...
+// Usage: node scripts/checkNewTimetables.ts <previous.json> <summary.md> <timetables.json>...
 // New timetables are only kept once they have an upcoming event.
 // Dropped ones are new again in the next run, so they trickle in when filled.
 // Writes the added, removed and skipped timetables as Markdown for the PR.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseTimetable } from '../lib/SplusApi';
-import type { TimetableRequest } from '../model/SplusEinsModel';
+import { parseTimetable } from '../lib/SplusApi.ts';
+import type { TimetableRequest } from '../model/SplusEinsModel.ts';
 
 type Timetable = TimetableRequest & { label: string; semester: unknown };
 

@@ -44,7 +44,7 @@ jobs:
         run: |
           set -o pipefail
           npm ci
-          npx tsx scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" assets/timetables.json ../web/src/assets/timetables.json 2>&1 | tee -a ../sked-parser-full.log
+          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" assets/timetables.json ../web/src/assets/timetables.json 2>&1 | tee -a ../sked-parser-full.log
 
       - name: Write PR description
         shell: bash

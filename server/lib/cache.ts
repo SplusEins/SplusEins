@@ -4,8 +4,8 @@ import { createHash } from 'crypto';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'fs/promises';
 import { join } from 'path';
 import type { Jsonify } from 'type-fest';
-import { config } from '../config';
-import { isRecord } from './isRecord';
+import { config } from '../config.ts';
+import { isRecord } from './isRecord.ts';
 
 const CLEANUP_INTERVAL_MILLISECONDS = 60 * 60 * 1000;
 

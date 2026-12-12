@@ -1,4 +1,4 @@
-import type { FacultyLocation } from './RoomLocationApi';
+import type { FacultyLocation } from './RoomLocationApi.ts';
 
 /**
  * Creates the address string of the building containing the given room.

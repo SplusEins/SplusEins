@@ -1,15 +1,15 @@
 import express from 'express';
-import { BROWSER_CACHE } from '../lib/browserCache';
+import { BROWSER_CACHE } from '../lib/browserCache.ts';
 import ical from 'ical-generator';
 import { createHash } from 'crypto';
 
-import { config } from '../config';
-import { upcomingIsoWeeks } from '../lib/dayjs';
-import type { Event } from '../model/api';
-import { eventKey, getEvents } from '../lib/SplusApi';
-import { stripHtml } from '../lib/sanitize';
-import { roomsToText } from '../lib/Room/RoomLocationApi';
-import { findTimetables, splitList } from '../lib/timetables';
+import { config } from '../config.ts';
+import { upcomingIsoWeeks } from '../lib/dayjs.ts';
+import type { Event } from '../model/api.ts';
+import { eventKey, getEvents } from '../lib/SplusApi.ts';
+import { stripHtml } from '../lib/sanitize.ts';
+import { roomsToText } from '../lib/Room/RoomLocationApi.ts';
+import { findTimetables, splitList } from '../lib/timetables.ts';
 
 const router = express.Router();
 const sha256 = (x: string) =>

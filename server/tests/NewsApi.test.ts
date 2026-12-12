@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fixture, mockFetch } from './helpers';
+import { fixture, mockFetch } from './helpers.ts';
 
-import type * as NewsApi from '../lib/NewsApi';
+import type * as NewsApi from '../lib/NewsApi.ts';
 
 describe('Test NewsApi', () => {
   let getNews: typeof NewsApi.getNews;
@@ -16,7 +16,7 @@ describe('Test NewsApi', () => {
         : new Response(fixture('ostfalia-news.html')),
     );
     vi.resetModules();
-    getNews = (await import('../lib/NewsApi.js')).getNews;
+    getNews = (await import('../lib/NewsApi.ts')).getNews;
   });
 
   afterEach(() => {

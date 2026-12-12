@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { weeklySlots } from '../lib/SplusApi';
+import { weeklySlots } from '../lib/SplusApi.ts';
 
 // times in UTC, Berlin is UTC+1 in winter
 const event = (start: string, end: string) => ({ start, end });

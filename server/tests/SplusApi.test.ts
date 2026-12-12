@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import type { TimetableRequest } from '../model/SplusEinsModel';
-import { fixture, FIXTURE_WEEK, mockFetch } from './helpers';
+import type { TimetableRequest } from '../model/SplusEinsModel.ts';
+import { fixture, FIXTURE_WEEK, mockFetch } from './helpers.ts';
 
-import type * as SplusApi from '../lib/SplusApi';
+import type * as SplusApi from '../lib/SplusApi.ts';
 
 const request = (id: string): TimetableRequest => ({
   id,
@@ -20,7 +20,7 @@ describe('Test SplusApi', () => {
   beforeEach(async () => {
     mockFetch(async () => new Response(fixture('graphical.html')));
     vi.resetModules();
-    splusApi = await import('../lib/SplusApi.js');
+    splusApi = await import('../lib/SplusApi.ts');
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -114,7 +114,7 @@ describe('Test SplusApi', () => {
       process.env.CACHE_PATH = cachePath;
       process.env.CACHE_DISABLE = '';
       vi.resetModules();
-      splusApi = await import('../lib/SplusApi.js');
+      splusApi = await import('../lib/SplusApi.ts');
     });
 
     afterEach(() => {

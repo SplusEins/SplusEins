@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import type * as CacheModule from '../lib/cache';
+import type * as CacheModule from '../lib/cache.ts';
 
 describe('Test cache', () => {
   let cachePath: string;
@@ -15,7 +15,7 @@ describe('Test cache', () => {
     process.env.CACHE_DISABLE = '';
     // the configuration is read when the module is loaded
     vi.resetModules();
-    cache = await import('../lib/cache.js');
+    cache = await import('../lib/cache.ts');
   });
 
   afterEach(() => {
@@ -83,7 +83,7 @@ describe('Test cache', () => {
   it('should not write files if the cache is disabled', async () => {
     process.env.CACHE_DISABLE = 'true';
     vi.resetModules();
-    cache = await import('../lib/cache.js');
+    cache = await import('../lib/cache.ts');
     const load = vi.fn(async () => value);
 
     await cache.cached('key', 60, load);
