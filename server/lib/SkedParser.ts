@@ -1,8 +1,8 @@
 import { load, type CheerioAPI } from 'cheerio';
 import * as CSV from 'csv-string';
-import dayjs from './dayjs';
-import type { ParsedLecture, ParseResult } from '../model/SplusModel';
-import parseTable, { type TableCell } from './parseTable';
+import dayjs from './dayjs.ts';
+import type { ParsedLecture, ParseResult } from '../model/SplusModel.ts';
+import parseTable, { type TableCell } from './parseTable.ts';
 
 type Fields = Pick<ParsedLecture, 'title' | 'lecturer' | 'room' | 'info'>;
 

@@ -1,19 +1,19 @@
-import { config } from '../config';
+import { config } from '../config.ts';
 import iconv from 'iconv-lite';
-import dayjs from './dayjs';
-import { cached } from './cache';
-import type { Event, Lecture, Slot } from '../model/api';
-import type { TimetableRequest } from '../model/SplusEinsModel';
-import { createEvent } from '../model/SplusEinsModel';
+import dayjs from './dayjs.ts';
+import { cached } from './cache.ts';
+import type { Event, Lecture, Slot } from '../model/api.ts';
+import type { TimetableRequest } from '../model/SplusEinsModel.ts';
+import { createEvent } from '../model/SplusEinsModel.ts';
 import {
   parseSkedCSV,
   parseSkedGraphical,
   parseTimetableIntranet,
   parseSkedList,
-} from './SkedParser';
-import type { ParseResult } from '../model/SplusModel';
-import { getLectureRoomLocations } from './Room/RoomLocationApi';
-import { allowLinks, stripHtml } from './sanitize';
+} from './SkedParser.ts';
+import type { ParseResult } from '../model/SplusModel.ts';
+import { getLectureRoomLocations } from './Room/RoomLocationApi.ts';
+import { allowLinks, stripHtml } from './sanitize.ts';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
 const TIMEOUT_MILLISECONDS = 20 * 1000;
@@ -22,11 +22,11 @@ const TIMEOUT_MILLISECONDS = 20 * 1000;
  * The Ostfalia server answered with an error status.
  */
 export class SkedError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 

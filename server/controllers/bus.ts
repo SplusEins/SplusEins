@@ -1,11 +1,11 @@
 import express from 'express';
-import { config } from '../config';
-import { cached } from '../lib/cache';
-import type { BusDepartures } from '../model/api';
+import { config } from '../config.ts';
+import { cached } from '../lib/cache.ts';
+import type { BusDepartures } from '../model/api.ts';
 
 import type { Journey } from '@motis-project/motis-fptf-client';
 import { createClient } from '@motis-project/motis-fptf-client';
-import { profile } from '@motis-project/motis-fptf-client/p/transitous';
+import { profile } from '@motis-project/motis-fptf-client/p/transitous/index.js';
 
 // create a client with Transitous profile (disable station enrichment to avoid import/path issues with db-hafas-stations)
 const motisClient = createClient(

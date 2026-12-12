@@ -1,9 +1,9 @@
 import express from 'express';
-import { BROWSER_CACHE } from '../lib/browserCache';
+import { BROWSER_CACHE } from '../lib/browserCache.ts';
 import RSS from 'rss';
-import { getNews } from '../lib/NewsApi';
-import { shortHash } from '../lib/shortHash';
-import type { NewsElement } from '../model/api';
+import { getNews } from '../lib/NewsApi.ts';
+import { shortHash } from '../lib/shortHash.ts';
+import type { NewsElement } from '../model/api.ts';
 
 const router = express.Router();
 

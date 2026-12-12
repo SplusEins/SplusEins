@@ -88,7 +88,7 @@ Alle Module (`docs`, `server`, `web`) können dazu **jeweils** mit den folgenden
 ```bash
 # Install all modules
 npm install
-# build and launch server
+# build (not needed for server) and launch
 npm run build
 npm start
 ```

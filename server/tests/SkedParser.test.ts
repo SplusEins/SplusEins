@@ -6,10 +6,10 @@ import {
   parseSkedGraphical,
   parseSkedList,
   parseTimetableIntranet,
-} from '../lib/SkedParser';
+} from '../lib/SkedParser.ts';
 
 const fixture = (name: string) =>
-  readFileSync(join(__dirname, 'fixtures', name), 'utf8');
+  readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
 
 /**
  * These tests compare the output of the parsers with the saved output in

@@ -1,6 +1,6 @@
-import App from './App';
-import { config } from './config';
-import { startCacheCleanup } from './lib/cache';
+import App from './App.ts';
+import { config } from './config.ts';
+import { startCacheCleanup } from './lib/cache.ts';
 
 startCacheCleanup();
 

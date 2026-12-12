@@ -16,7 +16,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'node --import ./e2e/fake-upstream.mts dist/server.js',
+      command: 'node --import ./e2e/fake-upstream.mts server.ts',
       cwd: '../server',
       url: 'http://127.0.0.1:3001/api/mensa',
       env: {

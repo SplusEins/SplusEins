@@ -21,6 +21,6 @@ declare module '@motis-project/motis-fptf-client' {
   };
 }
 
-declare module '@motis-project/motis-fptf-client/p/transitous' {
+declare module '@motis-project/motis-fptf-client/p/transitous/index.js' {
   export const profile: unknown;
 }

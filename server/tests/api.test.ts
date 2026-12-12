@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import App from '../App';
-import type { Event, Mensa, MensaDayPlan } from '../model/api';
+import App from '../App.ts';
+import type { Event, Mensa, MensaDayPlan } from '../model/api.ts';
 import {
   fixture,
   FIXTURE_WEEK,
   graphicalTimetables,
   mockFetch,
-} from './helpers';
+} from './helpers.ts';
 
 const app = new App('/api').app;
 const [timetable, otherTimetable] = graphicalTimetables;

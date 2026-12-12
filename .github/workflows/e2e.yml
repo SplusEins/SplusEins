@@ -22,7 +22,7 @@ jobs:
           node-version-file: "e2e/.nvmrc"
           cache: npm
           cache-dependency-path: "*/package-lock.json"
-      - run: npm ci && npm run build
+      - run: npm ci
         working-directory: ./server
       - run: npm ci && npm run build
         working-directory: ./web

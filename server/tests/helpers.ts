@@ -1,10 +1,10 @@
 import { readFileSync } from 'fs';
 import { vi } from 'vitest';
 import { join } from 'path';
-import TIMETABLES from '../assets/timetables.json';
+import TIMETABLES from '../assets/timetables.json' with { type: 'json' };
 
 export const fixture = (name: string) =>
-  readFileSync(join(__dirname, 'fixtures', name), 'utf8');
+  readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
 
 /**
  * Replace the global fetch. The handler gets the URL and returns the response.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRoomAddress } from '../../../lib/Room/RoomAddressCreator';
+import { createRoomAddress } from '../../../lib/Room/RoomAddressCreator.ts';
 
 describe('RoomAddressCreator', () => {
   describe('WF', () => {

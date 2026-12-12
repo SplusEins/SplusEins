@@ -1,11 +1,11 @@
 // Date library, see https://day.js.org/
 // Always import dayjs from this file so that the plugins are available.
 import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-import timezone from 'dayjs/plugin/timezone';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import 'dayjs/locale/de';
+import utc from 'dayjs/plugin/utc.js';
+import timezone from 'dayjs/plugin/timezone.js';
+import customParseFormat from 'dayjs/plugin/customParseFormat.js';
+import isoWeek from 'dayjs/plugin/isoWeek.js';
+import 'dayjs/locale/de.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

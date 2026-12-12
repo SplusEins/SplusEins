@@ -1,14 +1,14 @@
 import express from 'express';
-import { BROWSER_CACHE } from '../lib/browserCache';
+import { BROWSER_CACHE } from '../lib/browserCache.ts';
 
-import { config } from '../config';
-import dayjs from '../lib/dayjs';
-import { cached } from '../lib/cache';
-import { filterMensaOpenings } from '../lib/mensaOpenings';
-import type { MensaDayPlan, MensaMeal, Mensa } from '../model/api';
-import type { StwLocation, StwMensaMeal } from '../model/SplusEinsModel';
-import { isRecord } from '../lib/isRecord';
-import LOCATION_OF_FACULTY from '../assets/locationOfFaculty.json';
+import { config } from '../config.ts';
+import dayjs from '../lib/dayjs.ts';
+import { cached } from '../lib/cache.ts';
+import { filterMensaOpenings } from '../lib/mensaOpenings.ts';
+import type { MensaDayPlan, MensaMeal, Mensa } from '../model/api.ts';
+import type { StwLocation, StwMensaMeal } from '../model/SplusEinsModel.ts';
+import { isRecord } from '../lib/isRecord.ts';
+import LOCATION_OF_FACULTY from '../assets/locationOfFaculty.json' with { type: 'json' };
 
 // abort requests if the API of the Studentenwerk is too slow to respond
 const TIMEOUT_MILLISECONDS = 3000;
