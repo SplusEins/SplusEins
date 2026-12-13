@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { vi } from 'vitest';
 import { join } from 'path';
-import TIMETABLES from '../assets/timetables.json' with { type: 'json' };
+import TIMETABLES from './fixtures/timetables.json' with { type: 'json' };
 
 export const fixture = (name: string) =>
   readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
