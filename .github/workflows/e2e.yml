@@ -22,6 +22,10 @@ jobs:
           node-version-file: "e2e/.nvmrc"
           cache: npm
           cache-dependency-path: "*/package-lock.json"
+      # tests must not depend on the synced timetables
+      - run: |
+          cp server/tests/fixtures/timetables.json server/assets/
+          cp server/tests/fixtures/timetables.json web/src/assets/
       - run: npm ci
         working-directory: ./server
       - run: npm ci && npm run build
