@@ -1,7 +1,7 @@
 // Production server: serves the built app from dist/ and forwards
 // /api and /docs to the other services. Start with `npm start`.
 import { readFileSync } from 'node:fs';
-import express from 'express';
+import express, { type ErrorRequestHandler } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -40,5 +40,21 @@ app.use(['/assets', '/api', '/docs'], (req, res) => res.sendStatus(404));
 // index.html is read only once, so these requests do not need to access the disk.
 const indexHtml = readFileSync('dist/index.html');
 app.get('/{*path}', (req, res) => res.type('html').send(indexHtml));
+
+// Express would log the stack of every malformed URL from a bot, so log only server errors.
+const handleError: ErrorRequestHandler = (err: unknown, req, res, next) => {
+  if (
+    !res.headersSent &&
+    err instanceof Error &&
+    'status' in err &&
+    typeof err.status === 'number' &&
+    err.status < 500
+  ) {
+    res.sendStatus(err.status);
+    return;
+  }
+  next(err);
+};
+app.use(handleError);
 
 app.listen(PORT, () => console.log(`listening on port ${PORT}`));
