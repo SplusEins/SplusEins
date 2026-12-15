@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+COPY --from=shared . /shared
 ARG GIT_REV
 RUN --mount=type=secret,id=protected_information,env=PROTECTED_INFORMATION \
   npm run build && npm prune --omit=dev

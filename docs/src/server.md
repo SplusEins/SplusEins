@@ -5,7 +5,7 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 
 ## Verzeichnisse und Dateien
 
-- `/assets`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält
+- `../shared`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält
 - `/lib`: beinhaltet Implementierung von verschiedenen Tools wie den Parser für die Stundenpläne
 - `/controllers`: beinhaltet die Controller für die einzelnen Endpunkte des Servers
 - `/model`: beinhaltet die Implementierung des Typescript Interfaces und Klassen
@@ -32,7 +32,7 @@ Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Date
 
 **Parameter:**
 
-- timetable: Stundenplan-ID wie in `assets/timetables.json`
+- timetable: Stundenplan-ID wie in `shared/timetables.json`
 - weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
 
 **Rückgabe:**
@@ -48,7 +48,7 @@ Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Even
 
 **Parameter:**
 
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `assets/timetables.json`
+- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
 - weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
 - lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
 - name: frei wählbarer Name für einen Stundenplan (für personalierte Pläne)
@@ -66,7 +66,7 @@ Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; 
 
 **Parameter:**
 
-- timetable: Stundenplan-ID wie in `assets/timetables.json`
+- timetable: Stundenplan-ID wie in `shared/timetables.json`
 
 **Rückgabe:**
 Liefert ein `Event`-Array (siehe `model/SplusEinsModel.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
@@ -85,7 +85,7 @@ Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.
 **Parameter:**
 
 - version: Versionierung der API, aktuell noch nicht benötigt (zum Beispiel `v1`) verwenden
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `assets/timetables.json`
+- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
 - lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
 
 **Rückgabe:**
@@ -167,7 +167,7 @@ Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedLecture_
 
 ## Struktur der Stundenpläne
 
-Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/server/assets/timetables.json` sowie `/web/src/assets/timetables.json` abgelegt werden.
+Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/shared/timetables.json` abgelegt werden.
 Diese müssen folgende Struktur besitzen:
 
 ```json

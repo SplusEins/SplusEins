@@ -6,7 +6,7 @@ import { useUiStore } from '../../src/stores/ui';
 import { usePlansStore } from '../../src/stores/plans';
 import { useCalendarStore } from '../../src/stores/calendar';
 import { useAppStore } from '../../src/stores/app';
-import TIMETABLES from '../../src/assets/timetables.json';
+import TIMETABLES from '../../../shared/timetables.json';
 
 const [timetable] = TIMETABLES;
 // a current timetable and its id in the semester before, e.g. 'inf_2_ws26' and 'inf_1_ss00'

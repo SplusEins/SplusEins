@@ -1,4 +1,4 @@
-import LOCATION_OF_FACULTY_JSON from '../../assets/locationOfFaculty.json' with { type: 'json' };
+import LOCATION_OF_FACULTY_JSON from '../../../shared/locationOfFaculty.json' with { type: 'json' };
 
 import { createRoomAddress } from './RoomAddressCreator.ts';
 import { createOSMLink } from './RoomOSMLinkCreator.ts';

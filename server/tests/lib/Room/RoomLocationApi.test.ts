@@ -7,7 +7,7 @@ import {
 } from '../../../lib/Room/RoomLocationApi.ts';
 
 // Mock location of faculty data
-vi.mock('../../../assets/locationOfFaculty.json', () => ({
+vi.mock('../../../../shared/locationOfFaculty.json', () => ({
   default: {
     'Fakultät in Wolfenbüttel': 'WF',
     'Fakultät in Wolfsburg': 'WOB',

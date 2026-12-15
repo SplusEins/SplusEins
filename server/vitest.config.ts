@@ -7,7 +7,7 @@ export default defineConfig({
     // tests must not depend on the synced timetables
     alias: [
       {
-        find: /^.*\/assets\/timetables\.json$/,
+        find: /^.*\/shared\/timetables\.json$/,
         replacement: new URL(
           './tests/fixtures/timetables.json',
           import.meta.url,

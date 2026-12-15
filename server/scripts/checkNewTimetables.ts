@@ -1,4 +1,4 @@
-// Usage: node scripts/checkNewTimetables.ts <previous.json> <summary.md> <timetables.json>...
+// Usage: node scripts/checkNewTimetables.ts <previous.json> <summary.md> <timetables.json>
 // New timetables are only kept once they have an upcoming event.
 // Dropped ones are new again in the next run, so they trickle in when filled.
 // Writes the added, removed and skipped timetables as Markdown for the PR.
@@ -26,14 +26,14 @@ const list = (title: string, timetables: Timetable[]) =>
       '\n\n';
 
 async function main() {
-  const [previousFile, summaryFile = '', ...files] = process.argv.slice(2);
+  const [previousFile, summaryFile = '', file = ''] = process.argv.slice(2);
   const previous = readJson(previousFile);
   const known = new Set(previous.map(({ id }) => id));
   const kept: Timetable[] = [];
   const added: Timetable[] = [];
   const skipped: Timetable[] = [];
 
-  for (const timetable of readJson(files[0])) {
+  for (const timetable of readJson(file)) {
     if (known.has(timetable.id)) {
       kept.push(timetable);
       continue;
@@ -66,9 +66,7 @@ async function main() {
       list('Removed', removed) +
       list('Skipped, no upcoming events yet', skipped),
   );
-  for (const file of files) {
-    writeFileSync(file, JSON.stringify(kept, null, 2) + '\n');
-  }
+  writeFileSync(file, JSON.stringify(kept, null, 2) + '\n');
 }
 
 void main();

@@ -25,8 +25,8 @@ jobs:
           OSTFALIA_PASS: ${{ secrets.OSTFALIA_PASS }}
         run: |
           set -o pipefail
-          cp server/assets/timetables.json "$RUNNER_TEMP/previous.json"
-          uv run -q --project sked_parser --frozen --no-dev sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
+          cp shared/timetables.json "$RUNNER_TEMP/previous.json"
+          uv run -q --project sked_parser --frozen --no-dev sked-parser -o shared/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -44,7 +44,7 @@ jobs:
         run: |
           set -o pipefail
           npm ci
-          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" assets/timetables.json ../web/src/assets/timetables.json 2>&1 | tee -a ../sked-parser-full.log
+          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" ../shared/timetables.json 2>&1 | tee -a ../sked-parser-full.log
 
       - name: Write PR description
         shell: bash
