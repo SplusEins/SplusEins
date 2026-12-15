@@ -6,6 +6,16 @@ Anders als früher ist zum Semesterwechsel keine manuelle Anpassung mehr nötig.
 
 Danach sollte von jeder Fakultät mindestens ein Stundenplan in der UI angeschaut werden: Sind alle Fakultäten und Studiengänge da, werden die Dozierenden zensiert und die Räume richtig angezeigt? Fehlen Pläne, ist eventuell eine Übersichts-URL in [`timetable-config.yaml`](https://github.com/SplusEins/SplusEins/blob/master/timetable-config.yaml) veraltet. Zeigt SplusEins gar keine Vorlesungen, die Ostfalia aber schon, muss eventuell der [Parser](https://github.com/SplusEins/SplusEins/blob/master/server/lib/SkedParser.ts) angepasst werden.
 
+## Nutzungszahlen
+
+`server/scripts/usage-stats.py` zählt aus dem nginx-Log von `web`, wie viele Geräte SplusEins pro Tag genutzt haben, wie viele davon einen Stundenplan geladen haben und wie viele Kalender-Abos aktiv sind. Bots, Scanner und Kalender-Apps rechnet es heraus, die installierte App zählt mit. Das Skript läuft auf dem Server, damit keine IP-Adressen ihn verlassen:
+
+```bash
+ssh root@spluseins.de python3 - --from 2026-09-21 --to 2026-09-25 < server/scripts/usage-stats.py
+```
+
+Die Logs werden 440 Tage aufgehoben. `--help` erklärt die Spalten.
+
 ## Aktualisierung der Pläne
 
 Ändern sich die Pläne oder deren URLs, erstellt eine tägliche GitHub Action mit [sked_parser](https://github.com/SplusEins/SplusEins/tree/master/sked_parser) einen PR, der `assets/timetables.json` in `/web` und `/server` aktualisiert. Er sollte grob überprüft und zeitnah gemerged werden. Der Aufbau der `timetables.json` ist [hier](./server.md#struktur-der-stundenplane) beschrieben.
