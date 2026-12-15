@@ -7,6 +7,7 @@ import newsController from './controllers/news.ts';
 import icsController from './controllers/ics.ts';
 import busController from './controllers/bus.ts';
 import { SkedError } from './lib/SplusApi.ts';
+import { isRecord } from './lib/isRecord.ts';
 
 class App {
   public app: express.Application;
@@ -61,6 +62,14 @@ class App {
             .send(`Ostfalia-Server hat Probleme: ${err.message}`);
           return;
         }
+      } else if (
+        isRecord(err) &&
+        typeof err.status === 'number' &&
+        err.status < 500
+      ) {
+        // a 4xx from Express, e.g. a malformed URL from a bot: nothing to log
+        res.sendStatus(err.status);
+        return;
       }
       console.error(err);
       res

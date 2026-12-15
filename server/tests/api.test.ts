@@ -281,3 +281,9 @@ it('should answer 404 for unknown paths', async () => {
   const response = await request(app).get('/api/unknown').expect(404);
   expect(response.text).toBe('Invalid API called');
 });
+
+it('should answer 400 without logging for malformed paths', async () => {
+  const log = vi.spyOn(console, 'error');
+  await request(app).get('/api/news/%c0').expect(400);
+  expect(log).not.toHaveBeenCalled();
+});
