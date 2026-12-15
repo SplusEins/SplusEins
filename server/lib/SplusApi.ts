@@ -143,7 +143,6 @@ export async function parseTimetable(
       ...lecture,
       room: stripHtml(lecture.room),
       info: allowLinks(lecture.info),
-      lecturer: stripHtml(lecture.lecturer),
       title: stripHtml(lecture.title),
     }));
     console.log(
@@ -215,7 +214,7 @@ export async function getUniqueEvents(
 /* identifies a lecture, also in different timetables */
 export function eventKey(event: Event): string {
   return (
-    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
+    `${event.meta.description} ${event.id} ${event.location} ` +
     `${event.start} ${event.end}`
   );
 }

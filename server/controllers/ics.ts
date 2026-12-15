@@ -29,10 +29,7 @@ function eventToICSEvent(lecture: Event) {
       (lecture.change === 'cancelled' ? 'Entfällt: ' : '') + lecture.title,
     status:
       lecture.change === 'cancelled' ? ICalEventStatus.CANCELLED : undefined,
-    description:
-      lecture.meta.organiserName +
-      (lecture.meta.description !== '' ? ' - ' : '') +
-      stripHtml(lecture.meta.description),
+    description: stripHtml(lecture.meta.description),
     location: roomsToText(lecture.rooms),
   };
 }

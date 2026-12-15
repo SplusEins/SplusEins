@@ -58,7 +58,6 @@ export function toCalendarEvent(
     end: dayjs(event.end).format('YYYY-MM-DD HH:mm'),
     location: event.location,
     rooms: event.rooms,
-    lecturer: event.meta.organiserName,
     info: event.meta.description,
     sources: event.sources ?? [],
     origins:

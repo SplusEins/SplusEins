@@ -3,10 +3,7 @@ import type { ParsedLecture } from '../model/SplusModel.ts';
 import { createEvent } from '../model/SplusEinsModel.ts';
 
 describe('Test Event', () => {
-  function testLecture(
-    title = 'Test - VL',
-    lecturer = 'Prof. Dr. tst. S. Eins',
-  ): ParsedLecture {
+  function testLecture(title = 'Test - VL'): ParsedLecture {
     return {
       title,
       start: new Date('2019-03-19T07:15:00.000Z'),
@@ -14,7 +11,6 @@ describe('Test Event', () => {
       duration: 1.5,
       info: 'Nur für Unit-Tests',
       room: 'R404',
-      lecturer,
     };
   }
 
@@ -22,7 +18,6 @@ describe('Test Event', () => {
     const event = createEvent(testLecture());
     expect(event).toBeDefined();
     expect(event.id).toBeDefined();
-    expect(event.meta.organiserShortname).toBeDefined();
     expect(event.duration).toBeDefined();
     expect(event.start).toBe('2019-03-19T07:15:00.000Z');
   });
@@ -65,34 +60,8 @@ describe('Test Event', () => {
     ]);
   });
 
-  it('should generate a unique lecturer id', () => {
-    function expectAllLecturesHaveDifferentOrganiserShortnames(
-      lecturerVariations: string[],
-    ) {
-      const lectures = lecturerVariations.map((lecturer) =>
-        createEvent(testLecture('', lecturer)),
-      );
-      lectures.forEach((lecture1, index) =>
-        lectures
-          .slice(index + 1)
-          .forEach((lecture2) =>
-            expect(lecture1.meta.organiserShortname).not.toBe(
-              lecture2.meta.organiserShortname,
-            ),
-          ),
-      );
-    }
-
-    expectAllLecturesHaveDifferentOrganiserShortnames([
-      'Prof. Dr. P. Riegler',
-      'Prof. Dr. F. Seutter',
-      'Herr Brodowski',
-      'Prof. Dr. M. Huhn',
-    ]);
-  });
-
-  it('should generate ids for an empty title and lecturer', () => {
-    const lecture = createEvent(testLecture('', ''));
+  it('should generate ids for an empty title', () => {
+    const lecture = createEvent(testLecture(''));
     expect(lecture.id).toMatch(/^\w{5}$/);
   });
 });

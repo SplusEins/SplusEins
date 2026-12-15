@@ -24,115 +24,115 @@ describe('Test SkedParser', () => {
     ).toMatchSnapshot();
   });
 
-  // lines of real cells after the time, and the expected title, lecturer, room and info
+  // lines of real cells after the time, and the expected title, room and info
   it.each([
     [
       'Bau-Wasser-Boden',
       ['V+Ü', 'Geoinformationssysteme', 'T. Müller', 'B107'],
-      ['Geoinformationssysteme', 'T. Müller', 'B107', 'V+Ü'],
+      ['Geoinformationssysteme', 'B107', 'V+Ü'],
     ],
     [
       'Bau-Wasser-Boden',
       ['Ü', 'Tutorium Chemie', 'D5, D6'],
-      ['Tutorium Chemie', '', 'D5, D6', 'Ü'],
+      ['Tutorium Chemie', 'D5, D6', 'Ü'],
     ],
     [
       'Bau-Wasser-Boden',
       ['Laborpraktika', 'AI 1.1 Programmierpraktikum', 'J. Müller', 'A209'],
-      ['AI 1.1 Programmierpraktikum', 'J. Müller', 'A209', 'Laborpraktika'],
+      ['AI 1.1 Programmierpraktikum', 'A209', 'Laborpraktika'],
     ],
     [
       'Bau-Wasser-Boden',
       ['V+Ü', 'Chinesisch I', 'S. Müller'],
-      ['Chinesisch I', 'S. Müller', '', 'V+Ü'],
+      ['Chinesisch I', '', 'V+Ü'],
     ],
     [
       'Versorgungstechnik',
       ['Müller', 'Z01 Mathe 1', 'A215 (Hörs P)'],
-      ['Z01 Mathe 1', 'Müller', 'A215 (Hörs P)', ''],
+      ['Z01 Mathe 1', 'A215 (Hörs P)', ''],
     ],
     [
       'Versorgungstechnik',
       ['V- Tutorium Strömung', 'CU03'],
-      ['V- Tutorium Strömung', '', 'CU03', ''],
+      ['V- Tutorium Strömung', 'CU03', ''],
     ],
     [
       'Versorgungstechnik',
       ['Müller', 'Z01 Thermo I - Labor'],
-      ['Z01 Thermo I - Labor', 'Müller', '', ''],
+      ['Z01 Thermo I - Labor', '', ''],
     ],
     [
       'Handel und Soziale Arbeit',
       ['Fachinhalte', 'H 001'],
-      ['Fachinhalte', '', 'H 001', ''],
+      ['Fachinhalte', 'H 001', ''],
     ],
     [
       'Handel und Soziale Arbeit',
       ['Marketing', 'Müller', 'Webkonferenz'],
-      ['Marketing', 'Müller', 'Webkonferenz', ''],
+      ['Marketing', 'Webkonferenz', ''],
     ],
     [
       'Versorgungstechnik',
       ['Müller, Schmidt', 'RT - Labor'],
-      ['RT - Labor', 'Müller, Schmidt', '', ''],
+      ['RT - Labor', '', ''],
     ],
     [
       'Recht',
       ['Schuldrecht BT', 'Prof. Dr. Müller', 'AU23', 'V'],
-      ['Schuldrecht BT', 'Prof. Dr. Müller', 'AU23', 'V'],
+      ['Schuldrecht BT', 'AU23', 'V'],
     ],
     [
       'Recht',
       ['F06.1', 'Business English', 'Müller M.A.', 'AU26', 'V', 'Gruppe 1'],
-      ['Business English F06.1', 'Müller M.A.', 'AU26', 'V, Gruppe 1'],
+      ['Business English F06.1', 'AU26', 'V, Gruppe 1'],
     ],
     [
       'Recht',
       ['W02.2', 'Mathematik', 'Dr. Müller', 'V', 'online - Laptop mitbringen'],
-      ['Mathematik W02.2', 'Dr. Müller', '', 'V, online - Laptop mitbringen'],
+      ['Mathematik W02.2', '', 'V, online - Laptop mitbringen'],
     ],
     [
       'Recht',
       ['Recht mit KI', 'Prof. Dr. Müller', 'WPF', 'online'],
-      ['Recht mit KI', 'Prof. Dr. Müller', '', 'WPF, online'],
+      ['Recht mit KI', '', 'WPF, online'],
     ],
     [
       'Wirtschaft',
       ['Mathematik - Übung', 'Gr. A', 'Dipl.-Kffr. Müller', 'D-123'],
-      ['Mathematik - Übung Gr. A', 'Dipl.-Kffr. Müller', 'D-123', ''],
+      ['Mathematik - Übung Gr. A', 'D-123', ''],
     ],
     [
       'Soziale Arbeit',
       ['S-Pädagogik - Vorlesung', 'Müller', 'Aula'],
-      ['S-Pädagogik - Vorlesung', 'Müller', 'Aula', ''],
+      ['S-Pädagogik - Vorlesung', 'Aula', ''],
     ],
     [
       'Verkehr-Sport-Tourismus-Medien',
       ['Psychologie', 'Dr. Müller', 'A.EG.68', 'AP 1 Gr. A, AP 1 Gr. B'],
-      ['Psychologie', 'Dr. Müller', 'A.EG.68', 'AP 1 Gr. A, AP 1 Gr. B'],
+      ['Psychologie', 'A.EG.68', 'AP 1 Gr. A, AP 1 Gr. B'],
     ],
     [
       'Verkehr-Sport-Tourismus-Medien',
       ['Online-Seminar', 'AP 1 Gr. A'],
-      ['Online-Seminar', '', '', 'AP 1 Gr. A'],
+      ['Online-Seminar', '', 'AP 1 Gr. A'],
     ],
     [
       'Elektro- und Informationstechnik',
       ['Elektrotechnik 1', 'stud. Tutorium', 'Müller', 'A122', 'moodle'],
-      ['Elektrotechnik 1 stud. Tutorium', 'Müller', 'A122', 'moodle'],
+      ['Elektrotechnik 1 stud. Tutorium', 'A122', 'moodle'],
     ],
     [
       'Gesundheitswesen',
       ['IVMG-3 Versorgungsforschung', 'Müller'],
-      ['IVMG-3 Versorgungsforschung', 'Müller', '', ''],
+      ['IVMG-3 Versorgungsforschung', '', ''],
     ],
   ])('should read a cell of %s: %j', (faculty, lines, expected) => {
     const html =
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
       `<tr><td>8:15 - 9:45 Uhr<br>${lines.join('<br>')}</td></tr></table>`;
-    const [title, lecturer, room, info] = expected;
+    const [title, room, info] = expected;
     expect(parseSkedGraphical(html, faculty).lectures).toMatchObject([
-      { title, lecturer, room, info },
+      { title, room, info },
     ]);
   });
 
@@ -142,10 +142,9 @@ describe('Test SkedParser', () => {
       'Soziale Arbeit',
     );
     expect(
-      lectures.map(({ title, room, lecturer, start, end }) => ({
+      lectures.map(({ title, room, start, end }) => ({
         title,
         room,
-        lecturer,
         start: start.toISOString(),
         end: end.toISOString(),
       })),
@@ -153,14 +152,12 @@ describe('Test SkedParser', () => {
       {
         title: 'Evaluation und Wirkungsorientierung',
         room: '6/137',
-        lecturer: 'Wunderlich',
         start: '2026-11-09T07:15:00.000Z',
         end: '2026-11-09T08:45:00.000Z',
       },
       {
         title: 'Forschungsarbeit mit Begleitung (2)',
         room: '6/042, 6/056',
-        lecturer: 'Rost, Schultz',
         start: '2026-11-10T09:00:00.000Z',
         end: '2026-11-10T17:00:00.000Z',
       },
@@ -180,35 +177,30 @@ describe('Test SkedParser', () => {
       'Fahrzeugtechnik',
     );
     expect(
-      lectures.map(({ title, room, lecturer, start }) => ({
+      lectures.map(({ title, room, start }) => ({
         title,
         room,
-        lecturer,
         start: start.toISOString(),
       })),
     ).toEqual([
       {
         title: 'Mentoring',
         room: expect.stringContaining('>D-222</a>'),
-        lecturer: '',
         start: '2026-11-11T10:30:00.000Z',
       },
       {
         title: 'Fahrdynamik',
         room: 'F-101',
-        lecturer: 'Becker',
         start: '2026-11-12T07:15:00.000Z',
       },
       {
         title: 'Labor Verbrennungsmotoren',
         room: '',
-        lecturer: 'Prof. Dr.-Ing. Becker',
         start: '2026-11-13T10:30:00.000Z',
       },
       {
         title: 'Mathematik II',
         room: expect.stringContaining('>D-021</a>'),
-        lecturer: 'Prof. Dr. Vanis',
         start: '2026-11-16T07:00:00.000Z',
       },
     ]);
@@ -251,7 +243,7 @@ describe('Test SkedParser', () => {
       '<tr><td>8:15 - 9:45 Uhr<br>Projekttag</td></tr></table>';
     const { lectures, skipped } = parseSkedGraphical(html, faculty);
     expect(lectures).toMatchObject([
-      { title: 'Projekttag', room: '', lecturer: '', duration: 1.5 },
+      { title: 'Projekttag', room: '', duration: 1.5 },
     ]);
     expect(skipped).toEqual([]);
   });

@@ -5,7 +5,7 @@ import type { ParsedLecture, ParseResult } from '../model/SplusModel.ts';
 import parseTable, { type TableCell } from './parseTable.ts';
 import { stripHtml } from './sanitize.ts';
 
-type Fields = Pick<ParsedLecture, 'title' | 'lecturer' | 'room' | 'info'>;
+type Fields = Pick<ParsedLecture, 'title' | 'room' | 'info'>;
 
 interface Row extends Fields {
   date?: string;
@@ -30,16 +30,16 @@ const LECTURE_TYPE = /^(?:V|Ü|S|T|E|ET|WPF|V\+Ü)$/;
 const LIST_LAYOUTS: Partial<
   Record<
     number,
-    Record<'date' | 'start' | 'end' | 'title' | 'lecturer' | 'room', number> & {
+    Record<'date' | 'start' | 'end' | 'title' | 'room', number> & {
       info?: number;
     }
   >
 > = {
   // rooms of Informatik
-  11: { room: 0, date: 2, start: 4, end: 5, lecturer: 7, title: 9 },
-  13: { date: 0, start: 2, end: 3, title: 5, lecturer: 7, room: 9, info: 11 },
-  15: { date: 0, start: 2, end: 3, title: 5, lecturer: 7, room: 9, info: 13 },
-  17: { start: 0, end: 1, lecturer: 3, date: 5, title: 7, room: 9, info: 15 },
+  11: { room: 0, date: 2, start: 4, end: 5, title: 9 },
+  13: { date: 0, start: 2, end: 3, title: 5, room: 9, info: 11 },
+  15: { date: 0, start: 2, end: 3, title: 5, room: 9, info: 13 },
+  17: { start: 0, end: 1, date: 5, title: 7, room: 9, info: 15 },
 };
 
 /**
@@ -103,7 +103,6 @@ export function parseSkedList(html: string): ParseResult {
       start: col('start'),
       end: col('end'),
       title: col('title').replace(/^I-/, ''),
-      lecturer: col('lecturer'),
       room: col('room'),
       info: col('info'),
       skippedText: col('title') === '' ? undefined : cols.join(' | '),
@@ -125,7 +124,6 @@ export function parseSkedCSV(csvString: string): ParseResult {
         date: col('datum'),
         ...splitTimes(col('uhrzeit')),
         title,
-        lecturer: col('dozent'),
         room: col('raum'),
         info: col('anmerkung'),
         skippedText: title === '' ? undefined : cols.join(', '),
@@ -168,7 +166,6 @@ function readCell(lines: string[], faculty: string): Fields {
   const isGroup = /\d/.test(lecturer);
   return {
     title: titles.filter(Boolean).join(' '),
-    lecturer: isGroup ? '' : lecturer,
     room: fields[roomIndex] ?? '',
     info: [...(isGroup ? [lecturer] : []), ...notes].join(', '),
   };
@@ -181,9 +178,8 @@ function readGraphicalCell(parts: string[], faculty: string): Row {
     const [room = '', start = '', end = '', ...rest] = TIME_OF_DAY.test(first)
       ? ['', ...parts]
       : parts;
-    const [lecturer = '', title = '', info = ''] =
-      rest.length === 1 ? ['', ...rest] : rest;
-    return { room, start, end, lecturer, title, info };
+    const [, title = '', info = ''] = rest.length === 1 ? ['', ...rest] : rest;
+    return { room, start, end, title, info };
   }
   if (
     faculty === 'Soziale Arbeit' &&
@@ -256,7 +252,6 @@ export function parseSkedGraphical(html: string, faculty: string): ParseResult {
       if (header === undefined) {
         rows.push({
           title: '',
-          lecturer: '',
           room: '',
           info: '',
           skippedText: 'column without a date',
@@ -325,7 +320,6 @@ export function parseTimetableIntranet(html: string): ParseResult {
 
         rows.push({
           title,
-          lecturer: '',
           room: event.find('.rooms').text(),
           info: '',
           date,

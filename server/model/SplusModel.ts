@@ -5,7 +5,6 @@ export interface ParsedLecture {
   duration: number;
   info: string;
   room: string;
-  lecturer: string;
 }
 
 export interface ParseResult {

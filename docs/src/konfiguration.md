@@ -33,6 +33,5 @@ Beim Bauen (`npm run build`), da diese Werte fest in die App eingebaut werden:
 - `MENSA_CACHE_SECONDS`: Cache-Dauer in Sekunden für Mensa-Abfragen (Default: `7200`)
 - `SPLUS_CACHE_SECONDS`: Cache-Dauer in Sekunden für Stundenplan-Abfragen (Default: `10800`)
 - `BUS_CACHE_SECONDS`: Cache-Dauer in Sekunden für Bus-Abfragen (Default: `60`)
-- `CENSOR_DISABLE`: Wenn gesetzt, werden die Namen der Dozenten nicht abgekürzt
 
 Alle Variablen werden in `server/config.ts` gelesen. Ist eine Zahl ungültig, startet der Server nicht.

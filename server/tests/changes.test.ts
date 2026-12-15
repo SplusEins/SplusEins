@@ -13,7 +13,7 @@ const event = (id: string, start: string, location = 'A1'): Event => ({
   duration: 90,
   location,
   rooms: [],
-  meta: { organiserShortname: '', organiserName: '', description: '' },
+  meta: { description: '' },
 });
 
 const math = event('math', '2026-12-14T08:00:00Z');
