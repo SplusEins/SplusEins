@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import TIMETABLES from '../../src/assets/timetables.json';
+import TIMETABLES from '../../../shared/timetables.json';
 import { timetablesAsTree } from '../../src/lib/timetables';
 
 const [timetable] = TIMETABLES;

@@ -1,4 +1,4 @@
-import TIMETABLES from '../assets/timetables.json';
+import TIMETABLES from '../../../shared/timetables.json';
 import { apiGet } from './api';
 import { locationOfFaculty } from './locations';
 import type { LocationKey } from './locations';

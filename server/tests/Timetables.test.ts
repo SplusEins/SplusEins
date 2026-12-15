@@ -3,7 +3,10 @@ import { describe, it, expect } from 'vitest';
 
 // read directly, the import is aliased to a fixture in tests
 const TIMETABLES: { id: string; timetablePath: string }[] = JSON.parse(
-  readFileSync(new URL('../assets/timetables.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../shared/timetables.json', import.meta.url),
+    'utf8',
+  ),
 );
 
 describe('Test Timetables JSON', () => {

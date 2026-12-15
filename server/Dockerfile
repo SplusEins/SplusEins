@@ -4,6 +4,7 @@ ENV NODE_ENV=production PORT=5000 HOST=0.0.0.0
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY . .
+COPY --from=shared . /shared
 USER node
 EXPOSE 5000
 CMD ["node", "server.ts"]

@@ -4,7 +4,7 @@ import type { Room } from '../../server/model/api';
 // API responses, shared with the server so that they cannot drift apart
 export type * from '../../server/model/api';
 
-/* an entry of assets/timetables.json */
+/* an entry of shared/timetables.json */
 export interface TimetableEntry {
   timetablePath: string;
   label: string;

@@ -23,9 +23,7 @@ jobs:
           cache: npm
           cache-dependency-path: "*/package-lock.json"
       # tests must not depend on the synced timetables
-      - run: |
-          cp server/tests/fixtures/timetables.json server/assets/
-          cp server/tests/fixtures/timetables.json web/src/assets/
+      - run: cp server/tests/fixtures/timetables.json shared/
       - run: npm ci
         working-directory: ./server
       - run: npm ci && npm run build

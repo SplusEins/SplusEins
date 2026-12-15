@@ -1,5 +1,4 @@
-// copy of server/assets/locationOfFaculty.json, a test keeps both equal
-import LOCATION_OF_FACULTY from '../assets/locationOfFaculty.json';
+import LOCATION_OF_FACULTY from '../../../shared/locationOfFaculty.json';
 
 export const LOCATIONS = [
   { key: 'wf', short: 'WF', name: 'Wolfenbüttel' },
