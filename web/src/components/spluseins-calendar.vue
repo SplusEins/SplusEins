@@ -86,7 +86,7 @@
                 :color="event.cancelled ? 'error' : 'accent'"
                 :aria-label="changeLabels[event.change as Change]"
                 size="20"
-                class="float-right ml-1"
+                class="change-badge"
               >
                 <v-icon
                   :icon="event.cancelled ? mdiCancel : mdiUpdate"
@@ -305,6 +305,7 @@ function showEvent(_: Event, { event }: { event: object }) {
   margin-right: -1px;
 }
 .custom-event {
+  position: relative;
   height: 100%;
   overflow: hidden;
   padding: 2px;
@@ -318,6 +319,12 @@ function showEvent(_: Event, { event }: { event: object }) {
 .v-theme--dark .custom-event {
   background: oklch(from var(--course) 0.32 0.05 h);
   color: oklch(from var(--course) 0.9 0.05 h);
+}
+.change-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  box-shadow: 0 0 0 1.5px rgb(var(--v-theme-surface));
 }
 .custom-event.cancelled {
   background: repeating-linear-gradient(
