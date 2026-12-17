@@ -38,13 +38,10 @@ export function markChanges(
   const added = events.filter((e) => !before.has(eventKey(e)) && soon(e));
 
   const marked = events.map((event): Event => {
-    const old = before.get(eventKey(event));
-    if (old) {
-      return old.change && upcoming(event)
-        ? { ...event, change: old.change }
-        : event;
-    }
+    // only events of the next two weeks are marked, also those marked before
     if (!soon(event)) return event;
+    const old = before.get(eventKey(event));
+    if (old) return old.change ? { ...event, change: old.change } : event;
     // a lecture moved within the day replaces the one that is gone
     const was = gone.get(lectureDay(event)) ?? [];
     const change: Change =
@@ -56,11 +53,13 @@ export function markChanges(
     return { ...event, change };
   });
 
+  // a course with a new event on the same day moved, the rest is cancelled
   const moved = new Set(added.map(lectureDay));
-  const cancelled = [...gone]
-    .filter(([day]) => !moved.has(day))
-    .flatMap(([, gone]) => gone)
-    .map((e): Event => ({ ...e, change: 'cancelled' }));
+  const cancelled: Event[] = [];
+  for (const [day, lectures] of gone) {
+    if (moved.has(day)) continue;
+    for (const e of lectures) cancelled.push({ ...e, change: 'cancelled' });
+  }
   const stillCancelled = previous.filter(
     (e) => e.change === 'cancelled' && upcoming(e) && !keys.has(eventKey(e)),
   );

@@ -199,8 +199,8 @@ export async function getUniqueEvents(
   timetable: TimetableRequest,
 ): Promise<Lecture[]> {
   const { events } = await parseTimetable(timetable);
-  const allEvents = events.filter(({ change }) => change !== 'cancelled');
-  const eventsById = Map.groupBy(allEvents, ({ id }) => id);
+  const takingPlace = events.filter(({ change }) => change !== 'cancelled');
+  const eventsById = Map.groupBy(takingPlace, ({ id }) => id);
   const uniqueEvents: Lecture[] = [];
   for (const events of eventsById.values()) {
     const [first] = events;
@@ -287,6 +287,8 @@ export async function getEvents(
     const known = eventsByKey.get(eventKey(event));
     if (known) {
       known.sources = [...new Set([...known.sources, ...event.sources])];
+      // still in one of the timetables, so it takes place
+      if (known.change === 'cancelled') known.change = event.change;
     } else {
       eventsByKey.set(eventKey(event), event);
     }
