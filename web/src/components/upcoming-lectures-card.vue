@@ -178,8 +178,12 @@ const events = computed(() => {
       };
     })
     .filter((event) => event.end.valueOf() > now.value)
-    .filter((event) => !seen.has(event.key) && seen.add(event.key))
-    .sort((a, b) => a.start.valueOf() - b.start.valueOf());
+    .sort(
+      (a, b) =>
+        a.start.valueOf() - b.start.valueOf() ||
+        Number(a.cancelled) - Number(b.cancelled),
+    )
+    .filter((event) => !seen.has(event.key) && seen.add(event.key));
   const days = [...new Set(upcoming.map((event) => event.day))].slice(
     0,
     MAX_DAYS,
