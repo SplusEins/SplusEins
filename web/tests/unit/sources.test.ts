@@ -6,6 +6,7 @@ import {
   planKey,
   planRoute,
   planSubtitle,
+  sourceCoursesHint,
   sourcesToString,
   withCourse,
   withoutCourse,
@@ -40,6 +41,10 @@ describe('plans', () => {
     expect(planDisplayName(plan)).toBe(`${timetable.label} 3. Sem.`);
     expect(planSubtitle(plan)).toBe(
       `3. Semester · ${timetable.faculty} ${timetable.degree}`,
+    );
+    expect(sourceCoursesHint({ id: 'a', except: ['x'] })).toBe('ohne 1 Kurs');
+    expect(sourceCoursesHint({ id: 'a', only: ['x', 'y'] })).toBe(
+      'nur 2 Kurse',
     );
   });
 
