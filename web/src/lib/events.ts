@@ -42,9 +42,9 @@ const COURSE_COLORS = [
   '#0A7E84',
 ];
 
-// agenda and its plan chips colour by plan
+// agenda and its plan chips colour by plan, skipping the blue close to primary
 export function planColor(index: number): string {
-  return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
+  return COURSE_COLORS[(index + 1) % COURSE_COLORS.length] ?? '#616161';
 }
 
 export function toCalendarEvent(

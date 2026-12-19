@@ -26,67 +26,64 @@
         </empty-hint>
       </v-card-text>
 
-      <v-list v-else class="agenda pt-0">
+      <v-list v-else class="pt-0">
         <template v-for="(event, i) in events" :key="event.key">
-          <template v-if="i === 0 || event.day !== events[i - 1]?.day">
-            <v-divider v-if="i > 0" class="mx-4 my-3" />
-            <div class="text-body-large font-weight-semibold px-4 py-1">
-              {{ event.day }}
-            </div>
-          </template>
+          <div
+            v-if="i === 0 || event.day !== events[i - 1]?.day"
+            class="text-body-large font-weight-semibold px-4 pb-1"
+            :class="{ 'pt-4': i > 0 }"
+          >
+            {{ event.day }}
+          </div>
           <v-list-item
+            :active="event.running"
+            :append-icon="mdiChevronRight"
             :class="{ 'opacity-60': event.cancelled }"
             @click="showEvent(event.agendaEvent)"
           >
-            <div class="d-flex align-start">
-              <div
-                class="d-flex flex-column mr-4 text-body-medium tabular-nums"
+            <template #prepend>
+              <v-avatar
+                :color="event.running ? 'primary' : 'surface-light'"
+                rounded="lg"
+                size="52"
+                class="d-flex flex-column tabular-nums"
                 :class="{ 'text-decoration-line-through': event.cancelled }"
               >
-                <span class="font-weight-medium">
+                <span class="text-body-medium font-weight-bold">
                   {{ event.start.format('HH:mm') }}
                 </span>
-                <span class="text-medium-emphasis">
+                <span class="text-label-small">
                   {{ event.end.format('HH:mm') }}
                 </span>
-              </div>
-              <div
-                class="rounded-pill align-self-stretch mr-3"
-                :style="{ width: '3px', background: event.color }"
+              </v-avatar>
+            </template>
+            <v-list-item-title
+              class="d-flex align-start ga-2 text-body-large font-weight-medium text-high-emphasis"
+              :class="{ 'text-decoration-line-through': event.cancelled }"
+            >
+              <v-icon
+                v-if="chips.length > 1"
+                :icon="mdiCircle"
+                :color="event.color"
+                size="8"
+                class="mt-2"
               />
-              <div>
-                <v-chip
-                  v-if="event.running"
-                  color="accent"
-                  variant="flat"
-                  size="small"
-                  :label="false"
-                  class="tabular-nums font-weight-bold my-1"
-                >
-                  Jetzt · noch {{ event.end.diff(now, 'minute') }} min
-                </v-chip>
-                <v-list-item-title
-                  class="text-wrap text-body-large font-weight-medium"
-                  :class="{ 'text-decoration-line-through': event.cancelled }"
-                >
-                  {{ event.name }}
-                </v-list-item-title>
-                <div
-                  v-if="event.change"
-                  class="text-label-medium font-weight-bold"
-                  :class="event.cancelled ? 'text-error' : 'text-warning'"
-                >
-                  {{ changeLabels[event.change] }}
-                </div>
-                <v-list-item-subtitle v-if="event.location">
-                  <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
-                  {{ event.location }}
-                </v-list-item-subtitle>
-                <v-list-item-subtitle v-if="event.origin">
-                  {{ event.origin }}
-                </v-list-item-subtitle>
-              </div>
+              {{ event.name }}
+            </v-list-item-title>
+            <div
+              v-if="event.change"
+              class="text-label-medium font-weight-bold"
+              :class="event.cancelled ? 'text-error' : 'text-warning'"
+            >
+              {{ changeLabels[event.change] }}
             </div>
+            <v-list-item-subtitle
+              v-if="event.location"
+              class="text-high-emphasis"
+            >
+              <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
+              {{ event.location }}
+            </v-list-item-subtitle>
           </v-list-item>
         </template>
       </v-list>
@@ -106,7 +103,7 @@
         variant="tonal"
         color="primary"
       >
-        <template #prepend>
+        <template v-if="chips.length > 1" #prepend>
           <v-icon :icon="mdiCircle" :color="plan.color" size="10" />
         </template>
         {{ plan.name }}
@@ -136,7 +133,6 @@ import TimetableSearch from './timetable-search.vue';
 import EmptyHint from './empty-hint.vue';
 import type { AgendaEvent } from '../types';
 
-const MAX_EVENTS = 5;
 const MAX_DAYS = 2;
 const CHIP_LABEL_LENGTH = 24;
 
@@ -169,7 +165,6 @@ const events = computed(() => {
       return {
         ...event,
         agendaEvent: event,
-        origin: event.origins.map((t) => timetableDisplayName(t)).join(', '),
         key: `${event.name}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
@@ -190,7 +185,7 @@ const events = computed(() => {
   );
   return upcoming
     .filter((event) => days.includes(event.day))
-    .slice(0, MAX_EVENTS);
+    .slice(0, mobile.value ? 5 : 8);
 });
 
 async function load() {
