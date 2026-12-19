@@ -29,7 +29,6 @@ export const config = {
 
   skedUser: text('SKED_USER'),
   skedPassword: text('SKED_PASSWORD'),
-  censorDisable: flag('CENSOR_DISABLE'),
 
   // default must be in /tmp because the rest is RO on AWS Lambda
   cachePath: text('CACHE_PATH') ?? '/tmp/spluseins-cache',

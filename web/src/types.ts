@@ -41,7 +41,6 @@ export interface CalendarEvent {
   end: string;
   location: string;
   rooms: Room[];
-  lecturer: string;
   info: string;
   /* ids of the timetables of the plan which contain the event */
   sources: string[];

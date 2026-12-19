@@ -60,8 +60,6 @@ export interface Mensa {
 }
 
 export interface EventMetadata {
-  organiserShortname: string;
-  organiserName: string;
   description: string;
 }
 

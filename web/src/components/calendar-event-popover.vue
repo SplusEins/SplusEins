@@ -100,12 +100,6 @@
           </template>
         </v-list-item>
 
-        <v-list-item
-          v-if="event.lecturer"
-          :prepend-icon="mdiAccountOutline"
-          :title="event.lecturer"
-        />
-
         <v-list-item v-if="event.info" :prepend-icon="mdiInformationOutline">
           <!-- eslint-disable-next-line vue/no-v-html -- the API sanitizes the description -->
           <div v-html="event.info" />
@@ -176,7 +170,6 @@ import { useDisplay } from 'vuetify';
 import { VBottomSheet } from 'vuetify/components/VBottomSheet';
 import { VDialog } from 'vuetify/components/VDialog';
 import {
-  mdiAccountOutline,
   mdiCancel,
   mdiUpdate,
   mdiCheck,
