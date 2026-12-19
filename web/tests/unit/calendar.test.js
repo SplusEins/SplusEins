@@ -6,6 +6,11 @@ import { usePlansStore } from '../../src/stores/plans';
 import { useAppStore } from '../../src/stores/app';
 
 const [timetable, otherTimetable] = TIMETABLES;
+const remembered = (id = timetable.id) => ({ sources: [{ id }] });
+const named = (name, sources = [{ id: timetable.id, only: ['x'] }]) => ({
+  name,
+  sources,
+});
 
 describe('calendar store', () => {
   let calendar;
@@ -15,84 +20,82 @@ describe('calendar store', () => {
     calendar = useCalendarStore();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
-  describe('importSchedule', () => {
-    it('opens a regular timetable', () => {
-      calendar.importSchedule({
-        params: { timetable: timetable.id },
-        query: {},
-      });
-      expect(calendar.currentPlan.id).toBe(timetable.id);
-      expect(calendar.isCustomTimetable).toBe(false);
+  describe('openPlan', () => {
+    it('opens a timetable', () => {
+      calendar.openPlan({ params: { sources: timetable.id }, query: {} });
+      expect(calendar.currentPlan).toEqual(remembered());
+      expect(usePlansStore().plans).toEqual([]);
     });
 
-    it('opens and saves a personal timetable', () => {
-      calendar.importSchedule({
-        params: {},
-        query: { v: '1', id: timetable.id, course: 'x', name: 'Mein Plan' },
+    it('opens a shared plan with a name without saving it', () => {
+      calendar.openPlan({
+        params: { sources: `${timetable.id}:x,unknown` },
+        query: { name: 'Mein Plan' },
       });
-      expect(calendar.currentPlan).toEqual({
-        id: [timetable.id],
-        label: 'Mein Plan',
-        whitelist: ['x'],
-      });
-      expect(calendar.isCustomTimetable).toBe(true);
-      expect(usePlansStore().customTimetableLabels).toEqual(['Mein Plan']);
+      expect(calendar.currentPlan).toEqual(named('Mein Plan'));
+      expect(usePlansStore().plans).toEqual([]);
     });
 
-    it('reads an empty course parameter as no courses', () => {
-      calendar.importSchedule({
-        params: {},
-        query: { v: '1', id: timetable.id, course: '', name: 'Leer' },
-      });
-      expect(calendar.currentPlan.whitelist).toEqual([]);
+    it('opens nothing without known timetables', () => {
+      calendar.openPlan({ params: { sources: 'unknown' }, query: {} });
+      expect(calendar.currentPlan).toBeUndefined();
     });
 
-    it('never shows the events of the timetable opened before', () => {
-      calendar.importSchedule({
-        params: { timetable: timetable.id },
-        query: {},
-      });
+    it('never shows the events of the plan opened before', () => {
+      calendar.openPlan({ params: { sources: timetable.id }, query: {} });
       calendar.events = [{ title: 'old' }];
-      calendar.importSchedule({
-        params: { timetable: otherTimetable.id },
-        query: {},
-      });
+      calendar.openPlan({ params: { sources: otherTimetable.id }, query: {} });
       expect(calendar.events).toEqual([]);
     });
 
-    it('never shows the warning of the timetable opened before', () => {
+    it('never shows the warning of the plan opened before', () => {
       calendar.skippedEntries = 3;
-      calendar.importSchedule({
-        params: { timetable: otherTimetable.id },
-        query: {},
-      });
+      calendar.openPlan({ params: { sources: otherTimetable.id }, query: {} });
       expect(calendar.skippedEntries).toBe(0);
     });
 
-    it('cancels the request of the timetable opened before', async () => {
+    it('cancels the request of the plan opened before', async () => {
       let respond;
       vi.stubGlobal(
         'fetch',
         vi.fn(() => new Promise((resolve) => (respond = resolve))),
       );
-      calendar.importSchedule({
-        params: { timetable: timetable.id },
-        query: {},
-      });
+      calendar.openPlan({ params: { sources: timetable.id }, query: {} });
       const loading = calendar.showWeek('2026-11-16');
-      calendar.importSchedule({
-        params: { timetable: otherTimetable.id },
-        query: {},
-      });
+      calendar.openPlan({ params: { sources: otherTimetable.id }, query: {} });
       expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
-      respond(Response.json({ events: [{ title: 'old' }] }));
+      respond(
+        Response.json({ events: [{ title: 'old' }], weeksWithLectures: [] }),
+      );
       await loading;
       expect(calendar.events).toEqual([]);
+    });
+  });
+
+  describe('unsavedState', () => {
+    const open = (sources, name) =>
+      calendar.openPlan({ params: { sources }, query: name ? { name } : {} });
+
+    it('is empty for a timetable with all courses', () => {
+      open(timetable.id);
+      expect(calendar.unsavedState).toBeUndefined();
+    });
+
+    it('asks to save a plan with a name or selected courses', () => {
+      open(timetable.id, 'Mein Plan');
+      expect(calendar.unsavedState).toBe('unsaved');
+      open(`${timetable.id}!x`);
+      expect(calendar.unsavedState).toBe('unsaved');
+    });
+
+    it('notices changes of a saved plan', () => {
+      usePlansStore().savePlan(undefined, named('Mein Plan'));
+      open(`${timetable.id}:x`, 'Mein Plan');
+      expect(calendar.unsavedState).toBeUndefined();
+      open(`${timetable.id}:x.y`, 'Mein Plan');
+      expect(calendar.unsavedState).toBe('changed');
     });
   });
 
@@ -107,10 +110,7 @@ describe('calendar store', () => {
 
   describe('showWeek', () => {
     beforeEach(() => {
-      calendar.importSchedule({
-        params: { timetable: timetable.id },
-        query: {},
-      });
+      calendar.openPlan({ params: { sources: timetable.id }, query: {} });
     });
 
     it('keeps only the response of the last request', async () => {
@@ -122,9 +122,13 @@ describe('calendar store', () => {
 
       const first = calendar.showWeek('2026-11-09');
       const second = calendar.showWeek('2026-11-16');
-      responses[1](Response.json({ events: [{ title: 'new' }] }));
+      responses[1](
+        Response.json({ events: [{ title: 'new' }], weeksWithLectures: [] }),
+      );
       await second;
-      responses[0](Response.json({ events: [{ title: 'old' }] }));
+      responses[0](
+        Response.json({ events: [{ title: 'old' }], weeksWithLectures: [] }),
+      );
       await first;
 
       expect(calendar.events).toEqual([{ title: 'new' }]);
@@ -143,7 +147,9 @@ describe('calendar store', () => {
       const loading = calendar.showWeek('2026-11-16');
       expect(calendar.week).toBe('2026-11-16');
       expect(calendar.events).toEqual([]);
-      respond(Response.json({ events: [{ title: 'new' }] }));
+      respond(
+        Response.json({ events: [{ title: 'new' }], weeksWithLectures: [] }),
+      );
       await loading;
       expect(calendar.events).toEqual([{ title: 'new' }]);
     });
@@ -165,20 +171,16 @@ describe('calendar store', () => {
     it('keeps the number of entries that could not be read', async () => {
       vi.stubGlobal(
         'fetch',
-        vi.fn(async () => Response.json({ events: [], skippedEntries: 3 })),
+        vi.fn(async () =>
+          Response.json({
+            events: [],
+            weeksWithLectures: [],
+            skippedEntries: 3,
+          }),
+        ),
       );
       await calendar.showWeek('2026-11-16');
       expect(calendar.skippedEntries).toBe(3);
-    });
-
-    it('reads a response without the number as 0', async () => {
-      calendar.skippedEntries = 3;
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => Response.json({ events: [] })),
-      );
-      await calendar.showWeek('2026-11-16');
-      expect(calendar.skippedEntries).toBe(0);
     });
 
     it('resets the number when loading fails', async () => {
@@ -216,7 +218,7 @@ describe('calendar store', () => {
 
       vi.stubGlobal(
         'fetch',
-        vi.fn(async () => Response.json({ events: [] })),
+        vi.fn(async () => Response.json({ events: [], weeksWithLectures: [] })),
       );
       await calendar.showWeek();
       expect(calendar.weekFailed).toBe(false);

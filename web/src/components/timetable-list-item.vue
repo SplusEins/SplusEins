@@ -1,6 +1,6 @@
 <template>
   <v-list-item
-    :to="picker ? undefined : timetablePlan(timetable).route"
+    :to="picker ? undefined : route"
     :title="timetable.label"
     :subtitle="subtitle ? timetableSubtitle(timetable) : undefined"
     :disabled="selected"
@@ -24,7 +24,7 @@
         :aria-pressed="isFavorite"
         variant="text"
         size="small"
-        @click.prevent.stop="plans.toggleFavoriteSchedule(timetable)"
+        @click.prevent.stop="plans.toggleRemembered({ id: timetable.id })"
       />
       <v-icon v-else-if="selected" :icon="mdiCheck" aria-label="Hinzugefügt" />
     </template>
@@ -42,11 +42,8 @@ import {
 import { usePlansStore } from '../stores/plans';
 import { useUiStore } from '../stores/ui';
 import { locationByKey, locationOfFaculty } from '../lib/locations';
-import {
-  timetableDisplayName,
-  timetablePlan,
-  timetableSubtitle,
-} from '../lib/util';
+import { planRoute } from '../lib/plans';
+import { timetableDisplayName, timetableSubtitle } from '../lib/util';
 import { TIMETABLE_PICKER } from '../lib/timetablePicker';
 import type { TimetableEntry } from '../types';
 
@@ -59,7 +56,12 @@ const plans = usePlansStore();
 const selected = computed(
   () => !!picker?.selectedIds.value.includes(props.timetable.id),
 );
-const isFavorite = computed(() => plans.isFavoriteSchedule(props.timetable));
+const isFavorite = computed(() => plans.isRemembered(props.timetable.id));
+// the saved plan keeps its identity, so only the item whose plan changed renders again
+const saved = computed(() => plans.planByKey(props.timetable.id));
+const route = computed(() =>
+  planRoute(saved.value ?? { sources: [{ id: props.timetable.id }] }),
+);
 const name = computed(() => timetableDisplayName(props.timetable));
 
 const ui = useUiStore();

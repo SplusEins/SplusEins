@@ -29,19 +29,14 @@ import { computed } from 'vue';
 import { mdiCalendarSyncOutline, mdiContentCopy, mdiDownload } from '@mdi/js';
 
 const props = defineProps<{
-  timetableIds: string[];
-  titleIds: string[];
+  /* see sourcesToString in lib/plans.ts */
+  sources: string;
   subheader?: string;
 }>();
 const emit = defineEmits<{ done: []; copy: [link: string] }>();
 
-const httpLink = computed(() => {
-  const path =
-    '/api/ics/v1/' +
-    props.timetableIds.join(',') +
-    '/' +
-    props.titleIds.join(',');
-  return window.location.origin + path;
-});
+const httpLink = computed(
+  () => `${window.location.origin}/api/ics/v1/${props.sources}`,
+);
 const webcalLink = computed(() => httpLink.value.replace(/^https?/i, 'webcal'));
 </script>
