@@ -179,6 +179,7 @@ import {
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
 import { usePlansStore } from '../stores/plans';
+import { useAppStore } from '../stores/app';
 import { relativeDay, timetableDisplayName } from '../lib/util';
 import {
   includesCourse,
@@ -200,6 +201,7 @@ const open = defineModel<boolean>();
 
 const calendar = useCalendarStore();
 const plans = usePlansStore();
+const app = useAppStore();
 const router = useRouter();
 const { mobile } = useDisplay();
 
@@ -265,13 +267,22 @@ function addTo(plan: Plan) {
  * is saved right away, otherwise the bar on the page offers to save it.
  */
 function hideFromPlan() {
+  const before = calendar.currentPlan;
   const changed = withoutThisCourse.value;
-  if (!changed || !calendar.currentPlan) return;
-  if (calendar.savedPlan && !calendar.unsavedState) {
-    plans.savePlan(planKey(calendar.currentPlan), changed);
-  }
+  if (!changed || !before) return;
   open.value = false;
+  showPlan(before, changed);
+  app.undoable = {
+    text: 'Kurs ausgeblendet',
+    undo: () => showPlan(changed, before),
+  };
+}
+
+function showPlan(from: Plan, to: Plan) {
+  if (calendar.savedPlan && !calendar.unsavedState) {
+    plans.savePlan(planKey(from), to);
+  }
   // the new URL re-creates the plan page
-  void router.replace(planRoute(changed));
+  void router.replace(planRoute(to));
 }
 </script>
