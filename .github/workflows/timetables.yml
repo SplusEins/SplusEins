@@ -16,25 +16,13 @@ jobs:
           ssh-key: ${{ secrets.SSH_GITHUB_PRIVATE_KEY }}
           fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-
-      - name: Run sked-parser
-        shell: bash
-        env:
-          OSTFALIA_USER: ${{ secrets.OSTFALIA_USER }}
-          OSTFALIA_PASS: ${{ secrets.OSTFALIA_PASS }}
-        run: |
-          set -o pipefail
-          cp shared/timetables.json "$RUNNER_TEMP/previous.json"
-          uv run -q --project sked_parser --frozen --no-dev sked-parser -o shared/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
-
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: "server/.nvmrc"
           cache: npm
           cache-dependency-path: "server/package-lock.json"
 
-      - name: Skip new timetables without events
+      - name: Sync timetables
         shell: bash
         working-directory: server
         env:
@@ -44,7 +32,10 @@ jobs:
         run: |
           set -o pipefail
           npm ci
-          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" ../shared/timetables.json 2>&1 | tee -a ../sked-parser-full.log
+          cp ../shared/timetables.json "$RUNNER_TEMP/previous.json"
+          node scripts/syncTimetables.ts ../timetable-config.yaml ../shared/timetables.json 2>&1 | tee ../sync.log
+          # new timetables are only kept once they have an upcoming event
+          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" ../shared/timetables.json 2>&1 | tee -a ../sync.log
 
       - name: Write PR description
         shell: bash
@@ -52,18 +43,18 @@ jobs:
           LOGS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            if grep -q '^ERROR' sked-parser-full.log; then
+            if grep -q '^ERROR' sync.log; then
               echo '> [!CAUTION]'
               echo "> Ostfalia did not answer for some pages, see the errors below and the [logs]($LOGS)."
               echo
             fi
-            echo 'Timetables updated via [sked-parser](https://github.com/SplusEins/SplusEins/tree/master/sked_parser), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
+            echo 'Timetables updated via [syncTimetables.ts](https://github.com/SplusEins/SplusEins/blob/master/server/scripts/syncTimetables.ts), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo '### Errors and warnings'
             echo
             echo '```'
-            grep -E '^(ERROR|WARN)' sked-parser-full.log || true
+            grep -E '^(ERROR|WARN)' sync.log || true
             echo '```'
             echo
             echo "[Full logs]($LOGS)"
@@ -73,7 +64,7 @@ jobs:
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ github.token }}
-          commit-message: Updated timetables with sked-parser
+          commit-message: Updated timetables
           branch: actions/update-timetables
           author: actions-user <actions@github.com>
           committer: actions-user <actions@github.com>

@@ -17,7 +17,7 @@ export function timetablesOf(ids: string[] = []): TimetableEntry[] {
 
 // every timetable id ends with its semester, e.g. '_ws26'
 export const semesterOf = (id: string) => /_[^_]+$/.exec(id)?.[0];
-// all timetables share the term of the last sked_parser run
+// all timetables share the term of the last timetable sync
 export const CURRENT_TERM = TIMETABLES[0]?.id.slice(-4).toUpperCase();
 export const CURRENT_SEMESTERS = new Set(
   TIMETABLES.map(({ id }) => semesterOf(id)),

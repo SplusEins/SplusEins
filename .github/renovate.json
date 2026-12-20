@@ -25,7 +25,7 @@
       "groupName": "toolchain",
       "extends": ["schedule:quarterly"],
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "matchPackageNames": ["node", "@types/node", "typescript", "python"]
+      "matchPackageNames": ["node", "@types/node", "typescript"]
     },
     {
       "groupName": "toolchain",
