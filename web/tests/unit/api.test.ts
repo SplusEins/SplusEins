@@ -1,11 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiGet, errorCode, pendingRequests } from '../../src/lib/api';
+import { stubFetch } from '../helpers';
 
-const respond = (response) =>
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => response),
-  );
+const respond = (response: Response) => stubFetch(() => response);
 
 describe('apiGet', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -23,8 +20,10 @@ describe('apiGet', () => {
 
   it('throws an error with the status code', async () => {
     respond(new Response('', { status: 404 }));
-    const error = await apiGet('/api/splus/x/46').catch((error) => error);
-    expect(error.status).toBe(404);
+    const error: unknown = await apiGet('/api/splus/x/46').catch(
+      (error: unknown) => error,
+    );
+    expect(error).toMatchObject({ status: 404 });
     expect(errorCode(error)).toBe(404);
     expect(pendingRequests.value).toBe(0);
   });

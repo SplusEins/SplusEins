@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { overlappingCourses, overlaps } from '../../src/lib/overlaps';
+import { stub } from '../helpers';
+import type { Lecture, Slot } from '../../src/types';
 
-const course = (...slots) => ({ slots });
-const slot = (day, start, end) => ({ day, start, end });
+const course = (...slots: Slot[]) => ({ slots });
+const slot = (day: number, start: string, end: string) => ({ day, start, end });
 
 describe('overlaps', () => {
   it('detects courses at the same time of the week', () => {
@@ -54,11 +56,8 @@ describe('overlaps', () => {
 });
 
 describe('overlappingCourses', () => {
-  const lecture = (id, ...slots) => ({
-    id,
-    title: `Vorlesung ${id}`,
-    slots,
-  });
+  const lecture = (id: string, ...slots: Slot[]) =>
+    stub<Lecture>({ id, title: `Vorlesung ${id}`, slots });
 
   it('returns selected courses which overlap', () => {
     const lectures = [

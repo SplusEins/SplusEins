@@ -4,14 +4,11 @@ import {
   semesterLabel,
   timetableDisplayName,
   truncateText,
-  uniq,
 } from '../../src/lib/util';
+import { stub } from '../helpers';
+import type { TimetableEntry } from '../../src/types';
 
 describe('util', () => {
-  it('uniq removes duplicates', () => {
-    expect(uniq([1, 2, 1, 3])).toEqual([1, 2, 3]);
-  });
-
   it('semesterLabel names only numbered semesters', () => {
     expect(semesterLabel(3)).toBe('3. Sem.');
     expect(semesterLabel('WPF')).toBe('');
@@ -23,12 +20,17 @@ describe('util', () => {
   });
 
   it('timetableDisplayName keeps the semester', () => {
-    const timetable = { label: 'Wirtschaftsinformatik', semester: 3 };
+    const timetable = stub<TimetableEntry>({
+      label: 'Wirtschaftsinformatik',
+      semester: 3,
+    });
     expect(timetableDisplayName(timetable)).toBe(
       'Wirtschaftsinformatik 3. Sem.',
     );
     expect(timetableDisplayName(timetable, 11)).toBe('Wirtschafts… 3. Sem.');
-    expect(timetableDisplayName({ label: 'A-Gebäude' })).toBe('A-Gebäude');
+    expect(
+      timetableDisplayName(stub<TimetableEntry>({ label: 'A-Gebäude' })),
+    ).toBe('A-Gebäude');
   });
 
   it('customTimetableToRoute describes the timetable in the query', () => {

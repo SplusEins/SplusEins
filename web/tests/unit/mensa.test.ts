@@ -3,8 +3,13 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useMensaStore } from '../../src/stores/mensa';
 import { useUiStore } from '../../src/stores/ui';
 import { matchesDiet, sortMeals, splitMealName } from '../../src/lib/mensa';
+import { stub, stubFetch } from '../helpers';
+import type { Mensa, MensaMeal } from '../../src/types';
 
-const dayPlan = (date) => ({ date, meals: [{ name: `Essen am ${date}` }] });
+const dayPlan = (date: string) => ({
+  date,
+  meals: [stub<MensaMeal>({ name: `Essen am ${date}` })],
+});
 const plans = [
   {
     key: 'wf',
@@ -18,10 +23,10 @@ const plans = [
     faculties: ['Verkehr-Sport-Tourismus-Medien'],
     dayPlans: [dayPlan('2026-11-12')],
   },
-];
+].map((plan) => stub<Mensa>(plan));
 
 describe('mensa store', () => {
-  let mensa;
+  let mensa: ReturnType<typeof useMensaStore>;
 
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -49,13 +54,13 @@ describe('mensa store', () => {
   it('uses the mensa of the location', () => {
     vi.useFakeTimers({ now: new Date(2026, 10, 10, 12) });
     useUiStore().setLocation('sz');
-    expect(mensa.selectedPlan.key).toBe('sz');
+    expect(mensa.selectedPlan?.key).toBe('sz');
     expect(mensa.getNextAvailablePlan.date).toBe('2026-11-12');
   });
 
   it('uses the first mensa if the one of the location is missing', () => {
     useUiStore().setLocation('sud');
-    expect(mensa.selectedPlan.key).toBe('wf');
+    expect(mensa.selectedPlan?.key).toBe('wf');
   });
 
   it('names the day of a plan of today', () => {
@@ -79,10 +84,7 @@ describe('mensa store', () => {
   });
 
   it('keeps plans empty if the API has no data', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(null, { status: 204 })),
-    );
+    stubFetch(() => new Response(null, { status: 204 }));
     await mensa.load();
     expect(mensa.plans).toBeNull();
     vi.unstubAllGlobals();
@@ -114,7 +116,7 @@ describe('mensa meals', () => {
 describe('sortMeals', () => {
   it('keeps the order but puts the sides last', () => {
     const lanes = ['Essen 1', 'Gemüse', 'Beilage', 'Aktion', 'Dessert'];
-    const sorted = sortMeals(lanes.map((lane) => ({ lane })));
+    const sorted = sortMeals(lanes.map((lane) => stub<MensaMeal>({ lane })));
     expect(sorted.map((meal) => meal.lane)).toEqual([
       'Essen 1',
       'Aktion',

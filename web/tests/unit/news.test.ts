@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { departmentLabel, recentNews } from '../../src/lib/news';
+import { stub } from '../helpers';
+import type { NewsElement } from '../../src/types';
 
-const titles = (news) => news.map(({ title }) => title);
+const titles = (news: NewsElement[]) => news.map(({ title }) => title);
 
 describe('news', () => {
   beforeEach(() => vi.setSystemTime(new Date('2026-11-19T12:00:00Z')));
@@ -14,26 +16,30 @@ describe('news', () => {
       { title: 'c', date: '2026-10-25T00:00:00.000Z' },
       { title: 'd', date: '2026-10-01T00:00:00.000Z' },
       { title: 'e' },
-    ];
+    ].map((item) => stub<NewsElement>(item));
     expect(titles(recentNews(news, 2))).toEqual(['a', 'b']);
     expect(titles(recentNews(news, 10))).toEqual(['a', 'b', 'c']);
   });
 
   it('shows general and own news, up to three own first', () => {
-    const news = [
-      ['a', []],
-      ['b', ['Fakultät Wirtschaft']],
-      ['c', ['Sprachenzentrum']],
-      ['d', ['Fakultät Informatik']],
-      ['e', ['Fakultät Recht']],
-      ['f', ['Fakultät Recht']],
-      ['g', ['Fakultät Recht']],
-      ['h', ['Fakultät Recht', 'Fakultät Wirtschaft']],
-    ].map(([title, departments], i) => ({
-      title,
-      departments,
-      date: `2026-11-${18 - i}T00:00:00.000Z`,
-    }));
+    const news = (
+      [
+        ['a', []],
+        ['b', ['Fakultät Wirtschaft']],
+        ['c', ['Sprachenzentrum']],
+        ['d', ['Fakultät Informatik']],
+        ['e', ['Fakultät Recht']],
+        ['f', ['Fakultät Recht']],
+        ['g', ['Fakultät Recht']],
+        ['h', ['Fakultät Recht', 'Fakultät Wirtschaft']],
+      ] as const
+    ).map(([title, departments], i) =>
+      stub<NewsElement>({
+        title,
+        departments: [...departments],
+        date: `2026-11-${18 - i}T00:00:00.000Z`,
+      }),
+    );
     expect(titles(recentNews(news, 10, ['Recht']))).toEqual([
       'a',
       'c',
