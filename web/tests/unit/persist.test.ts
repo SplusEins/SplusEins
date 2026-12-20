@@ -1,36 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { createPinia } from 'pinia';
+import { createPinia, type Pinia } from 'pinia';
 import { persistStores } from '../../src/stores/persist';
 import { useUiStore } from '../../src/stores/ui';
 import { usePlansStore } from '../../src/stores/plans';
 import { useCalendarStore } from '../../src/stores/calendar';
 import { useAppStore } from '../../src/stores/app';
-import TIMETABLES from '../../../shared/timetables.json';
+import { before, nextTimetable, stub, timetable } from '../helpers';
+import type { Event } from '../../src/types';
 
-const [timetable] = TIMETABLES;
-// a current timetable and its id in the semester before, e.g. 'inf_2_ws26' and 'inf_1_ss00'
-const nextTimetables = TIMETABLES.filter(({ id }) => /_[2-9]_[^_]+$/.test(id));
-const before = ({ id }) =>
-  id.replace(/_(\d)_[^_]+$/, (_, n) => `_${Number(n) - 1}_ss00`);
 const custom = { id: [timetable.id], label: 'Plan', whitelist: ['x'] };
 
 const STORAGE_KEY = 'spluseins-state';
 const LEGACY_STORAGE_KEY = 'spluseins';
 
-function stubLocalStorage(items = {}) {
-  const storage = {
-    getItem: (key) => items[key] ?? null,
-    setItem: (key, value) => (items[key] = value),
-  };
-  vi.stubGlobal('localStorage', storage);
+function stubLocalStorage(items: Record<string, string> = {}) {
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => items[key] ?? null,
+    setItem: (key: string, value: string) => (items[key] = value),
+  });
   return items;
 }
 
-const saved = (items) => JSON.parse(items[STORAGE_KEY]);
+const saved = (items: Record<string, string>): unknown =>
+  JSON.parse(items[STORAGE_KEY] ?? 'null');
 
 describe('persistStores', () => {
-  let pinia;
+  let pinia: Pinia;
 
   beforeEach(() => {
     vi.unstubAllGlobals();
@@ -63,7 +59,7 @@ describe('persistStores', () => {
     persistStores(pinia);
     const plans = usePlansStore(pinia);
     expect(plans.favoriteIds).toEqual([timetable.id]);
-    expect(saved(items).splus).toEqual({
+    expect(saved(items)).toHaveProperty('splus', {
       customSchedules: { Plan: custom },
       favoriteIds: [timetable.id],
     });
@@ -172,11 +168,11 @@ describe('persistStores', () => {
     stubLocalStorage({
       [STORAGE_KEY]: JSON.stringify({
         version: 19,
-        splus: { favoriteIds: [before(nextTimetables[0]), 'old_ss25'] },
+        splus: { favoriteIds: [before(nextTimetable), 'old_ss25'] },
       }),
     });
     persistStores(pinia);
-    expect(usePlansStore(pinia).favoriteIds).toEqual([nextTimetables[0].id]);
+    expect(usePlansStore(pinia).favoriteIds).toEqual([nextTimetable.id]);
     expect(useAppStore(pinia).messageQueue).toEqual([
       'Willkommen zurück! Deine gemerkten Pläne zeigen jetzt das nächste Semester.',
     ]);
@@ -210,22 +206,18 @@ describe('persistStores', () => {
     useUiStore(pinia).toggleDark();
     usePlansStore(pinia).toggleFavoriteSchedule(timetable);
     await nextTick();
-    expect(saved(items)).toEqual(
-      expect.objectContaining({
-        version: 19,
-        ui: { isDark: true, hasSeenDisclaimer: false, location: null },
-        splus: expect.objectContaining({
-          favoriteIds: [timetable.id],
-        }),
-      }),
-    );
+    expect(saved(items)).toMatchObject({
+      version: 19,
+      ui: { isDark: true, hasSeenDisclaimer: false, location: null },
+      splus: { favoriteIds: [timetable.id] },
+    });
   });
 
   it('does not save other changes', async () => {
     const items = stubLocalStorage();
     persistStores(pinia);
     const before = items[STORAGE_KEY];
-    useCalendarStore(pinia).events = [{ title: 'Vorlesung' }];
+    useCalendarStore(pinia).events = [stub<Event>({ title: 'Vorlesung' })];
     await nextTick();
     expect(items[STORAGE_KEY]).toBe(before);
   });

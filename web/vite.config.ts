@@ -91,7 +91,7 @@ export default defineConfig({
   preview: { port: 3000, proxy },
   // https://vitest.dev/config/
   test: {
-    include: ['tests/unit/**/*.test.{js,ts}'],
+    include: ['tests/unit/**/*.test.ts'],
     // tests must not depend on the synced timetables
     alias: [
       {

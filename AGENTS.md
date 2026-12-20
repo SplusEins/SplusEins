@@ -26,7 +26,7 @@ npx vitest run -u    # update parser snapshots after an intended parser change
 # web/
 npm run dev:remote   # Vite on :3000 against https://spluseins.de/api
 npm run dev:local    # against a local server/
-npm run typecheck    # vue-tsc -b: the app (checkJs is off) and the Node files
+npm run typecheck    # vue-tsc -b: the app, its tests and the Node files
 
 # every package
 npm test / lint / lintfix / fmt / fmt:check
