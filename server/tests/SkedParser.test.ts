@@ -20,7 +20,7 @@ describe('Test SkedParser', () => {
   it('should parse a graphical plan', () => {
     expect(
       parseSkedGraphical(fixture('graphical.html'), 'Handel und Soziale Arbeit')
-        .lectures,
+        .events,
     ).toMatchSnapshot();
   });
 
@@ -131,18 +131,18 @@ describe('Test SkedParser', () => {
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
       `<tr><td>8:15 - 9:45 Uhr<br>${lines.join('<br>')}</td></tr></table>`;
     const [title, lecturer, room, info] = expected;
-    expect(parseSkedGraphical(html, faculty).lectures).toMatchObject([
+    expect(parseSkedGraphical(html, faculty).events).toMatchObject([
       { title, lecturer, room, info },
     ]);
   });
 
   it('should parse a master plan of Soziale Arbeit', () => {
-    const { lectures } = parseSkedGraphical(
+    const { events } = parseSkedGraphical(
       fixture('soziale-arbeit-master.html'),
       'Soziale Arbeit',
     );
     expect(
-      lectures.map(({ title, room, lecturer, start, end }) => ({
+      events.map(({ title, room, lecturer, start, end }) => ({
         title,
         room,
         lecturer,
@@ -170,17 +170,17 @@ describe('Test SkedParser', () => {
   it('should parse a graphical plan of Fahrzeugtechnik', () => {
     expect(
       parseSkedGraphical(fixture('fahrzeugtechnik.html'), 'Fahrzeugtechnik')
-        .lectures,
+        .events,
     ).toMatchSnapshot();
   });
 
   it('should parse Fahrzeugtechnik entries with missing or additional lines', () => {
-    const { lectures } = parseSkedGraphical(
+    const { events } = parseSkedGraphical(
       fixture('fahrzeugtechnik.html'),
       'Fahrzeugtechnik',
     );
     expect(
-      lectures.map(({ title, room, lecturer, start }) => ({
+      events.map(({ title, room, lecturer, start }) => ({
         title,
         room,
         lecturer,
@@ -220,8 +220,8 @@ describe('Test SkedParser', () => {
       '<table><tr><td></td><td>10.11.2026</td></tr>' +
       '<tr><td>8:00</td><td>Moodle<br>Mathe<br>8:15</td></tr>' +
       '<tr><td>9:00</td><td></td></tr></table>';
-    const { lectures, skipped } = parseSkedGraphical(html, 'Maschinenbau');
-    expect(lectures).toEqual([]);
+    const { events, skipped } = parseSkedGraphical(html, 'Maschinenbau');
+    expect(events).toEqual([]);
     expect(skipped).toHaveLength(1);
   });
 
@@ -231,11 +231,8 @@ describe('Test SkedParser', () => {
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
       '<tr><td>8:15 - 9:45 Uhr<br>Prof. X<br>Mathe<br>A012</td>' +
       '<td>8:15 - 9:45 Uhr<br>Prof. Y<br>Physik<br>A013</td></tr></table>';
-    const { lectures, skipped } = parseSkedGraphical(
-      html,
-      'Versorgungstechnik',
-    );
-    expect(lectures.map(({ title }) => title)).toEqual(['Mathe']);
+    const { events, skipped } = parseSkedGraphical(html, 'Versorgungstechnik');
+    expect(events.map(({ title }) => title)).toEqual(['Mathe']);
     expect(skipped).toEqual(['column without a date']);
   });
 
@@ -249,8 +246,8 @@ describe('Test SkedParser', () => {
     const html =
       '<table><tr><td>Mo, 09.11.2026</td></tr>' +
       '<tr><td>8:15 - 9:45 Uhr<br>Projekttag</td></tr></table>';
-    const { lectures, skipped } = parseSkedGraphical(html, faculty);
-    expect(lectures).toMatchObject([
+    const { events, skipped } = parseSkedGraphical(html, faculty);
+    expect(events).toMatchObject([
       { title: 'Projekttag', room: '', lecturer: '', duration: 1.5 },
     ]);
     expect(skipped).toEqual([]);
@@ -263,7 +260,7 @@ describe('Test SkedParser', () => {
       '<tr><td>21:00</td><td>23.12. Weihnachtsferien</td></tr>' +
       '<tr><td>22:00</td><td></td></tr></table>';
     expect(parseSkedGraphical(html, 'Maschinenbau')).toEqual({
-      lectures: [],
+      events: [],
       skipped: [],
     });
   });
@@ -274,7 +271,7 @@ describe('Test SkedParser', () => {
       '<tr><td>8:15 - 9:45 Uhr<br></td></tr>' +
       '<tr><td>10:00 - 11:30 Uhr<br>.</td></tr></table>';
     expect(parseSkedGraphical(html, 'Soziale Arbeit')).toEqual({
-      lectures: [],
+      events: [],
       skipped: [],
     });
   });
@@ -282,7 +279,7 @@ describe('Test SkedParser', () => {
   it('should estimate missing times for Maschinenbau', () => {
     expect(
       parseSkedGraphical(fixture('graphical-no-times.html'), 'Maschinenbau')
-        .lectures,
+        .events,
     ).toMatchSnapshot();
   });
 
@@ -315,11 +312,11 @@ describe('Test SkedParser', () => {
   });
 
   it('should parse a list plan', () => {
-    expect(parseSkedList(fixture('list.html')).lectures).toMatchSnapshot();
+    expect(parseSkedList(fixture('list.html')).events).toMatchSnapshot();
   });
 
   it('should parse a CSV plan', () => {
-    expect(parseSkedCSV(fixture('sked.csv')).lectures).toMatchSnapshot();
+    expect(parseSkedCSV(fixture('sked.csv')).events).toMatchSnapshot();
   });
 
   it('should skip CSV rows it cannot read instead of failing', () => {
@@ -328,8 +325,8 @@ describe('Test SkedParser', () => {
       '09.11.2026;ganztägig;Blockseminar',
       '10.11.2026;8:15 - 9:45 Uhr;Datenbanken;extra',
     ].join('\n');
-    const { lectures, skipped } = parseSkedCSV(csv);
-    expect(lectures.map(({ title }) => title)).toEqual(['Datenbanken']);
+    const { events, skipped } = parseSkedCSV(csv);
+    expect(events.map(({ title }) => title)).toEqual(['Datenbanken']);
     expect(skipped).toEqual(['09.11.2026, ganztägig, Blockseminar']);
   });
 
@@ -340,14 +337,14 @@ describe('Test SkedParser', () => {
       .join('');
     const html = `<table class="tbl"><tbody><tr class="tr0">${cells}</tr></tbody></table>`;
     expect(parseSkedList(html)).toEqual({
-      lectures: [],
+      events: [],
       skipped: [expect.stringContaining('Mathe')],
     });
   });
 
   it('should parse an intranet plan', () => {
     expect(
-      parseTimetableIntranet(fixture('intranet.html')).lectures,
+      parseTimetableIntranet(fixture('intranet.html')).events,
     ).toMatchSnapshot();
   });
 
@@ -357,7 +354,7 @@ describe('Test SkedParser', () => {
       '<div class="day-event" style="top: 105px; height: 90px">' +
       '<span class="text">Mathe</span></div></td></tr></table>';
     expect(parseTimetableIntranet(html)).toEqual({
-      lectures: [],
+      events: [],
       skipped: ['Mathe'],
     });
   });

@@ -1,11 +1,26 @@
 import { load, type CheerioAPI } from 'cheerio';
 import * as CSV from 'csv-string';
 import dayjs from './dayjs.ts';
-import type { ParsedLecture, ParseResult } from '../model/SplusModel.ts';
 import parseTable, { type TableCell } from './parseTable.ts';
 import { stripHtml } from './sanitize.ts';
 
-type Fields = Pick<ParsedLecture, 'title' | 'lecturer' | 'room' | 'info'>;
+export interface ParsedEvent {
+  title: string;
+  start: Date;
+  end: Date;
+  duration: number;
+  info: string;
+  room: string;
+  lecturer: string;
+}
+
+export interface ParseResult {
+  events: ParsedEvent[];
+  /** texts of the entries that could not be read */
+  skipped: string[];
+}
+
+type Fields = Pick<ParsedEvent, 'title' | 'lecturer' | 'room' | 'info'>;
 
 interface Row extends Fields {
   date?: string;
@@ -24,7 +39,7 @@ const TIME_OF_DAY = /^\d?\d:\d\d$/;
 const ROOM =
   /^(?![A-Z]\d\d\s)(?:[A-Z]{1,2}[-.]?\d|[A-Z][-. ][\w.]*\d\d|\d+\/|HS [A-Z]\b|(?:aula|online(?:termin)?|webkonferenz)$)/i;
 /* e.g. "V" for Vorlesung or "Ü" for Übung */
-const LECTURE_TYPE = /^(?:V|Ü|S|T|E|ET|WPF|V\+Ü)$/;
+const COURSE_TYPE = /^(?:V|Ü|S|T|E|ET|WPF|V\+Ü)$/;
 
 /* columns of the list plans by their number of columns */
 const LIST_LAYOUTS: Partial<
@@ -43,7 +58,7 @@ const LIST_LAYOUTS: Partial<
 };
 
 /**
- * Parse start and end of a lecture, which are german local times.
+ * Parse start and end of an event, which are german local times.
  */
 function parseTimes(date?: string, startTime?: string, endTime?: string) {
   if (date === undefined || startTime === undefined || endTime === undefined) {
@@ -64,14 +79,14 @@ function parseTimes(date?: string, startTime?: string, endTime?: string) {
 }
 
 function toResult(rows: Row[]): ParseResult {
-  const lectures: ParsedLecture[] = [];
+  const events: ParsedEvent[] = [];
   const skipped: string[] = [];
   for (const { date, start, end, skippedText, ...fields } of rows) {
     const times = parseTimes(date, start, end);
-    if (times) lectures.push({ ...fields, ...times });
+    if (times) events.push({ ...fields, ...times });
     else if (skippedText !== undefined) skipped.push(skippedText);
   }
-  return { lectures, skipped };
+  return { events, skipped };
 }
 
 /* e.g. "8:15 - 9:45 Uhr" */
@@ -140,15 +155,15 @@ const isRoom = (line: string) => ROOM.test(stripHtml(line).trim());
  * Read the lines of a cell after its time. The lecturer or the room are often missing,
  * so the room is found by its content: lines after it are notes,
  * of the lines before it the title comes first and the lecturer last.
- * A lecture type like "V" also ends these fields.
+ * A course type like "V" also ends these fields.
  */
 function readCell(lines: string[], faculty: string): Fields {
-  const typeIndex = lines.findIndex((line) => LECTURE_TYPE.test(line));
+  const typeIndex = lines.findIndex((line) => COURSE_TYPE.test(line));
   const fields = typeIndex === -1 ? lines : lines.slice(0, typeIndex);
   const roomIndex = fields.findIndex(
     (line, index) => index > 0 && isRoom(line),
   );
-  // without a room or a lecture type only the first two lines are title and lecturer
+  // without a room or a course type only the first two lines are title and lecturer
   const end =
     roomIndex !== -1 ? roomIndex : typeIndex !== -1 ? fields.length : 2;
   const named = fields.slice(0, end);
@@ -198,7 +213,7 @@ function readGraphicalCell(parts: string[], faculty: string): Row {
     };
   }
   if (faculty === 'Bau-Wasser-Boden' && lines.length > 1) {
-    // the first line is the lecture type, e.g. "V+Ü" or "Laborpraktika"
+    // the first line is the course type, e.g. "V+Ü" or "Laborpraktika"
     const [type = '', ...rest] = lines;
     const cell = readCell(rest, faculty);
     return {

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import App from '../App.ts';
+import { createApp } from '../App.ts';
 import type { Event, Mensa, MensaDayPlan } from '@spluseins/shared/api.ts';
 import { fixture, graphicalTimetables, mockFetch } from './helpers.ts';
 
-const app = new App('/api').app;
+const app = createApp();
 const [timetable, otherTimetable] = graphicalTimetables;
 
 beforeEach(() => {

@@ -1,3 +1,4 @@
+import type { TimetableEntry } from '@spluseins/shared/api.ts';
 import TIMETABLES from '@spluseins/shared/timetables.json' with { type: 'json' };
 
 /**
@@ -12,7 +13,7 @@ export function splitList(csv = ''): string[] {
  * @param idsCsv comma-separated timetable ids
  * @returns the known timetables of these ids
  */
-export function findTimetables(idsCsv: string) {
+export function findTimetables(idsCsv: string): TimetableEntry[] {
   return splitList(idsCsv)
     .map((timetableId) => TIMETABLES.find(({ id }) => id === timetableId))
     .filter((timetable) => timetable !== undefined);

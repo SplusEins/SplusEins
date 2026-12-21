@@ -1,0 +1,85 @@
+import iconv from 'iconv-lite';
+import { config } from '../config.ts';
+import type { TimetableEntry } from '@spluseins/shared/api.ts';
+
+const TIMEOUT_MILLISECONDS = 20 * 1000;
+
+/**
+ * The Ostfalia server answered with an error status.
+ */
+export class SkedError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Fetch a timetable from stundenplan.ostfalia.de
+ * @returns HTML-string
+ */
+export async function fetchTimetable(
+  timetable: TimetableEntry,
+): Promise<string> {
+  try {
+    return await fetchWithRetries(timetable);
+  } catch (e) {
+    // the timeout also covers reading the body
+    if (e instanceof Error && e.name === 'TimeoutError') {
+      const error = new SkedError(504, `Sked timed out for ${timetable.id}`);
+      console.error(error.message);
+      throw error;
+    }
+    throw e;
+  }
+}
+
+async function fetchWithRetries(timetable: TimetableEntry): Promise<string> {
+  const token = Buffer.from(
+    `${String(config.skedUser)}:${String(config.skedPassword)}`,
+  ).toString('base64');
+  const headers = new Headers();
+  headers.append('Authorization', `Basic ${token}`);
+  headers.append('User-Agent', 'SplusEins (spluseins.de)');
+  headers.append('From', 'team@spluseins.de');
+
+  const url = timetable.timetablePath;
+  console.log(`Url for ${timetable.id} is ${url}`);
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
+    });
+    if (res.ok) {
+      if (timetable.type === 'csv') {
+        // CSV files are stored windows1252 encoded, convert them
+        return iconv.decode(
+          Buffer.from(await res.arrayBuffer()),
+          'windows1252',
+        );
+      }
+      return await res.text();
+    }
+
+    if (res.status < 500) {
+      // Client side error, throw directly
+      throw new SkedError(
+        res.status,
+        `${res.status}: Ostfalia Sked replied "${res.statusText}"`,
+      );
+    }
+    const error = new SkedError(
+      res.status,
+      `${res.status} Sked error for ${timetable.id}: ${res.statusText} (attempt ${attempt})`,
+    );
+    console.error(error.message);
+    if (attempt === 2) throw error;
+    await sleep(100);
+  }
+}

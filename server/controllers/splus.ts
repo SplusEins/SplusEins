@@ -1,13 +1,13 @@
 import express from 'express';
 import { BROWSER_CACHE } from '../lib/browserCache.ts';
 
-import { getEvents, getUniqueEvents } from '../lib/SplusApi.ts';
+import { getEvents, getUniqueEvents } from '../lib/events.ts';
 import { findTimetables, splitList } from '../lib/timetables.ts';
 
 const router = express.Router();
 
 /**
- * Get unique lectures for given timetable id
+ * Get the courses of a timetable
  *
  * @param timetable id
  * @return Array of unique events

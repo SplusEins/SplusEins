@@ -1,20 +1,8 @@
 import type { RouteLocationRaw } from 'vue-router';
-import type { Change, Room } from '@spluseins/shared/api.ts';
+import type { Change, Room, TimetableEntry } from '@spluseins/shared/api.ts';
 
 // API responses, shared with the server so that they cannot drift apart
 export type * from '@spluseins/shared/api.ts';
-
-/* an entry of shared/timetables.json */
-export interface TimetableEntry {
-  timetablePath: string;
-  label: string;
-  faculty: string;
-  type: string;
-  id: string;
-  /* a number, or e.g. 'WPF' */
-  semester: number | string;
-  degree: string;
-}
 
 /* courses of one or more timetables, created by the user */
 export interface CustomTimetable {

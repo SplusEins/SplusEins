@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { FacultyLocation } from '../../../lib/Room/RoomLocationApi.ts';
 import {
-  getLectureRoomLocations,
+  getRoomLocations,
   getRoomLocation,
   roomsToText,
 } from '../../../lib/Room/RoomLocationApi.ts';
@@ -92,9 +92,9 @@ describe('RoomLocationApi', () => {
     });
   });
 
-  it('should split the rooms of a lecture', () => {
+  it('should split the rooms of an event', () => {
     expect(
-      getLectureRoomLocations('A068, Online,', 'Fakultät in Wolfenbüttel'),
+      getRoomLocations('A068, Online,', 'Fakultät in Wolfenbüttel'),
     ).toEqual([
       {
         name: 'A068',
