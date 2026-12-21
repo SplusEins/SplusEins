@@ -6,13 +6,13 @@ Sowohl Frontend als auch Backend können bzw. müssen über Umgebungsvariablen k
 
 ### Frontend
 
-Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `npm run build` erzeugt statische Dateien in `web/dist/`, `npm start` startet einen kleinen Express-Server (`web/server.ts`), der diese Dateien ausliefert und `/api` sowie `/docs` weiterleitet.
+Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `npm run build` erzeugt statische Dateien in `web/dist/`. Im Docker-Image liefert [Caddy](https://caddyserver.com) (`web/Caddyfile`) diese Dateien und die gebaute Dokumentation unter `/docs` aus und leitet `/api` weiter.
 
-Zur Laufzeit (`npm start` bzw. `npm run dev`):
+Zur Laufzeit:
 
-- `PORT`: Port des Servers (Default: `3000`)
-- `API_URL`: (Lokale) URL der API ohne `/api` Suffix (z.B. `http://localhost:50001/`), alle Requests zu `/api` werden zu dieser URL weitergeleitet.
-- `DOCS_URL`: (Lokale) URL der Dokumentation (z.B. `http://localhost:50002/`), alle Requests zu `/docs` werden zu dieser URL weitergeleitet.
+- `PORT`: Port des Servers (Default: `3000` mit Vite, `5000` im Docker-Image)
+- `API_URL`: URL der API ohne `/api` Suffix und ohne Pfad (z.B. `http://localhost:50001`), alle Requests zu `/api` werden zu dieser URL weitergeleitet.
+- `DOCS_URL`: Nur für `npm run dev`: URL der Dokumentation (z.B. `http://localhost:50002/`), alle Requests zu `/docs` werden zu dieser URL weitergeleitet.
 
 Beim Bauen (`npm run build`), da diese Werte fest in die App eingebaut werden:
 

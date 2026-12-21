@@ -26,7 +26,6 @@ jobs:
         include:
           - { app: api, directory: server }
           - { app: web, directory: web }
-          - { app: docs, directory: docs }
     uses: ./.github/workflows/deploy-app.yml
     with:
       app: ${{ matrix.app }}
