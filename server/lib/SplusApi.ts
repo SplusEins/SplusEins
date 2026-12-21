@@ -1,15 +1,9 @@
 import { config } from '../config.ts';
 import iconv from 'iconv-lite';
-import dayjs from './dayjs.ts';
 import { cached } from './cache.ts';
 import { markChanges } from './changes.ts';
-import type {
-  Event,
-  Lecture,
-  PlanEvents,
-  Slot,
-} from '@spluseins/shared/api.ts';
-import type { TimetableRequest } from '../model/SplusEinsModel.ts';
+import type { PlanEvents } from '@spluseins/shared/api.ts';
+import type { ParsedEvent, TimetableRequest } from '../model/SplusEinsModel.ts';
 import { createEvent } from '../model/SplusEinsModel.ts';
 import {
   parseSkedCSV,
@@ -111,8 +105,8 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
  */
 export async function parseTimetable(
   timetable: TimetableRequest,
-): Promise<{ events: Event[]; skippedEntries: number }> {
-  const key = `lectures-v4-${timetable.id}`;
+): Promise<{ events: ParsedEvent[]; skippedEntries: number }> {
+  const key = `lectures-v5-${timetable.id}`;
 
   return await cached(key, CACHE_SECONDS, async (previous) => {
     console.log(`Lectures cache miss for key ${key}`);
@@ -164,60 +158,10 @@ export async function parseTimetable(
   });
 }
 
-interface Times {
-  start: string;
-  end: string;
-}
-
-const inGermany = (date: string) => dayjs(date).tz('Europe/Berlin');
-
-const slotOf = ({ start, end }: Times): Slot => ({
-  day: inGermany(start).isoWeekday(),
-  start: inGermany(start).format('HH:mm'),
-  end: inGermany(end).format('HH:mm'),
-});
-
-/**
- * @param events all events of one course
- * @returns the weekly times at which the course takes place in at least two
- * weeks, so a block course has none
- */
-export function weeklySlots(events: Times[]): Slot[] {
-  const eventsBySlot = Map.groupBy(events, (e) => JSON.stringify(slotOf(e)));
-  return [...eventsBySlot.values()]
-    .filter((group) => new Set(group.map(({ start }) => start)).size >= 2)
-    .flatMap(([first]) => (first ? [slotOf(first)] : []));
-}
-
-/**
- * Executes the timetable parsing and returns only unique events.
- *
- * Uniqueness is determined by the ID field (which is derived from the title of the event/lecture).
- *
- * @param timetable request
- * @returns The first event of each lecture with its weekly times.
- */
-export async function getUniqueEvents(
-  timetable: TimetableRequest,
-): Promise<Lecture[]> {
-  const { events } = await parseTimetable(timetable);
-  const takingPlace = events.filter(({ change }) => change !== 'cancelled');
-  const eventsById = Map.groupBy(takingPlace, ({ id }) => id);
-  const uniqueEvents: Lecture[] = [];
-  for (const events of eventsById.values()) {
-    const [first] = events;
-    if (first) uniqueEvents.push({ ...first, slots: weeklySlots(events) });
-  }
-  console.log(
-    `Returning ${uniqueEvents.length} unique lecture metadata for ${timetable.id}`,
-  );
-  return uniqueEvents;
-}
-
 /* identifies a lecture, also in different timetables */
-export function eventKey(event: Event): string {
+export function eventKey(event: ParsedEvent): string {
   return (
-    `${event.meta.organiserShortname} ${event.id} ${event.location} ` +
+    `${event.organiserShortname} ${event.id} ${event.location} ` +
     `${event.start} ${event.end}`
   );
 }
@@ -241,16 +185,17 @@ export async function getEvents(
         skippedEntries += skipped;
         // index over the whole semester so a course keeps its color every week
         const titles = [...new Set(parsed.map(({ title }) => title))].sort();
-        parsed.forEach((event) => {
-          event.colorIndex = titles.indexOf(event.title);
-        });
         return (
           parsed
             .filter(
               (event) => titleIds.length === 0 || titleIds.includes(event.id),
             )
             // copies, the parsed events are cached
-            .map((event) => ({ ...event, sources: [timetable.id] }))
+            .map((event) => ({
+              ...event,
+              colorIndex: titles.indexOf(event.title),
+              sources: [timetable.id],
+            }))
         );
       }),
     )

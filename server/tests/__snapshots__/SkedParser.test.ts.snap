@@ -3,7 +3,6 @@
 exports[`Test SkedParser > should estimate missing times for Maschinenbau 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-09T08:30:00.000Z,
     "info": "",
     "lecturer": "Meier",
@@ -12,7 +11,6 @@ exports[`Test SkedParser > should estimate missing times for Maschinenbau 1`] = 
     "title": "Technische Mechanik",
   },
   {
-    "duration": 1,
     "end": 2026-11-10T08:30:00.000Z,
     "info": "Labor",
     "lecturer": "Schulz",
@@ -26,7 +24,6 @@ exports[`Test SkedParser > should estimate missing times for Maschinenbau 1`] = 
 exports[`Test SkedParser > should parse a CSV plan 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Hinweis",
     "lecturer": "Prof. Dr. Test",
@@ -35,7 +32,6 @@ exports[`Test SkedParser > should parse a CSV plan 1`] = `
     "title": "Programmieren 1",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-10T10:30:00.000Z,
     "info": "",
     "lecturer": "Herr Beispiel",
@@ -49,7 +45,6 @@ exports[`Test SkedParser > should parse a CSV plan 1`] = `
 exports[`Test SkedParser > should parse a graphical plan 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Zeile D, Zeile E",
     "lecturer": "Zeile C",
@@ -58,7 +53,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "Zeile B &amp; Co",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-09T10:30:00.000Z,
     "info": "Gruppe 1",
     "lecturer": "Prof. Dr. Schmidt",
@@ -67,7 +61,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "S-Modul 3",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-10T09:30:00.000Z,
     "info": "",
     "lecturer": "",
@@ -76,7 +69,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "Nur Titel",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-10T14:30:00.000Z,
     "info": "Z, Anmerkung 1, Anmerkung 2",
     "lecturer": "Y",
@@ -85,7 +77,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "X",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-11T08:45:00.000Z,
     "info": "",
     "lecturer": "Müller",
@@ -94,7 +85,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "Mathematik 1",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-11T14:30:00.000Z,
     "info": "Z, Anmerkung 1, Anmerkung 2",
     "lecturer": "Y",
@@ -103,7 +93,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
     "title": "X",
   },
   {
-    "duration": 2,
     "end": 2027-03-29T01:30:00.000Z,
     "info": "",
     "lecturer": "Test",
@@ -117,7 +106,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
 exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-11T12:00:00.000Z,
     "info": "",
     "lecturer": "",
@@ -126,7 +114,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
     "title": "Mentoring",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-12T08:45:00.000Z,
     "info": "",
     "lecturer": "Becker",
@@ -135,7 +122,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
     "title": "Fahrdynamik",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-13T12:00:00.000Z,
     "info": "",
     "lecturer": "Prof. Dr.-Ing. Becker",
@@ -144,7 +130,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
     "title": "Labor Verbrennungsmotoren",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-16T08:30:00.000Z,
     "info": "Moodle",
     "lecturer": "Prof. Dr. Vanis",
@@ -158,7 +143,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
 exports[`Test SkedParser > should parse a list plan 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Anmerkung",
     "lecturer": "Prof. Dr. Test",
@@ -167,7 +151,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
     "title": "Programmieren 1",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-09T10:30:00.000Z,
     "info": "",
     "lecturer": "Herr Beispiel",
@@ -176,7 +159,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
     "title": "Datenbanken",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-09T12:30:00.000Z,
     "info": "",
     "lecturer": "X",
@@ -185,7 +167,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
     "title": "Langes Datum",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-10T14:30:00.000Z,
     "info": "",
     "lecturer": "Dozent R",
@@ -199,7 +180,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
 exports[`Test SkedParser > should parse an intranet plan 1`] = `
 [
   {
-    "duration": 1.5,
     "end": 2026-11-09T08:39:00.000Z,
     "info": "",
     "lecturer": "",
@@ -208,7 +188,6 @@ exports[`Test SkedParser > should parse an intranet plan 1`] = `
     "title": "Programmieren 1",
   },
   {
-    "duration": 1.5,
     "end": 2026-11-09T11:30:00.000Z,
     "info": "",
     "lecturer": "",
@@ -217,7 +196,6 @@ exports[`Test SkedParser > should parse an intranet plan 1`] = `
     "title": "Mathematik",
   },
   {
-    "duration": 0.9,
     "end": 2027-03-29T08:54:00.000Z,
     "info": "",
     "lecturer": "",

@@ -251,7 +251,7 @@ describe('Test SkedParser', () => {
       '<tr><td>8:15 - 9:45 Uhr<br>Projekttag</td></tr></table>';
     const { lectures, skipped } = parseSkedGraphical(html, faculty);
     expect(lectures).toMatchObject([
-      { title: 'Projekttag', room: '', lecturer: '', duration: 1.5 },
+      { title: 'Projekttag', room: '', lecturer: '' },
     ]);
     expect(skipped).toEqual([]);
   });

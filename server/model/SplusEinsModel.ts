@@ -81,7 +81,12 @@ function generateOrganiserShortname(lecturer: string): string {
     .join(', ');
 }
 
-export function createEvent(lecture: ParsedLecture): Omit<Event, 'rooms'> {
+/* an event of one timetable, as cached */
+export type ParsedEvent = Omit<Event, 'colorIndex' | 'sources'>;
+
+export function createEvent(
+  lecture: ParsedLecture,
+): Omit<ParsedEvent, 'rooms'> {
   const organiserName = CENSOR_DISABLE
     ? lecture.lecturer
     : censorOrganiserName(lecture.lecturer);
@@ -91,12 +96,9 @@ export function createEvent(lecture: ParsedLecture): Omit<Event, 'rooms'> {
     title: lecture.title,
     start: lecture.start.toISOString(),
     end: lecture.end.toISOString(),
-    duration: lecture.duration,
     location: lecture.room,
-    meta: {
-      organiserShortname: generateOrganiserShortname(organiserName),
-      organiserName,
-      description: lecture.info,
-    },
+    organiserName,
+    organiserShortname: generateOrganiserShortname(organiserName),
+    description: lecture.info,
   };
 }

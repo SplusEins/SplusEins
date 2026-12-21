@@ -1,12 +1,14 @@
 import dayjs from './dayjs.ts';
-import type { Change, Event } from '@spluseins/shared/api.ts';
+import type { Change } from '@spluseins/shared/api.ts';
+import type { ParsedEvent } from '../model/SplusEinsModel.ts';
 
 const AHEAD_DAYS = 14;
 const DAY = 86400_000;
 
-const eventKey = (e: Event) => `${e.id} ${e.location} ${e.start} ${e.end}`;
+const eventKey = (e: ParsedEvent) =>
+  `${e.id} ${e.location} ${e.start} ${e.end}`;
 
-const lectureDay = (event: Event) =>
+const lectureDay = (event: ParsedEvent) =>
   `${event.id} ${dayjs(event.start).tz('Europe/Berlin').format('YYYY-MM-DD')}`;
 
 /**
@@ -19,13 +21,13 @@ const lectureDay = (event: Event) =>
  *   marked until they happened.
  */
 export function markChanges(
-  previous: Event[] | undefined,
-  events: Event[],
+  previous: ParsedEvent[] | undefined,
+  events: ParsedEvent[],
   now = Date.now(),
-): Event[] {
+): ParsedEvent[] {
   if (!previous) return events;
-  const upcoming = ({ start }: Event) => Date.parse(start) > now;
-  const soon = (e: Event) =>
+  const upcoming = ({ start }: ParsedEvent) => Date.parse(start) > now;
+  const soon = (e: ParsedEvent) =>
     upcoming(e) && Date.parse(e.start) < now + AHEAD_DAYS * DAY;
 
   const kept = previous.filter((e) => e.change !== 'cancelled');
@@ -37,7 +39,7 @@ export function markChanges(
   );
   const added = events.filter((e) => !before.has(eventKey(e)) && soon(e));
 
-  const marked = events.map((event): Event => {
+  const marked = events.map((event): ParsedEvent => {
     // only events of the next two weeks are marked, also those marked before
     if (!soon(event)) return event;
     const old = before.get(eventKey(event));
@@ -55,7 +57,7 @@ export function markChanges(
 
   // a course with a new event on the same day moved, the rest is cancelled
   const moved = new Set(added.map(lectureDay));
-  const cancelled: Event[] = [];
+  const cancelled: ParsedEvent[] = [];
   for (const [day, lectures] of gone) {
     if (moved.has(day)) continue;
     for (const e of lectures) cancelled.push({ ...e, change: 'cancelled' });

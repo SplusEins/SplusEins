@@ -75,12 +75,13 @@ import { mdiDeleteOutline } from '@mdi/js';
 import dayjs from '../lib/dayjs';
 import { overlappingCourses } from '../lib/overlaps';
 import { timetableDisplayName, uniq } from '../lib/util';
-import type { Lecture, TimetableEntry } from '../types';
+import type { Course } from '../lib/courses';
+import type { TimetableEntry } from '../types';
 
-const { timetables = [], lectures = {} } = defineProps<{
+const { timetables = [], courses = {} } = defineProps<{
   timetables?: TimetableEntry[];
-  /* { timetable id: [lecture] }, sorted by title, each course once */
-  lectures?: Partial<Record<string, Lecture[]>>;
+  /* { timetable id: [course] }, sorted by title */
+  courses?: Partial<Record<string, Course[]>>;
 }>();
 const emit = defineEmits<{ remove: [timetable: TimetableEntry] }>();
 /* v-model: ids of the selected courses */
@@ -88,10 +89,10 @@ const selected = defineModel<string[]>({ default: () => [] });
 /* v-model:opened: ids of the timetables whose courses are shown */
 const opened = defineModel<string[]>('opened', { default: () => [] });
 
-const coursesOf = (id: string) => lectures[id] ?? [];
+const coursesOf = (id: string) => courses[id] ?? [];
 
 /* e.g. 'Mo 10:00, 11:45 · Do 08:15', the first event for a block course */
-function courseTimes({ start, slots }: Lecture) {
+function courseTimes({ start, slots }: Course) {
   if (slots.length === 0) return dayjs(start).format('dd HH:mm');
   const sorted = slots.toSorted(
     (a, b) => a.day - b.day || a.start.localeCompare(b.start),
@@ -107,13 +108,13 @@ function courseTimes({ start, slots }: Lecture) {
 
 const overlapping = computed(() =>
   overlappingCourses(
-    Object.values(lectures).flatMap((list) => list ?? []),
+    Object.values(courses).flatMap((list) => list ?? []),
     selected.value,
   ),
 );
 
 const selectedSet = computed(() => new Set(selected.value));
-const isSelected = (course: Lecture) => selectedSet.value.has(course.id);
+const isSelected = (course: Course) => selectedSet.value.has(course.id);
 const selectedCounts = computed(
   () =>
     new Map(
@@ -122,7 +123,7 @@ const selectedCounts = computed(
 );
 const selectedCount = (id: string) => selectedCounts.value.get(id) ?? 0;
 
-function toggle(course: Lecture) {
+function toggle(course: Course) {
   selected.value = isSelected(course)
     ? selected.value.filter((id) => id !== course.id)
     : [...selected.value, course.id];

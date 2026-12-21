@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { markChanges } from '../lib/changes.ts';
-import type { Event } from '@spluseins/shared/api.ts';
+import type { ParsedEvent } from '../model/SplusEinsModel.ts';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const DAY = 86400_000;
 
-const event = (id: string, start: string, location = 'A1'): Event => ({
+const event = (id: string, start: string, location = 'A1'): ParsedEvent => ({
   id,
   title: id,
   start,
   end: start,
-  duration: 90,
   location,
   rooms: [],
-  meta: { organiserShortname: '', organiserName: '', description: '' },
+  organiserName: '',
+  organiserShortname: '',
+  description: '',
 });
 
 const math = event('math', '2026-12-14T08:00:00Z');

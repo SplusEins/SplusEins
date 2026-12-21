@@ -53,11 +53,7 @@ function parseTimes(date?: string, startTime?: string, endTime?: string) {
     const start = dayjs.tz(`${date} ${startTime}`, format, 'Europe/Berlin');
     const end = dayjs.tz(`${date} ${endTime}`, format, 'Europe/Berlin');
     if (start.isValid() && end.isValid()) {
-      return {
-        start: start.toDate(),
-        end: end.toDate(),
-        duration: end.diff(start, 'hours', true),
-      };
+      return { start: start.toDate(), end: end.toDate() };
     }
   }
   return undefined;
