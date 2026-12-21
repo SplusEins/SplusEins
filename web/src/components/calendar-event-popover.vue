@@ -115,11 +115,11 @@
         </v-list-item>
       </v-list>
 
-      <template v-if="event.plan || namedPlan || addTargets.length > 0">
+      <template v-if="event.plan || openPlan">
         <v-divider />
         <v-card-actions class="justify-start flex-wrap px-4">
           <v-btn
-            v-if="namedPlan"
+            v-if="openPlan"
             :prepend-icon="mdiEyeOffOutline"
             :disabled="!withoutThisCourse?.sources.length"
             variant="outlined"
@@ -127,20 +127,7 @@
           >
             Kurs ausblenden
           </v-btn>
-          <v-btn
-            v-if="onlyTarget"
-            :prepend-icon="has(onlyTarget) ? mdiCheck : mdiPlus"
-            :disabled="has(onlyTarget)"
-            variant="outlined"
-            @click="addTo(onlyTarget)"
-          >
-            {{
-              has(onlyTarget)
-                ? `Schon in ${onlyTarget.name}`
-                : `Zu ${onlyTarget.name} hinzufügen`
-            }}
-          </v-btn>
-          <v-menu v-else-if="addTargets.length > 1">
+          <v-menu v-if="addTargets.length > 0">
             <template #activator="{ props: menu }">
               <v-btn v-bind="menu" :prepend-icon="mdiPlus" variant="outlined">
                 Zu Plan hinzufügen
@@ -182,7 +169,6 @@ import {
   mdiAccountOutline,
   mdiCancel,
   mdiUpdate,
-  mdiCheck,
   mdiChevronRight,
   mdiCircle,
   mdiClockOutline,
@@ -196,6 +182,7 @@ import {
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
 import { usePlansStore } from '../stores/plans';
+import { useAppStore } from '../stores/app';
 import { relativeDay, timetableDisplayName } from '../lib/util';
 import {
   includesCourse,
@@ -216,6 +203,7 @@ const open = defineModel<boolean>();
 
 const calendar = useCalendarStore();
 const plans = usePlansStore();
+const app = useAppStore();
 const router = useRouter();
 const { mobile } = useDisplay();
 
@@ -245,24 +233,20 @@ const planName = computed(
 const openPlan = computed(() =>
   props.event?.plan ? undefined : calendar.currentPlan,
 );
-/* the saved plan with a name that is open */
-const namedPlan = computed(() =>
-  openPlan.value?.name ? calendar.savedPlan : undefined,
-);
 const withoutThisCourse = computed(
   () =>
-    namedPlan.value &&
+    openPlan.value &&
     props.event &&
-    withoutCourse(namedPlan.value, props.event.id, props.event.sources),
+    withoutCourse(openPlan.value, props.event.id, props.event.sources),
 );
-/* plans with a name the course of an open plan without name can be added to */
+/* plans with a name the course can be added to */
 const addTargets = computed(() =>
-  openPlan.value && !openPlan.value.name
-    ? plans.plans.filter((plan): plan is Plan & { name: string } => !!plan.name)
+  openPlan.value
+    ? plans.plans.filter(
+        (plan): plan is Plan & { name: string } =>
+          !!plan.name && plan !== calendar.savedPlan,
+      )
     : [],
-);
-const onlyTarget = computed(() =>
-  addTargets.value.length === 1 ? addTargets.value[0] : undefined,
 );
 function has(plan: Plan) {
   const event = props.event;
@@ -281,14 +265,27 @@ function addTo(plan: Plan) {
   plans.addCourse(planKey(plan), sourceId, props.event.id);
 }
 
-/* removes the course with all its events from the plan */
+/**
+ * Removes the course with all its events from the open plan. A saved plan
+ * is saved right away, otherwise the bar on the page offers to save it.
+ */
 function hideFromPlan() {
-  const plan = namedPlan.value;
+  const before = calendar.currentPlan;
   const changed = withoutThisCourse.value;
-  if (!plan || !changed) return;
+  if (!changed || !before) return;
   open.value = false;
-  plans.savePlan(planKey(plan), changed);
+  showPlan(before, changed);
+  app.undoable = {
+    text: 'Kurs ausgeblendet',
+    undo: () => showPlan(changed, before),
+  };
+}
+
+function showPlan(from: Plan, to: Plan) {
+  if (calendar.savedPlan && !calendar.unsavedState) {
+    plans.savePlan(planKey(from), to);
+  }
   // the new URL re-creates the plan page
-  void router.replace(planRoute(changed));
+  void router.replace(planRoute(to));
 }
 </script>
