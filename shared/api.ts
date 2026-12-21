@@ -59,6 +59,18 @@ export interface Mensa {
   faculties: string[];
 }
 
+/* an entry of shared/timetables.json */
+export interface TimetableEntry {
+  id: string;
+  label: string;
+  faculty: string;
+  type: string;
+  timetablePath: string;
+  /* a number, or e.g. 'WPF' */
+  semester: number | string;
+  degree: string;
+}
+
 export interface EventMetadata {
   organiserShortname: string;
   organiserName: string;

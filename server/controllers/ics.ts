@@ -4,7 +4,7 @@ import ical, { ICalEventStatus } from 'ical-generator';
 import { createHash } from 'crypto';
 
 import type { Event } from '@spluseins/shared/api.ts';
-import { eventKey, getEvents } from '../lib/SplusApi.ts';
+import { eventKey, getEvents } from '../lib/events.ts';
 import { stripHtml } from '../lib/sanitize.ts';
 import { roomsToText } from '../lib/Room/RoomLocationApi.ts';
 import { findTimetables, splitList } from '../lib/timetables.ts';
@@ -13,30 +13,25 @@ const router = express.Router();
 const sha256 = (x: string) =>
   createHash('sha256').update(x, 'utf8').digest('hex');
 
-/**
- * @param lecture lecture
- * @returns ical event
- */
-function eventToICSEvent(lecture: Event) {
+function eventToICSEvent(event: Event) {
   return {
-    uid: sha256(eventKey(lecture)).slice(0, 16),
-    start: lecture.start,
-    end: lecture.end,
+    uid: sha256(eventKey(event)).slice(0, 16),
+    start: event.start,
+    end: event.end,
     timestamp: new Date(),
-    summary:
-      (lecture.change === 'cancelled' ? 'Entfällt: ' : '') + lecture.title,
+    summary: (event.change === 'cancelled' ? 'Entfällt: ' : '') + event.title,
     status:
-      lecture.change === 'cancelled' ? ICalEventStatus.CANCELLED : undefined,
+      event.change === 'cancelled' ? ICalEventStatus.CANCELLED : undefined,
     description:
-      lecture.meta.organiserName +
-      (lecture.meta.description !== '' ? ' - ' : '') +
-      stripHtml(lecture.meta.description),
-    location: roomsToText(lecture.rooms),
+      event.meta.organiserName +
+      (event.meta.description !== '' ? ' - ' : '') +
+      stripHtml(event.meta.description),
+    location: roomsToText(event.rooms),
   };
 }
 
 /**
- * Get all lectures of the semester for the given timetables,
+ * Get all events of the semester for the given timetables,
  * then filter for the given titles.
  *
  * @param version Reserved for later use, should be 'v1'

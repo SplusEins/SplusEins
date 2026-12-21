@@ -2,31 +2,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import type { TimetableRequest } from '../model/SplusEinsModel.ts';
+import type { TimetableEntry } from '@spluseins/shared/api.ts';
 import { fixture, mockFetch } from './helpers.ts';
 
-import type * as SplusApi from '../lib/SplusApi.ts';
+import type * as Events from '../lib/events.ts';
 
-const request = (id: string): TimetableRequest => ({
+const timetable = (id: string): TimetableEntry => ({
   id,
+  label: id,
   timetablePath: `https://stundenplan.ostfalia.de/${id}.html`,
   faculty: 'Handel und Soziale Arbeit',
   type: 'graphical',
+  semester: 1,
+  degree: 'Bachelor',
 });
 
-describe('Test SplusApi', () => {
-  let splusApi: typeof SplusApi;
+describe('events', () => {
+  let lib: typeof Events;
 
   beforeEach(async () => {
     mockFetch(async () => new Response(fixture('graphical.html')));
     vi.resetModules();
-    splusApi = await import('../lib/SplusApi.ts');
+    lib = await import('../lib/events.ts');
   });
 
   afterEach(() => vi.restoreAllMocks());
 
   it('should return the events of the semester', async () => {
-    const { events } = await splusApi.getEvents([request('a')]);
+    const { events } = await lib.getEvents([timetable('a')]);
     expect(events.map(({ title }) => title)).toEqual([
       'Zeile B & Co',
       'S-Modul 3',
@@ -39,7 +42,7 @@ describe('Test SplusApi', () => {
   });
 
   it('should remove events which are in several timetables', async () => {
-    const { events } = await splusApi.getEvents([request('a'), request('b')]);
+    const { events } = await lib.getEvents([timetable('a'), timetable('b')]);
     expect(events).toHaveLength(7);
   });
 
@@ -54,9 +57,9 @@ describe('Test SplusApi', () => {
         ),
     );
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { skippedEntries } = await splusApi.getEvents([
-      request('a'),
-      request('b'),
+    const { skippedEntries } = await lib.getEvents([
+      timetable('a'),
+      timetable('b'),
     ]);
     expect(skippedEntries).toBe(2);
     expect(console.warn).toHaveBeenCalledWith(
@@ -74,7 +77,7 @@ describe('Test SplusApi', () => {
           ),
         ),
     );
-    const { events } = await splusApi.getEvents([request('a')]);
+    const { events } = await lib.getEvents([timetable('a')]);
     expect(events[0]?.title).toBe('Zeile B & C & D');
   });
 
@@ -85,7 +88,7 @@ describe('Test SplusApi', () => {
     );
     const {
       events: [event],
-    } = await splusApi.getEvents([request('a')]);
+    } = await lib.getEvents([timetable('a')]);
     expect(event?.location).toBe('A012, X1');
     expect(event?.rooms).toEqual([
       { name: 'A012', url: expect.stringContaining('indoorequal.org') },
@@ -93,8 +96,8 @@ describe('Test SplusApi', () => {
     ]);
   });
 
-  it('should return one event per lecture', async () => {
-    const events = await splusApi.getUniqueEvents(request('a'));
+  it('should return one event per course', async () => {
+    const events = await lib.getUniqueEvents(timetable('a'));
     const ids = events.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(events.filter(({ title }) => title === 'X')).toHaveLength(1);
@@ -108,7 +111,7 @@ describe('Test SplusApi', () => {
       process.env.CACHE_PATH = cachePath;
       process.env.CACHE_DISABLE = '';
       vi.resetModules();
-      splusApi = await import('../lib/SplusApi.ts');
+      lib = await import('../lib/events.ts');
     });
 
     afterEach(() => {
@@ -117,8 +120,8 @@ describe('Test SplusApi', () => {
     });
 
     it('should remove duplicates of cached and freshly loaded timetables', async () => {
-      await splusApi.getEvents([request('a')]);
-      const { events } = await splusApi.getEvents([request('a'), request('b')]);
+      await lib.getEvents([timetable('a')]);
+      const { events } = await lib.getEvents([timetable('a'), timetable('b')]);
       expect(events).toHaveLength(7);
       expect(events[0]?.sources).toEqual(['a', 'b']);
     });

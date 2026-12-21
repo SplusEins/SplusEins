@@ -8,12 +8,11 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 - `../shared`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält, und in `api.ts` die Typen der API-Antworten
 - `/lib`: beinhaltet Implementierung von verschiedenen Tools wie den Parser für die Stundenpläne
 - `/controllers`: beinhaltet die Controller für die einzelnen Endpunkte des Servers
-- `/model`: beinhaltet die Implementierung des Typescript Interfaces und Klassen
 - `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `pnpm test` führt sie aus
 - `/types`: Typen für Bibliotheken, die selbst keine mitbringen
 - `config.ts`: liest alle Umgebungsvariablen, siehe [Konfiguration](konfiguration.md#backend)
-- `App.ts`: beinhaltet Implementierung der App-Klasse in welcher die verschiedenen Controller integriert werden
-- `server.ts`: Skript welcher eine Instanz der App-Klasse erstellt und startet
+- `App.ts`: `createApp()` erstellt die Express-App, in welcher die verschiedenen Controller integriert werden
+- `server.ts`: Skript welches die App erstellt und startet
 - `lib/cache.ts`: speichert Antworten langsamer Anfragen (z.B. an die Ostfalia-Server) als Dateien zwischen
 - `lib/dayjs.ts`: konfiguriert die Datumsbibliothek [Day.js](https://day.js.org)
 
@@ -53,7 +52,7 @@ Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/cha
 - timetable: Stundenplan-ID wie in `shared/timetables.json`
 
 **Rückgabe:**
-Liefert ein `Event`-Array (siehe `model/SplusEinsModel.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
+Liefert ein `Event`-Array (siehe `shared/api.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
 
 Jede Vorlesung enthält zusätzlich `slots`, die Zeiten, zu denen sie in mindestens zwei Wochen stattfindet, z. B. `{ "day": 1, "start": "08:00", "end": "09:30" }` für montags (Wochentag nach ISO, Uhrzeit in deutscher Zeit). Blockveranstaltungen haben keine. Das Frontend erkennt daran Überschneidungen.
 
@@ -88,7 +87,7 @@ Der Endpunkt zum Abfragen der Mensa-Plan Daten befindet sich in der Datei `contr
 **Parameter:** keine
 
 **Rückgabe:**
-Liefert ein Array von Mensa-Objekten mit jeweils bis zu 6 Tagesplänen (siehe `model/SplusEinsModel.ts`), für alle eingetragenen Mensen. Die Daten kommen von der API des Studentenwerks (STW-ON), die Mensa in Wolfenbüttel besitzt dort die ID `130`. Jede Mensa hat zusätzlich einen festen `key` (`wf`, `wob`, `sz`, `sud`), über den das Frontend die gewählte Mensa speichert, und in `url` den Link zur Seite beim Studentenwerk.
+Liefert ein Array von Mensa-Objekten mit jeweils bis zu 6 Tagesplänen (siehe `shared/api.ts`), für alle eingetragenen Mensen. Die Daten kommen von der API des Studentenwerks (STW-ON), die Mensa in Wolfenbüttel besitzt dort die ID `130`. Jede Mensa hat zusätzlich einen festen `key` (`wf`, `wob`, `sz`, `sud`), über den das Frontend die gewählte Mensa speichert, und in `url` den Link zur Seite beim Studentenwerk.
 Mensen, die nicht geladen werden konnten, fehlen in der Antwort. Konnte keine Mensa geladen werden, antwortet der Server mit `504` (Zeitüberschreitung bei STW-ON) bzw. `500`.
 
 ## Bus
@@ -117,7 +116,7 @@ Die Endpunkte zum Abfragen der News-Daten befinden sich in der Datei `controller
 - limit: Optional, limitiert die zurückgegebenen News auf diese Anzahl. Maximal zurückgegeben werden die 100 letzten News.
 
 **Rückgabe:**
-Liefert ein NewsElement-Array (siehe `model/SplusEinsModel.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert, die neuesten zuerst. `departments` enthält, wer eine Ostfalia-News veröffentlicht hat, z. B. `Fakultät Recht` oder `Sprachenzentrum`, sonst `Ostfalia`.
+Liefert ein NewsElement-Array (siehe `shared/api.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert, die neuesten zuerst. `departments` enthält, wer eine Ostfalia-News veröffentlicht hat, z. B. `Fakultät Recht` oder `Sprachenzentrum`, sonst `Ostfalia`.
 
 ### GET `/news/:newstypes.rss?limit=NUMBER`
 
@@ -147,7 +146,7 @@ Beschäftigt man sich mit dem Parser muss man diese Punkte **zwangsläufig** bea
 
 `parseSkedCSV` ist die Funktion für das CSV, hier wird lediglich das CSV eingelesen und anhand der Spaltenüberschriften zugeordnet. Diese Methode ist bevorzugt, da sie am wenigstens Fehler erzeugt.
 
-Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedLecture_ zurück, wie es in `/model/SplusModel.ts` definiert ist.
+Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedEvent_ zurück, wie es in `lib/SkedParser.ts` definiert ist.
 
 ## Struktur der Stundenpläne
 

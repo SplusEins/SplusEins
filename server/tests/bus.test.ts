@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
-import App from '../App.ts';
+import { createApp } from '../App.ts';
 import type { BusDepartures } from '@spluseins/shared/api.ts';
 
 const journeys = vi.hoisted(() => vi.fn());
@@ -8,7 +8,7 @@ vi.mock('@motis-project/motis-fptf-client', () => ({
   createClient: () => ({ journeys }),
 }));
 
-const app = new App('/api').app;
+const app = createApp();
 
 const SUDERBURG = 'de-DELFI_de:03360:88937';
 const UELZEN = 'de-DELFI_de:03360:92160';

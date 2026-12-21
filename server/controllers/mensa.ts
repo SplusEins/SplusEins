@@ -5,8 +5,14 @@ import { config } from '../config.ts';
 import dayjs from '../lib/dayjs.ts';
 import { cached } from '../lib/cache.ts';
 import { filterMensaOpenings } from '../lib/mensaOpenings.ts';
-import type { MensaDayPlan, MensaMeal, Mensa } from '@spluseins/shared/api.ts';
-import type { StwLocation, StwMensaMeal } from '../model/SplusEinsModel.ts';
+import type {
+  MensaAddress,
+  MensaDayPlan,
+  MensaMeal,
+  MensaOpening,
+  MensaPrice,
+  Mensa,
+} from '@spluseins/shared/api.ts';
 import { isRecord } from '../lib/isRecord.ts';
 import LOCATION_OF_FACULTY from '@spluseins/shared/locationOfFaculty.json' with { type: 'json' };
 
@@ -25,6 +31,26 @@ const BISTRO_4U = 112;
 const AMOUNT_OF_RETURNED_DAYS = 6;
 
 const router = express.Router();
+
+interface StwLocation {
+  id: number;
+  name: string;
+  address: MensaAddress;
+  opening_hours: MensaOpening[];
+}
+
+interface StwMensaMeal {
+  id: number;
+  date: string;
+  name: string;
+  price: MensaPrice;
+  time: string;
+  lane: { name: string };
+  tags: {
+    categories: { name: string }[];
+    allergens: { name: string }[];
+  };
+}
 
 async function fetchStw(path: string): Promise<unknown> {
   const response = await fetch(`${STW_API}/${path}`, {

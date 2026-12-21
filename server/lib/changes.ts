@@ -6,7 +6,7 @@ const DAY = 86400_000;
 
 const eventKey = (e: Event) => `${e.id} ${e.location} ${e.start} ${e.end}`;
 
-const lectureDay = (event: Event) =>
+const courseDay = (event: Event) =>
   `${event.id} ${dayjs(event.start).tz('Europe/Berlin').format('YYYY-MM-DD')}`;
 
 /**
@@ -33,7 +33,7 @@ export function markChanges(
   const keys = new Set(events.map(eventKey));
   const gone = Map.groupBy(
     kept.filter((e) => !keys.has(eventKey(e)) && soon(e)),
-    lectureDay,
+    courseDay,
   );
   const added = events.filter((e) => !before.has(eventKey(e)) && soon(e));
 
@@ -42,8 +42,8 @@ export function markChanges(
     if (!soon(event)) return event;
     const old = before.get(eventKey(event));
     if (old) return old.change ? { ...event, change: old.change } : event;
-    // a lecture moved within the day replaces the one that is gone
-    const was = gone.get(lectureDay(event)) ?? [];
+    // an event moved within the day replaces the one that is gone
+    const was = gone.get(courseDay(event)) ?? [];
     const change: Change =
       was.length === 0
         ? 'new'
@@ -54,16 +54,16 @@ export function markChanges(
   });
 
   // a course with a new event on the same day moved, the rest is cancelled
-  const moved = new Set(added.map(lectureDay));
+  const moved = new Set(added.map(courseDay));
   const cancelled: Event[] = [];
-  for (const [day, lectures] of gone) {
+  for (const [day, ofDay] of gone) {
     if (moved.has(day)) continue;
-    for (const e of lectures) cancelled.push({ ...e, change: 'cancelled' });
+    for (const e of ofDay) cancelled.push({ ...e, change: 'cancelled' });
   }
   const stillCancelled = previous.filter(
     (e) => e.change === 'cancelled' && upcoming(e) && !keys.has(eventKey(e)),
   );
-  // a broken or half uploaded plan would mark most lectures
+  // a broken or half uploaded plan would mark most events
   const fresh = added.length + cancelled.length;
   if (fresh > 3 && fresh > events.filter(soon).length / 2) return events;
   return [...marked, ...stillCancelled, ...cancelled];

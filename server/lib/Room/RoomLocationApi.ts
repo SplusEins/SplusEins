@@ -32,10 +32,7 @@ export function getRoomLocation(room: string, faculty: string): Room {
 /**
  * @param rooms the rooms as in the timetable, e.g. 'A209, B107'
  */
-export function getLectureRoomLocations(
-  rooms: string,
-  faculty: string,
-): Room[] {
+export function getRoomLocations(rooms: string, faculty: string): Room[] {
   return rooms
     .split(',')
     .map((room) => room.trim())

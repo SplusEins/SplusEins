@@ -3,24 +3,22 @@
 // Dropped ones are new again in the next run, so they trickle in when filled.
 // Writes the added, removed and skipped timetables as Markdown for the PR.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseTimetable } from '../lib/SplusApi.ts';
-import type { TimetableRequest } from '../model/SplusEinsModel.ts';
-
-type Timetable = TimetableRequest & { label: string; semester: unknown };
+import { parseTimetable } from '../lib/events.ts';
+import type { TimetableEntry } from '@spluseins/shared/api.ts';
 
 const readJson = (file = '') =>
-  JSON.parse(readFileSync(file, 'utf8')) as Timetable[];
+  JSON.parse(readFileSync(file, 'utf8')) as TimetableEntry[];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const list = (title: string, timetables: Timetable[]) =>
+const list = (title: string, timetables: TimetableEntry[]) =>
   timetables.length === 0
     ? ''
     : `### ${title} (${timetables.length})\n\n` +
       timetables
         .map(
           (t) =>
-            `- ${t.faculty}: [${t.label}](${t.timetablePath}), Semester ${String(t.semester)} \`${t.id}\``,
+            `- ${t.faculty}: [${t.label}](${t.timetablePath}), Semester ${t.semester} \`${t.id}\``,
         )
         .join('\n') +
       '\n\n';
@@ -29,9 +27,9 @@ async function main() {
   const [previousFile, summaryFile = '', file = ''] = process.argv.slice(2);
   const previous = readJson(previousFile);
   const known = new Set(previous.map(({ id }) => id));
-  const kept: Timetable[] = [];
-  const added: Timetable[] = [];
-  const skipped: Timetable[] = [];
+  const kept: TimetableEntry[] = [];
+  const added: TimetableEntry[] = [];
+  const skipped: TimetableEntry[] = [];
 
   for (const timetable of readJson(file)) {
     if (known.has(timetable.id)) {
