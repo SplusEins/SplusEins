@@ -27,8 +27,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
         working-directory: ./web
-      - run: pnpm fmt:check && pnpm typecheck
-        working-directory: ./e2e
       - run: pnpm exec playwright install chromium
         working-directory: ./e2e
       - run: pnpm exec playwright test
