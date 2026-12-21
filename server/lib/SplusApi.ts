@@ -1,7 +1,7 @@
 import { config } from '../config.ts';
 import iconv from 'iconv-lite';
 import dayjs from './dayjs.ts';
-import { cached, readCache, writeCache } from './cache.ts';
+import { cached } from './cache.ts';
 import { markChanges } from './changes.ts';
 import type { Event, Lecture, Slot } from '../model/api.ts';
 import type { TimetableRequest } from '../model/SplusEinsModel.ts';
@@ -17,7 +17,6 @@ import { getLectureRoomLocations } from './Room/RoomLocationApi.ts';
 import { allowLinks, stripHtml } from './sanitize.ts';
 
 const CACHE_SECONDS = config.splusCacheSeconds;
-const PREVIOUS_PLAN_SECONDS = 90 * 24 * 60 * 60;
 const TIMEOUT_MILLISECONDS = 20 * 1000;
 
 /**
@@ -108,9 +107,9 @@ async function fetchWithRetries(timetable: TimetableRequest): Promise<string> {
 export async function parseTimetable(
   timetable: TimetableRequest,
 ): Promise<{ events: Event[]; skippedEntries: number }> {
-  const key = `lectures-v3-${timetable.id}`;
+  const key = `lectures-v4-${timetable.id}`;
 
-  return await cached(key, CACHE_SECONDS, async () => {
+  return await cached(key, CACHE_SECONDS, async (previous) => {
     console.log(`Lectures cache miss for key ${key}`);
     const data = await timetableRequest(timetable);
     let result: ParseResult;
@@ -149,15 +148,13 @@ export async function parseTimetable(
     console.log(
       `Storing ${lectures.length} parsed lectures for ${key} in cache`,
     );
-    const previousKey = `previous-${key}`;
     const events = markChanges(
-      await readCache<Event[]>(previousKey),
+      previous?.events,
       lectures.map((lecture) => ({
         ...createEvent(lecture),
         rooms: getLectureRoomLocations(lecture.room, timetable.faculty),
       })),
     );
-    await writeCache(previousKey, PREVIOUS_PLAN_SECONDS, events);
     return { events, skippedEntries: skipped.length };
   });
 }

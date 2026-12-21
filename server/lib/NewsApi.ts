@@ -164,9 +164,13 @@ function truncateAndSortNews(
 
 async function loadNews(newsSelector: string): Promise<NewsElement[]> {
   if (newsSelector === 'campus38') {
-    return cached('news-campus38', CACHE_SECONDS, campus38NewsRequest);
+    return cached('news-campus38-v2', CACHE_SECONDS, campus38NewsRequest);
   }
-  const news = await cached('news-campus', CACHE_SECONDS, centralNewsRequest);
+  const news = await cached(
+    'news-campus-v2',
+    CACHE_SECONDS,
+    centralNewsRequest,
+  );
   const faculty = FACULTIES[newsSelector];
   return faculty
     ? news.filter(({ departments }) =>

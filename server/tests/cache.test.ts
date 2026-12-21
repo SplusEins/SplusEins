@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -44,8 +50,8 @@ describe('Test cache', () => {
 
   it('should reload expired entries', async () => {
     const load = vi.fn(async () => value);
-    await cache.cached('key', 0, load);
-    await cache.cached('key', 0, load);
+    await cache.cached('key', -1, load);
+    await cache.cached('key', -1, load);
     expect(load).toHaveBeenCalledTimes(2);
   });
 
@@ -69,15 +75,42 @@ describe('Test cache', () => {
     ).resolves.toEqual({ title: 'new' });
   });
 
-  it('should remove only expired files', async () => {
-    await cache.cached('expired', -1, async () => value);
-    const [expiredFile] = readdirSync(cachePath);
-    await cache.cached('fresh', 60, async () => value);
+  it('should pass the previous value and use it if loading fails', async () => {
+    await cache.cached('key', -1, async () => value);
+    const load = vi.fn(async () => {
+      throw new Error('Sked is down');
+    });
+    await expect(cache.cached('key', -1, load)).resolves.toEqual({
+      start: '2026-11-09T07:15:00.000Z',
+      title: 'Test',
+    });
+    expect(load).toHaveBeenCalledWith({
+      start: '2026-11-09T07:15:00.000Z',
+      title: 'Test',
+    });
+  });
 
-    await cache.removeExpiredCacheEntries();
+  it('should not use a value older than a day if loading fails', async () => {
+    await cache.cached('key', -1, async () => value);
+    const [file = ''] = readdirSync(cachePath);
+    utimesSync(join(cachePath, file), new Date(0), new Date(0));
+    await expect(
+      cache.cached('key', -1, async () => {
+        throw new Error('Sked is down');
+      }),
+    ).rejects.toThrow('Sked is down');
+  });
+
+  it('should remove only old files', async () => {
+    await cache.cached('old', 60, async () => value);
+    const [oldFile = ''] = readdirSync(cachePath);
+    utimesSync(join(cachePath, oldFile), new Date(0), new Date(0));
+    await cache.cached('new', 60, async () => value);
+
+    await cache.removeOldCacheEntries();
 
     expect(readdirSync(cachePath)).toHaveLength(1);
-    expect(readdirSync(cachePath)).not.toContain(expiredFile);
+    expect(readdirSync(cachePath)).not.toContain(oldFile);
   });
 
   it('should not write files if the cache is disabled', async () => {

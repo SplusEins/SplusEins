@@ -102,7 +102,7 @@ function getMensa({
   id,
   key: mensaKey,
 }: (typeof MENSAS)[number]): Promise<Mensa> {
-  const key = `mensa-v3-${id}-${dayjs().format('YYYY-MM-DD')}`;
+  const key = `mensa-v4-${id}-${dayjs().format('YYYY-MM-DD')}`;
   return cached(key, CACHE_SECONDS, async () => {
     console.log(`mensa cache miss for key ${key}`);
 

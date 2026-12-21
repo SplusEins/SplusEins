@@ -117,7 +117,7 @@ router.get('/:location', async (req, res, next) => {
 
   try {
     const data = await cached(
-      `bus-${location.key}`,
+      `bus-v2-${location.key}`,
       CACHE_SECONDS,
       async (): Promise<BusDepartures> => {
         console.log(`bus cache miss for key bus-${location.key}`);
