@@ -44,7 +44,9 @@ def get_links(overview_url: str, auth, faculty=""):
         level = logging.WARNING if resp.status_code == 404 else logging.ERROR
         log.log(level, f"{overview_url} returned {resp.status_code}")
         return set()
-    soup = BeautifulSoup(resp.content, "lxml")
+    # a comment that is never closed would hide all links (faculty B)
+    html = re.sub(rb"<!--(?!.*?-->)", b"", resp.content, flags=re.DOTALL)
+    soup = BeautifulSoup(html, "lxml")
     tables: set[tuple[str, str]] = set()
     if "Informatik" in faculty:
         valid_url_regex = re.compile(r"^https://intranet-i.ostfalia.de/fips/stundenplan/\d+(?:_[^/]+)?\.html$", re.IGNORECASE)
