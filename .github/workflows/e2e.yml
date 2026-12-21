@@ -28,7 +28,7 @@ jobs:
         working-directory: ./server
       - run: npm ci && npm run build
         working-directory: ./web
-      - run: npm ci && npm run fmt:check
+      - run: npm ci && npm run fmt:check && npm run typecheck
         working-directory: ./e2e
       - run: npx playwright install chromium
         working-directory: ./e2e
