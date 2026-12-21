@@ -26,55 +26,10 @@ import { allowLinks, stripHtml } from './sanitize.ts';
 export type TimetableEvent = Omit<Event, 'colorIndex'>;
 
 const CACHE_SECONDS = config.timetableCacheSeconds;
-const ACADEMIC_TITLES =
-  /^(Prof\.?|Dr\.?|Dipl\.?|Ing\.?|Inform\.?|Herr|Frau|MA|BA|rer\.|nat\.|Master|Bachelor)$/i;
-
-function censorOrganiserName(name: string): string {
-  return name
-    .split(',')
-    .map((part) =>
-      part
-        .trim()
-        .split(/\s+/)
-        .map((word) =>
-          ACADEMIC_TITLES.test(word) || word.length < 3
-            ? word
-            : `${word.charAt(0)}.`,
-        )
-        .join(' '),
-    )
-    .join(', ');
-}
-
-function generateOrganiserShortname(lecturer: string): string {
-  return lecturer
-    .split(',')
-    .map((part) =>
-      part
-        .trim()
-        .split(/\s+/)
-        .filter((word) => !ACADEMIC_TITLES.test(word) && word.length > 0)
-        .map((word) =>
-          word
-            .replace(/[äÄ]/g, 'ae')
-            .replace(/[öÖ]/g, 'oe')
-            .replace(/[üÜ]/g, 'ue')
-            .replace(/ß/g, 'ss')
-            .replace(/[^a-zA-Z]/g, ''),
-        )
-        .filter(Boolean)
-        .map((word) => word[0])
-        .join(' '),
-    )
-    .join(', ');
-}
 
 export function createEvent(
   parsed: ParsedEvent,
 ): Omit<TimetableEvent, 'rooms'> {
-  const organiserName = config.censorDisable
-    ? parsed.lecturer
-    : censorOrganiserName(parsed.lecturer);
   return {
     // the id is part of the url, so it must not contain /, + or =
     id: shortHash(parsed.title, 5),
@@ -82,8 +37,6 @@ export function createEvent(
     start: parsed.start.toISOString(),
     end: parsed.end.toISOString(),
     location: parsed.room,
-    organiserName,
-    organiserShortname: generateOrganiserShortname(organiserName),
     description: parsed.info,
   };
 }
@@ -111,7 +64,7 @@ function parse(timetable: TimetableEntry, data: string): ParseResult {
 export async function parseTimetable(
   timetable: TimetableEntry,
 ): Promise<{ events: TimetableEvent[]; skippedEntries: number }> {
-  const key = `events-v5-${timetable.id}`;
+  const key = `events-v6-${timetable.id}`;
 
   return await cached(key, CACHE_SECONDS, async (previous) => {
     console.log(`Events cache miss for key ${key}`);
@@ -135,7 +88,6 @@ export async function parseTimetable(
             ...event,
             room,
             info: allowLinks(event.info),
-            lecturer: stripHtml(event.lecturer),
             title: stripHtml(event.title),
           }),
           rooms: getRoomLocations(room, timetable.faculty),
@@ -149,7 +101,7 @@ export async function parseTimetable(
 /* identifies an event, also in different timetables */
 export function eventKey(event: TimetableEvent): string {
   return (
-    `${event.organiserShortname} ${event.id} ${event.location} ` +
+    `${event.description} ${event.id} ${event.location} ` +
     `${event.start} ${event.end}`
   );
 }

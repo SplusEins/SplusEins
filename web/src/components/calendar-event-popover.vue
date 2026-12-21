@@ -101,12 +101,6 @@
         </v-list-item>
 
         <v-list-item
-          v-if="event.organiserName"
-          :prepend-icon="mdiAccountOutline"
-          :title="event.organiserName"
-        />
-
-        <v-list-item
           v-if="event.description"
           :prepend-icon="mdiInformationOutline"
         >
@@ -179,7 +173,6 @@ import { useDisplay } from 'vuetify';
 import { VBottomSheet } from 'vuetify/components/VBottomSheet';
 import { VDialog } from 'vuetify/components/VDialog';
 import {
-  mdiAccountOutline,
   mdiCancel,
   mdiUpdate,
   mdiCheck,

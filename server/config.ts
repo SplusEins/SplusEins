@@ -28,7 +28,6 @@ export const config = {
 
   skedUser: text('SKED_USER'),
   skedPassword: text('SKED_PASSWORD'),
-  censorDisable: flag('CENSOR_DISABLE'),
 
   cachePath: text('CACHE_PATH') ?? '/tmp/spluseins-cache',
   cacheDisable: flag('CACHE_DISABLE'),

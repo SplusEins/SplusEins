@@ -12,8 +12,6 @@ const event = (id: string, start: string, location = 'A1'): TimetableEvent => ({
   end: start,
   location,
   rooms: [],
-  organiserName: '',
-  organiserShortname: '',
   description: '',
 });
 

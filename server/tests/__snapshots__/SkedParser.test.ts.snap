@@ -5,7 +5,6 @@ exports[`Test SkedParser > should estimate missing times for Maschinenbau 1`] = 
   {
     "end": 2026-11-09T08:30:00.000Z,
     "info": "",
-    "lecturer": "Meier",
     "room": "M201",
     "start": 2026-11-09T07:00:00.000Z,
     "title": "Technische Mechanik",
@@ -13,7 +12,6 @@ exports[`Test SkedParser > should estimate missing times for Maschinenbau 1`] = 
   {
     "end": 2026-11-10T08:30:00.000Z,
     "info": "Labor",
-    "lecturer": "Schulz",
     "room": "M105",
     "start": 2026-11-10T07:30:00.000Z,
     "title": "Werkstoffkunde",
@@ -26,7 +24,6 @@ exports[`Test SkedParser > should parse a CSV plan 1`] = `
   {
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Hinweis",
-    "lecturer": "Prof. Dr. Test",
     "room": "252",
     "start": 2026-11-09T07:15:00.000Z,
     "title": "Programmieren 1",
@@ -34,7 +31,6 @@ exports[`Test SkedParser > should parse a CSV plan 1`] = `
   {
     "end": 2026-11-10T10:30:00.000Z,
     "info": "",
-    "lecturer": "Herr Beispiel",
     "room": "253",
     "start": 2026-11-10T09:00:00.000Z,
     "title": "Datenbanken",
@@ -47,7 +43,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Zeile D, Zeile E",
-    "lecturer": "Zeile C",
     "room": "",
     "start": 2026-11-09T07:15:00.000Z,
     "title": "Zeile B &amp; Co",
@@ -55,7 +50,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-09T10:30:00.000Z,
     "info": "Gruppe 1",
-    "lecturer": "Prof. Dr. Schmidt",
     "room": "6/148",
     "start": 2026-11-09T09:00:00.000Z,
     "title": "S-Modul 3",
@@ -63,7 +57,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-10T09:30:00.000Z,
     "info": "",
-    "lecturer": "",
     "room": "B7",
     "start": 2026-11-10T08:00:00.000Z,
     "title": "Nur Titel",
@@ -71,7 +64,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-10T14:30:00.000Z,
     "info": "Z, Anmerkung 1, Anmerkung 2",
-    "lecturer": "Y",
     "room": "",
     "start": 2026-11-10T13:00:00.000Z,
     "title": "X",
@@ -79,7 +71,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-11T08:45:00.000Z,
     "info": "",
-    "lecturer": "Müller",
     "room": "<a href="/raum/A123">A123</a>",
     "start": 2026-11-11T07:15:00.000Z,
     "title": "Mathematik 1",
@@ -87,7 +78,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2026-11-11T14:30:00.000Z,
     "info": "Z, Anmerkung 1, Anmerkung 2",
-    "lecturer": "Y",
     "room": "",
     "start": 2026-11-11T13:00:00.000Z,
     "title": "X",
@@ -95,7 +85,6 @@ exports[`Test SkedParser > should parse a graphical plan 1`] = `
   {
     "end": 2027-03-29T01:30:00.000Z,
     "info": "",
-    "lecturer": "Test",
     "room": "R1",
     "start": 2027-03-28T23:30:00.000Z,
     "title": "Sommerzeit",
@@ -108,7 +97,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
   {
     "end": 2026-11-11T12:00:00.000Z,
     "info": "",
-    "lecturer": "",
     "room": "<a href="https://stundenplan.ostfalia.de/f/rp/D-222.html" target="_blank">D-222</a>",
     "start": 2026-11-11T10:30:00.000Z,
     "title": "Mentoring",
@@ -116,7 +104,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
   {
     "end": 2026-11-12T08:45:00.000Z,
     "info": "",
-    "lecturer": "Becker",
     "room": "F-101",
     "start": 2026-11-12T07:15:00.000Z,
     "title": "Fahrdynamik",
@@ -124,7 +111,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
   {
     "end": 2026-11-13T12:00:00.000Z,
     "info": "",
-    "lecturer": "Prof. Dr.-Ing. Becker",
     "room": "",
     "start": 2026-11-13T10:30:00.000Z,
     "title": "Labor Verbrennungsmotoren",
@@ -132,7 +118,6 @@ exports[`Test SkedParser > should parse a graphical plan of Fahrzeugtechnik 1`] 
   {
     "end": 2026-11-16T08:30:00.000Z,
     "info": "Moodle",
-    "lecturer": "Prof. Dr. Vanis",
     "room": "<a href="https://stundenplan.ostfalia.de/f/rp/D-021.html" target="_blank">D-021</a>",
     "start": 2026-11-16T07:00:00.000Z,
     "title": "Mathematik II",
@@ -145,7 +130,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
   {
     "end": 2026-11-09T08:45:00.000Z,
     "info": "Anmerkung",
-    "lecturer": "Prof. Dr. Test",
     "room": "252",
     "start": 2026-11-09T07:15:00.000Z,
     "title": "Programmieren 1",
@@ -153,7 +137,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
   {
     "end": 2026-11-09T10:30:00.000Z,
     "info": "",
-    "lecturer": "Herr Beispiel",
     "room": "253",
     "start": 2026-11-09T09:00:00.000Z,
     "title": "Datenbanken",
@@ -161,7 +144,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
   {
     "end": 2026-11-09T12:30:00.000Z,
     "info": "",
-    "lecturer": "X",
     "room": "1",
     "start": 2026-11-09T11:00:00.000Z,
     "title": "Langes Datum",
@@ -169,7 +151,6 @@ exports[`Test SkedParser > should parse a list plan 1`] = `
   {
     "end": 2026-11-10T14:30:00.000Z,
     "info": "",
-    "lecturer": "Dozent R",
     "room": "252",
     "start": 2026-11-10T13:00:00.000Z,
     "title": "Raumplan",
@@ -182,7 +163,6 @@ exports[`Test SkedParser > should parse an intranet plan 1`] = `
   {
     "end": 2026-11-09T08:39:00.000Z,
     "info": "",
-    "lecturer": "",
     "room": "A209",
     "start": 2026-11-09T07:09:00.000Z,
     "title": "Programmieren 1",
@@ -190,7 +170,6 @@ exports[`Test SkedParser > should parse an intranet plan 1`] = `
   {
     "end": 2026-11-09T11:30:00.000Z,
     "info": "",
-    "lecturer": "",
     "room": "B107, B58",
     "start": 2026-11-09T10:00:00.000Z,
     "title": "Mathematik",
@@ -198,7 +177,6 @@ exports[`Test SkedParser > should parse an intranet plan 1`] = `
   {
     "end": 2027-03-29T08:54:00.000Z,
     "info": "",
-    "lecturer": "",
     "room": "",
     "start": 2027-03-29T08:00:00.000Z,
     "title": "Sommerzeit & Co",
