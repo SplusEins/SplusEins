@@ -11,16 +11,12 @@ permissions:
   packages: write
 
 jobs:
-  build-server:
-    uses: ./.github/workflows/build-server.yml
-  build-web:
-    uses: ./.github/workflows/build-web.yml
-  build-docs:
-    uses: ./.github/workflows/build-docs.yml
+  ci:
+    uses: ./.github/workflows/ci.yml
   e2e:
     uses: ./.github/workflows/e2e.yml
   deploy:
-    needs: [build-server, build-web, build-docs, e2e]
+    needs: [ci, e2e]
     strategy:
       matrix:
         include:
