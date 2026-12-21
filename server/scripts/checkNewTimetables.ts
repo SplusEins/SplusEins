@@ -1,9 +1,9 @@
 // Usage: node scripts/checkNewTimetables.ts <previous.json> <summary.md> <timetables.json>
 // New timetables are only kept once they have an upcoming event.
 // Dropped ones are new again in the next run, so they trickle in when filled.
-// Writes the added, removed and skipped timetables as Markdown for the PR.
+// Writes the changes and suspected parse errors as Markdown for the PR.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseTimetable } from '../lib/events.ts';
+import { parseTimetable, type TimetableEvent } from '../lib/events.ts';
 import type { TimetableEntry } from '@spluseins/shared/api.ts';
 
 const readJson = (file = '') =>
@@ -11,14 +11,44 @@ const readJson = (file = '') =>
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const link = (t: TimetableEntry, text: string) =>
+  `[${text}](${t.timetablePath})`;
+
+/* one line per faculty, e.g. "- Informatik: Informatik - DS [4](…), [6](…)" */
 const list = (title: string, timetables: TimetableEntry[]) =>
   timetables.length === 0
     ? ''
     : `### ${title} (${timetables.length})\n\n` +
-      timetables
+      [...Map.groupBy(timetables, ({ faculty }) => faculty)]
+        .map(([faculty, plans]) => {
+          const courses = [...Map.groupBy(plans, ({ label }) => label)].map(
+            ([label, entries]) =>
+              `${label} ${entries.map((t) => link(t, String(t.semester))).join(', ')}`,
+          );
+          return `- **${faculty}:** ${courses.join(' · ')}`;
+        })
+        .join('\n') +
+      '\n\n';
+
+/* as code, so that nothing in it is rendered */
+const code = (text: string) =>
+  text ? `\`${text.replace(/[`|\n]/g, ' ')}\`` : '–';
+
+interface Added {
+  timetable: TimetableEntry;
+  example: TimetableEvent;
+}
+
+/* with an example event of each timetable, to spot swapped fields */
+const addedTable = (added: Added[]) =>
+  added.length === 0
+    ? ''
+    : `### Added (${added.length})\n\n` +
+      '| Faculty | Plan | Sem. | Next event | Room |\n|---|---|---|---|---|\n' +
+      added
         .map(
-          (t) =>
-            `- ${t.faculty}: [${t.label}](${t.timetablePath}), Semester ${t.semester} \`${t.id}\``,
+          ({ timetable: t, example }) =>
+            `| ${t.faculty} | ${link(t, t.label)} | ${t.semester} | ${code(example.title)} | ${code(example.location)} |`,
         )
         .join('\n') +
       '\n\n';
@@ -28,8 +58,9 @@ async function main() {
   const previous = readJson(previousFile);
   const known = new Set(previous.map(({ id }) => id));
   const kept: TimetableEntry[] = [];
-  const added: TimetableEntry[] = [];
+  const added: Added[] = [];
   const skipped: TimetableEntry[] = [];
+  const warnings: string[] = [];
 
   for (const timetable of readJson(file)) {
     if (known.has(timetable.id)) {
@@ -37,11 +68,24 @@ async function main() {
       continue;
     }
     try {
-      const { events } = await parseTimetable(timetable);
+      const { events, skippedEntries } = await parseTimetable(timetable);
+      const name = `${timetable.faculty}: ${link(timetable, timetable.label)}, Semester ${timetable.semester}`;
+      if (skippedEntries > 0) {
+        warnings.push(`${name}: unreadable entries: ${skippedEntries}`);
+      }
+      const noRoom = events.filter(({ location }) => !location).length;
+      if (noRoom > 0 && noRoom >= events.length / 2) {
+        warnings.push(
+          `${name}: ${noRoom} of ${events.length} events have no room`,
+        );
+      }
+
       const now = new Date();
-      const upcoming = events.some(({ end }) => new Date(end) > now);
-      if (upcoming) {
-        added.push(timetable);
+      const [example] = events
+        .filter(({ end }) => new Date(end) > now)
+        .sort((a, b) => a.start.localeCompare(b.start));
+      if (example) {
+        added.push({ timetable, example });
         kept.push(timetable);
       } else {
         skipped.push(timetable);
@@ -58,9 +102,15 @@ async function main() {
 
   const keptIds = new Set(kept.map(({ id }) => id));
   const removed = previous.filter(({ id }) => !keptIds.has(id));
+
   writeFileSync(
     summaryFile,
-    list('Added', added) +
+    (warnings.length === 0
+      ? ''
+      : '> [!WARNING]\n> Please check before merging:\n' +
+        warnings.map((warning) => `> - ${warning}\n`).join('') +
+        '\n') +
+      addedTable(added) +
       list('Removed', removed) +
       list('Skipped, no upcoming events yet', skipped),
   );
