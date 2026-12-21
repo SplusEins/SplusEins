@@ -49,7 +49,8 @@
       <calendar-action-bar />
     </v-toolbar>
 
-    <!-- the hours must not wrap like the text of cards does -->
+    <!-- the hours must not wrap like the text of cards does. event-color is a
+         function because Vuetify prefers event.color over a plain value -->
     <v-card :border="!mobile" :rounded="mobile ? 0 : 'lg'">
       <v-calendar
         class="text-no-wrap"
@@ -66,7 +67,7 @@
         interval-count="15"
         interval-height="50"
         event-overlap-mode="column"
-        event-color="transparent"
+        :event-color="() => 'transparent'"
         @click:event="showEvent"
       >
         <template #day-label-header="{ day, present }">
