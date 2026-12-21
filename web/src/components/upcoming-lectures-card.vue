@@ -69,7 +69,7 @@
                   class="text-wrap text-body-large font-weight-medium"
                   :class="{ 'text-decoration-line-through': event.cancelled }"
                 >
-                  {{ event.name }}
+                  {{ event.title }}
                 </v-list-item-title>
                 <div
                   v-if="event.change"
@@ -134,7 +134,7 @@ import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
 import EmptyHint from './empty-hint.vue';
-import type { AgendaEvent } from '../types';
+import type { CalendarEvent } from '../types';
 
 const MAX_EVENTS = 5;
 const MAX_DAYS = 2;
@@ -143,10 +143,10 @@ const CHIP_LABEL_LENGTH = 24;
 const plans = usePlansStore();
 const { mobile } = useDisplay();
 const loading = ref(plans.agendaEvents.length === 0);
-const selected = ref<AgendaEvent>();
+const selected = ref<CalendarEvent>();
 const selectedOpen = ref(false);
 
-function showEvent(event: AgendaEvent) {
+function showEvent(event: CalendarEvent) {
   selected.value = event;
   selectedOpen.value = true;
 }
@@ -166,15 +166,17 @@ const events = computed(() => {
     .map((event) => {
       const start = dayjs(event.start);
       const end = dayjs(event.end);
+      const cancelled = event.change === 'cancelled';
       return {
         ...event,
         agendaEvent: event,
         origin: event.origins.map((t) => timetableDisplayName(t)).join(', '),
-        key: `${event.name}|${event.start}|${event.location}`,
+        key: `${event.title}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
         end,
-        running: !event.cancelled && start.valueOf() <= now.value,
+        cancelled,
+        running: !cancelled && start.valueOf() <= now.value,
       };
     })
     .filter((event) => event.end.valueOf() > now.value)

@@ -59,8 +59,8 @@ export const useCalendarStore = defineStore('calendar', {
         dayjs(start).isSame(week, 'isoWeek'),
       );
     },
-    /** Day of the first lecture after the shown week, e.g. '2026-09-21' */
-    nextLectureDay: (state) => {
+    /** Day of the first event after the shown week, e.g. '2026-09-21' */
+    nextEventDay: (state) => {
       // ISO timestamps in UTC compare as strings
       const next = dayjs(state.week).add(1, 'week').toISOString();
       const first = (state.events ?? [])
@@ -71,8 +71,8 @@ export const useCalendarStore = defineStore('calendar', {
         );
       return first && formatDayjs(dayjs(first));
     },
-    /** Whether the plan has any lectures, undefined until it is loaded */
-    planHasLectures: (state) =>
+    /** Whether the plan has any events, undefined until it is loaded */
+    planHasEvents: (state) =>
       state.events?.some(({ change }) => change !== 'cancelled'),
     /** Whether the week of today (or the next one on weekends) is shown */
     showsCurrentWeek: (state) => state.week === defaultWeek(),
@@ -86,10 +86,7 @@ export const useCalendarStore = defineStore('calendar', {
         ...this.weekEvents.map(({ start }) => dayjs(start).isoWeekday()),
       );
     },
-    /**
-     * @return The events as timestamp-aware dayspan calendar event inputs.
-     * @see https://clickermonkey.github.io/dayspan/docs/interfaces/eventinput.html
-     */
+    /** Events of the shown week with their colors */
     getCalendarEvents(): CalendarEvent[] {
       return this.weekEvents.map((event) =>
         toCalendarEvent(event, this.currentPlan),
