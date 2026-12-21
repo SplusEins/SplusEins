@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router';
-import type { Change, Room, TimetableEntry } from '@spluseins/shared/api.ts';
+import type { Event, TimetableEntry } from '@spluseins/shared/api.ts';
 
 // API responses, shared with the server so that they cannot drift apart
 export type * from '@spluseins/shared/api.ts';
@@ -20,27 +20,12 @@ export interface Plan {
   route: RouteLocationRaw;
 }
 
-/* an event as the calendar shows it */
-export interface CalendarEvent {
-  id: string;
-  name: string;
-  /* 'YYYY-MM-DD HH:mm' */
-  start: string;
-  end: string;
-  location: string;
-  rooms: Room[];
-  lecturer: string;
-  info: string;
-  /* ids of the timetables of the plan which contain the event */
-  sources: string[];
+/* an event as the calendar and the agenda show it */
+export interface CalendarEvent extends Event {
+  /* the course color, or the plan color in the agenda */
+  color: string;
   /* the timetables of the event, if the plan has several */
   origins: TimetableEntry[];
-  courseColor: string;
-  change?: Change;
-  cancelled: boolean;
-}
-
-export interface AgendaEvent extends CalendarEvent {
-  plan: Plan;
-  color: string;
+  /* only in the agenda */
+  plan?: Plan;
 }

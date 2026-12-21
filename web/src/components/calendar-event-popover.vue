@@ -44,7 +44,7 @@
               /></a>
             </template>
           </div>
-          <div class="text-title-large text-wrap">{{ event.name }}</div>
+          <div class="text-title-large text-wrap">{{ event.title }}</div>
         </div>
         <v-btn
           :icon="mdiClose"
@@ -65,10 +65,10 @@
       <v-list>
         <v-list-item
           v-if="event.change"
-          :prepend-icon="event.cancelled ? mdiCancel : mdiUpdate"
+          :prepend-icon="cancelled ? mdiCancel : mdiUpdate"
           :title="changeLabels[event.change]"
-          :subtitle="event.cancelled ? 'Steht nicht mehr im Plan' : undefined"
-          :base-color="event.cancelled ? 'error' : 'warning'"
+          :subtitle="cancelled ? 'Steht nicht mehr im Plan' : undefined"
+          :base-color="cancelled ? 'error' : 'warning'"
         />
 
         <v-list-item
@@ -101,14 +101,17 @@
         </v-list-item>
 
         <v-list-item
-          v-if="event.lecturer"
+          v-if="event.organiserName"
           :prepend-icon="mdiAccountOutline"
-          :title="event.lecturer"
+          :title="event.organiserName"
         />
 
-        <v-list-item v-if="event.info" :prepend-icon="mdiInformationOutline">
+        <v-list-item
+          v-if="event.description"
+          :prepend-icon="mdiInformationOutline"
+        >
           <!-- eslint-disable-next-line vue/no-v-html -- the API sanitizes the description -->
-          <div v-html="event.info" />
+          <div v-html="event.description" />
         </v-list-item>
       </v-list>
 
@@ -203,11 +206,10 @@ import {
 import { timetablesOf } from '../lib/timetables';
 import { useNow } from '../lib/now';
 import { changeLabels } from '../lib/events';
-import type { AgendaEvent, CalendarEvent, CustomTimetable } from '../types';
+import type { CalendarEvent, CustomTimetable } from '../types';
 
 const props = defineProps<{
-  /* see getCalendarEvents in stores/plans.ts, plan is only set in the agenda */
-  event?: CalendarEvent & Partial<AgendaEvent>;
+  event?: CalendarEvent;
 }>();
 const open = defineModel<boolean>();
 
@@ -220,6 +222,7 @@ const now = useNow();
 
 const start = computed(() => dayjs(props.event?.start));
 const end = computed(() => dayjs(props.event?.end));
+const cancelled = computed(() => props.event?.change === 'cancelled');
 const running = computed(
   () => start.value.valueOf() <= now.value && now.value < end.value.valueOf(),
 );
