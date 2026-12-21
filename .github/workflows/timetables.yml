@@ -54,19 +54,20 @@ jobs:
           {
             if grep -q '^ERROR' sked-parser-full.log; then
               echo '> [!CAUTION]'
-              echo "> Ostfalia did not answer for some pages, see the errors below and the [logs]($LOGS)."
+              echo '> Ostfalia did not answer for some pages:'
+              grep '^ERROR' sked-parser-full.log | sed 's/^ERROR: /> - /'
               echo
             fi
-            echo 'Timetables updated via [sked-parser](https://github.com/SplusEins/SplusEins/tree/master/sked_parser), see the [docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane).'
-            echo
             cat "$RUNNER_TEMP/summary.md"
-            echo '### Errors and warnings'
+            echo "<details><summary>Warnings of sked-parser ($(grep -c '^WARN' sked-parser-full.log))</summary>"
             echo
             echo '```'
-            grep -E '^(ERROR|WARN)' sked-parser-full.log || true
+            grep '^WARN' sked-parser-full.log || true
             echo '```'
             echo
-            echo "[Full logs]($LOGS)"
+            echo '</details>'
+            echo
+            echo "[Full logs]($LOGS) · [Docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane)"
           } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Create Pull Request
