@@ -28,7 +28,6 @@ Beim Bauen (`pnpm build`), da diese Werte fest in die App eingebaut werden:
 - `CACHE_PATH`: Pfad welcher angibt wo gecachte Daten gespeichert werden sollen (Default: `/tmp/spluseins-cache`)
 - `CACHE_DISABLE`: Wenn gesetzt (z.B. `true`), wird nichts zwischengespeichert (Default: Cache aktiv)
 - `API_PREFIX`: Optionales Präfix des Servers z.B. `/api`
-- `ICS_PRELOAD_WEEKS`: Anzahl der Wochen, welche bei ICS-Kalenderabfragen zurückgeliefert werden (Default: `4`)
 - `NEWS_CACHE_SECONDS`: Cache-Dauer in Sekunden für News-Abfragen (Default: `10800`)
 - `MENSA_CACHE_SECONDS`: Cache-Dauer in Sekunden für Mensa-Abfragen (Default: `7200`)
 - `SPLUS_CACHE_SECONDS`: Cache-Dauer in Sekunden für Stundenplan-Abfragen (Default: `10800`)

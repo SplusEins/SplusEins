@@ -8,7 +8,7 @@ import type {
   CalendarEvent,
   Change,
   Event,
-  Timetable,
+  PlanEvents,
 } from '../types';
 
 export const changeLabels: Record<Change, string> = {
@@ -98,43 +98,17 @@ export function defaultWeek() {
   }
 }
 
-/* the first of the days, e.g. '2026-09-21', which is not before `from` */
-export const firstDayFrom = (days: string[], from: Dayjs) =>
-  days.filter((day) => !dayjs(day).isBefore(from, 'day')).sort()[0];
-
 /**
- * @returns the events of the given timetable and weeks, the day of the first
- *   lecture of each week of the semester with lectures, e.g. ['2026-09-21'],
- *   and the number of entries the server could not read
+ * @returns all events of the semester of the given timetable and the number
+ *   of entries the server could not read
  */
 export async function loadEvents(
   timetable: AnyTimetable,
-  weeks: number | string,
   signal?: AbortSignal,
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
-  let data;
-  if (isCustomTimetable(timetable)) {
-    const ids = timetable.id.join(',');
-    const whitelist = timetable.whitelist.join(',');
-    data = await apiGet<Timetable>(
-      `/api/splus/${ids}/${weeks}/${whitelist}/${encodeURIComponent(timetable.label)}`,
-      signal,
-    );
-  } else {
-    data = await apiGet<Timetable>(
-      `/api/splus/${timetable.id}/${weeks}`,
-      signal,
-    );
-  }
-
-  return {
-    events: data?.events ?? [],
-    weeksWithLectures: data?.weeksWithLectures ?? [],
-    // responses cached by the service worker before the field existed lack it
-    skippedEntries: data?.skippedEntries ?? 0,
-  };
+): Promise<PlanEvents> {
+  const path = isCustomTimetable(timetable)
+    ? `${timetable.id.join(',')}/${timetable.whitelist.join(',')}`
+    : timetable.id;
+  const data = await apiGet<PlanEvents>(`/api/splus/${path}`, signal);
+  return data ?? { events: [], skippedEntries: 0 };
 }

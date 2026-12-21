@@ -38,5 +38,4 @@ export const config = {
   mensaCacheSeconds: number('MENSA_CACHE_SECONDS', 7200),
   newsCacheSeconds: number('NEWS_CACHE_SECONDS', 10800),
   busCacheSeconds: number('BUS_CACHE_SECONDS', 60),
-  icsPreloadWeeks: number('ICS_PRELOAD_WEEKS', 4),
 };

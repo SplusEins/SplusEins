@@ -65,22 +65,10 @@ export interface EventMetadata {
   description: string;
 }
 
-export interface TimetableMetadata {
-  id: string | string[];
-  faculty: string | string[];
-  degree: string | string[];
-  specialisation: string | string[];
-  semester: number | number[];
-}
-
-export interface Timetable {
-  name?: string;
+export interface PlanEvents {
   events: Event[];
-  /* day of the first lecture of each week of the semester with lectures, e.g. '2026-09-21' */
-  weeksWithLectures: string[];
   /* number of entries of the timetables that could not be read */
   skippedEntries: number;
-  meta: TimetableMetadata;
 }
 
 export interface Room {

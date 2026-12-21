@@ -28,6 +28,3 @@ if (!first || !second) {
   throw new Error('the tests need two graphical timetables');
 }
 export const graphicalTimetables = [first, second] as const;
-
-/* calendar week of the lectures in tests/fixtures/graphical.html */
-export const FIXTURE_WEEK = 46;

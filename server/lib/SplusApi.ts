@@ -3,7 +3,12 @@ import iconv from 'iconv-lite';
 import dayjs from './dayjs.ts';
 import { cached } from './cache.ts';
 import { markChanges } from './changes.ts';
-import type { Event, Lecture, Slot } from '@spluseins/shared/api.ts';
+import type {
+  Event,
+  Lecture,
+  PlanEvents,
+  Slot,
+} from '@spluseins/shared/api.ts';
 import type { TimetableRequest } from '../model/SplusEinsModel.ts';
 import { createEvent } from '../model/SplusEinsModel.ts';
 import {
@@ -217,39 +222,18 @@ export function eventKey(event: Event): string {
   );
 }
 
-/* e.g. ['2026-09-21', '2026-09-29'] for lectures from Monday and from Tuesday a week later */
-function firstLectureDays(events: Event[]): string[] {
-  const days = [
-    ...new Set(
-      events.map(({ start }) =>
-        dayjs(start).tz('Europe/Berlin').format('YYYY-MM-DD'),
-      ),
-    ),
-  ].sort();
-  return days.filter(
-    (day, i) => i === 0 || !dayjs(day).isSame(days[i - 1], 'isoWeek'),
-  );
-}
-
 /**
  * @param timetables the timetables to merge
- * @param weeks ISO weeks to return events of
  * @param titleIds return only events with these ids, or all if empty
- * @returns the events, each only once even if it is in several timetables,
- *   and the day of the first lecture of each week of the semester with lectures
+ * @returns the events of the semester, each only once even if it is in
+ *   several timetables
  */
 export async function getEvents(
   timetables: TimetableRequest[],
-  weeks: number[],
   titleIds: string[] = [],
-): Promise<{
-  events: Event[];
-  weeksWithLectures: string[];
-  skippedEntries: number;
-}> {
-  const weekSet = new Set(weeks);
+): Promise<PlanEvents> {
   let skippedEntries = 0;
-  const lectures = (
+  const events = (
     await Promise.all(
       timetables.map(async (timetable) => {
         const { events: parsed, skippedEntries: skipped } =
@@ -271,9 +255,6 @@ export async function getEvents(
       }),
     )
   ).flat();
-  const events = lectures.filter((event) =>
-    weekSet.has(dayjs(event.start).isoWeek()),
-  );
   console.log(
     `Serving ${events.length} lectures for ${timetables.map(({ id }) => id).join(',')}`,
   );
@@ -292,9 +273,6 @@ export async function getEvents(
   });
   return {
     events: [...eventsByKey.values()],
-    weeksWithLectures: firstLectureDays(
-      lectures.filter((e) => e.change !== 'cancelled'),
-    ),
     skippedEntries,
   };
 }
