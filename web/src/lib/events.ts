@@ -52,22 +52,12 @@ export function toCalendarEvent(
   timetable: AnyTimetable | undefined,
 ): CalendarEvent {
   return {
-    id: event.id,
-    name: event.title,
-    start: dayjs(event.start).format('YYYY-MM-DD HH:mm'),
-    end: dayjs(event.end).format('YYYY-MM-DD HH:mm'),
-    location: event.location,
-    rooms: event.rooms,
-    lecturer: event.organiserName,
-    info: event.description,
-    sources: event.sources ?? [],
+    ...event,
+    color: courseColor(event, timetable),
     origins:
       isCustomTimetable(timetable) && timetable.id.length > 1
         ? timetablesOf(event.sources)
         : [],
-    courseColor: courseColor(event, timetable),
-    change: event.change,
-    cancelled: event.change === 'cancelled',
   };
 }
 

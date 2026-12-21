@@ -90,7 +90,7 @@ describe('calendar store', () => {
 
   it('shows the events of the week and finds the next lecture', () => {
     calendar.week = '2026-11-09';
-    expect(calendar.planHasLectures).toBeUndefined();
+    expect(calendar.planHasEvents).toBeUndefined();
     calendar.events = [
       event({ title: 'now', start: '2026-11-10T10:00' }),
       event({
@@ -101,8 +101,8 @@ describe('calendar store', () => {
       event({ title: 'later', start: '2026-11-24T10:00' }),
     ];
     expect(calendar.weekEvents.map(({ title }) => title)).toEqual(['now']);
-    expect(calendar.nextLectureDay).toBe('2026-11-24');
-    expect(calendar.planHasLectures).toBe(true);
+    expect(calendar.nextEventDay).toBe('2026-11-24');
+    expect(calendar.planHasEvents).toBe(true);
   });
 
   describe('load', () => {

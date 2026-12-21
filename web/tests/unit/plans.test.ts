@@ -100,7 +100,7 @@ describe('plans store', () => {
       respond(Response.json({ events: [{ title: 'old', meta: {} }] }), 0);
       await first;
 
-      expect(plans.agendaEvents.map(({ name }) => name)).toEqual(['new']);
+      expect(plans.agendaEvents.map(({ title }) => title)).toEqual(['new']);
       expect(plans.agendaFailed).toBe(false);
     });
 
@@ -116,7 +116,7 @@ describe('plans store', () => {
 
       await plans.loadAgendaEvents();
 
-      expect(plans.agendaEvents.map(({ name }) => name)).toEqual(['ok']);
+      expect(plans.agendaEvents.map(({ title }) => title)).toEqual(['ok']);
       expect(plans.agendaFailed).toBe(true);
     });
   });

@@ -54,7 +54,10 @@
       <v-calendar
         class="text-no-wrap"
         type="custom-daily"
-        :events="events"
+        :events="calendarEvents"
+        event-start="from"
+        event-end="to"
+        event-name="title"
         :start="week"
         :end="calendarEndDate"
         :interval-width="$vuetify.display.mobile ? 25 : 50"
@@ -78,33 +81,37 @@
             <div
               :key="week"
               class="custom-event"
-              :class="{ cancelled: event.cancelled }"
-              :style="{ '--course': event.courseColor }"
+              :class="{ cancelled: event.change === 'cancelled' }"
+              :style="{ '--course': event.color }"
             >
               <v-avatar
                 v-if="event.change"
-                :color="event.cancelled ? 'error' : 'accent'"
+                :color="event.change === 'cancelled' ? 'error' : 'accent'"
                 :aria-label="changeLabels[event.change as Change]"
                 size="20"
                 class="change-badge"
               >
                 <v-icon
-                  :icon="event.cancelled ? mdiCancel : mdiUpdate"
+                  :icon="event.change === 'cancelled' ? mdiCancel : mdiUpdate"
                   size="14"
                 />
               </v-avatar>
               <div
                 class="font-weight-bold"
-                :class="{ 'text-decoration-line-through': event.cancelled }"
+                :class="{
+                  'text-decoration-line-through': event.change === 'cancelled',
+                }"
               >
-                {{ event.name }}
+                {{ event.title }}
               </div>
               <div
                 v-if="!$vuetify.display.mobile"
                 class="pt-1 tabular-nums"
-                :class="{ 'text-decoration-line-through': event.cancelled }"
+                :class="{
+                  'text-decoration-line-through': event.change === 'cancelled',
+                }"
               >
-                {{ event.start.slice(-5) }} - {{ event.end.slice(-5) }}
+                {{ event.from.slice(-5) }} - {{ event.to.slice(-5) }}
               </div>
             </div>
           </transition>
@@ -113,9 +120,7 @@
     </v-card>
 
     <v-overlay
-      :model-value="
-        events.length === 0 && calendar.planHasLectures !== undefined
-      "
+      :model-value="events.length === 0 && calendar.planHasEvents !== undefined"
       contained
       persistent
       no-click-animation
@@ -133,14 +138,14 @@
         :flat="false"
         :border="false"
       >
-        <template v-if="nextLecture">
+        <template v-if="nextEventDay">
           <div class="text-title-medium font-weight-bold">
             Keine Vorlesungen für diese Woche gefunden
           </div>
           <div class="text-body-medium text-medium-emphasis mt-2">
             Die nächste ist am
             <span class="text-primary font-weight-bold">
-              {{ nextLecture.format('dddd, DD.MM.') }}
+              {{ nextEventDay.format('dddd, DD.MM.') }}
             </span>
           </div>
         </template>
@@ -158,13 +163,13 @@
           >.
         </div>
         <v-btn
-          v-if="nextLecture"
+          v-if="nextEventDay"
           class="mt-4"
           color="primary"
           variant="flat"
           :append-icon="mdiArrowRight"
           text="Zur nächsten Vorlesung"
-          @click="week = formatDayjs(nextLecture.startOf('isoWeek'))"
+          @click="week = formatDayjs(nextEventDay.startOf('isoWeek'))"
         />
       </v-card>
     </v-overlay>
@@ -227,13 +232,23 @@ watch(week, (now, before) => {
     now > before ? 'slide-x-reverse-transition' : 'slide-x-transition';
 });
 
+// Vuetify needs local times like '2026-11-20 08:15'
+const localTime = (date: string) => dayjs(date).format('YYYY-MM-DD HH:mm');
+const calendarEvents = computed(() =>
+  events.value.map((event) => ({
+    ...event,
+    from: localTime(event.start),
+    to: localTime(event.end),
+  })),
+);
+
 const calendarEndDate = computed(() =>
   dayjs(week.value)
     .add(calendar.lastWeekday - 1, 'days')
     .format('YYYY-MM-DD'),
 );
-const nextLecture = computed(
-  () => calendar.nextLectureDay && dayjs(calendar.nextLectureDay),
+const nextEventDay = computed(
+  () => calendar.nextEventDay && dayjs(calendar.nextEventDay),
 );
 const monthSummary = computed(() => {
   const startDate = dayjs(week.value);
@@ -280,7 +295,7 @@ const selectedOpen = ref(false);
 
 // Vuetify passes the event as an untyped object
 function showEvent(_: Event, { event }: { event: object }) {
-  selectedEvent.value = events.value.find((e) => e === event);
+  selectedEvent.value = calendarEvents.value.find((e) => e === event);
   selectedOpen.value = true;
 }
 </script>

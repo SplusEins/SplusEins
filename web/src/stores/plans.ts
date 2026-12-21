@@ -15,7 +15,7 @@ import {
   semesterOf,
 } from '../lib/timetables';
 import type {
-  AgendaEvent,
+  CalendarEvent,
   AnyTimetable,
   CustomTimetable,
   TimetableEntry,
@@ -49,7 +49,7 @@ export const usePlansStore = defineStore('plans', {
     /**
      * Events of all favorite and custom timetables for this and next week
      */
-    agendaEvents: [] as AgendaEvent[],
+    agendaEvents: [] as CalendarEvent[],
     /* whether a plan of the agenda could not be loaded */
     agendaFailed: false,
   }),
