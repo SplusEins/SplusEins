@@ -28,11 +28,11 @@ jobs:
           cp shared/timetables.json "$RUNNER_TEMP/previous.json"
           uv run -q --project sked_parser --frozen --no-dev sked-parser -o shared/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version-file: "server/.nvmrc"
-          cache: npm
-          cache-dependency-path: "server/package-lock.json"
+          node-version-file: ".nvmrc"
+          cache: pnpm
 
       - name: Skip new timetables without events
         shell: bash
@@ -43,7 +43,7 @@ jobs:
           CACHE_DISABLE: "1"
         run: |
           set -o pipefail
-          npm ci
+          pnpm install --frozen-lockfile --filter ./server
           node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" ../shared/timetables.json 2>&1 | tee -a ../sked-parser-full.log
 
       - name: Write PR description

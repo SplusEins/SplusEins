@@ -1,4 +1,4 @@
-import LOCATION_OF_FACULTY from '../../../shared/locationOfFaculty.json';
+import LOCATION_OF_FACULTY from '@spluseins/shared/locationOfFaculty.json';
 
 export const LOCATIONS = [
   { key: 'wf', short: 'WF', name: 'Wolfenbüttel' },

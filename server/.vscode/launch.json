@@ -5,7 +5,7 @@
       "name": "Launch API",
       "request": "launch",
       "type": "node",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "pnpm",
       "runtimeArgs": ["run", "dev"],
       "internalConsoleOptions": "openOnSessionStart",
       "env": {

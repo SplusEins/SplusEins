@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { locationOfFaculty } from '../../src/lib/locations';
 // ?raw reads the real list, the import is aliased to a fixture in tests
-import timetablesJson from '../../../shared/timetables.json?raw';
+import timetablesJson from '@spluseins/shared/timetables.json?raw';
 
 describe('locations', () => {
   it('knows the location of every faculty with timetables', () => {

@@ -1,7 +1,7 @@
 import express from 'express';
 import { BROWSER_CACHE } from '../lib/browserCache.ts';
 
-import type { TimetableMetadata, Timetable } from '../model/api.ts';
+import type { TimetableMetadata, Timetable } from '@spluseins/shared/api.ts';
 import { getEvents, getUniqueEvents } from '../lib/SplusApi.ts';
 import { findTimetables, splitList } from '../lib/timetables.ts';
 

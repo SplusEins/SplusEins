@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import TIMETABLES from '../../shared/timetables.json';
+import TIMETABLES from '@spluseins/shared/timetables.json';
 
 function required<T>(value: T | undefined): T {
   if (!value) throw new Error('the test timetables are missing one');

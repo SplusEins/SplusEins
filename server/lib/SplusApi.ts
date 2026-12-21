@@ -3,7 +3,7 @@ import iconv from 'iconv-lite';
 import dayjs from './dayjs.ts';
 import { cached } from './cache.ts';
 import { markChanges } from './changes.ts';
-import type { Event, Lecture, Slot } from '../model/api.ts';
+import type { Event, Lecture, Slot } from '@spluseins/shared/api.ts';
 import type { TimetableRequest } from '../model/SplusEinsModel.ts';
 import { createEvent } from '../model/SplusEinsModel.ts';
 import {

@@ -5,7 +5,7 @@ import { createHash } from 'crypto';
 
 import { config } from '../config.ts';
 import { upcomingIsoWeeks } from '../lib/dayjs.ts';
-import type { Event } from '../model/api.ts';
+import type { Event } from '@spluseins/shared/api.ts';
 import { eventKey, getEvents } from '../lib/SplusApi.ts';
 import { stripHtml } from '../lib/sanitize.ts';
 import { roomsToText } from '../lib/Room/RoomLocationApi.ts';

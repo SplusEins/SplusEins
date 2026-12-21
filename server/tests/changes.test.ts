@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { markChanges } from '../lib/changes.ts';
-import type { Event } from '../model/api.ts';
+import type { Event } from '@spluseins/shared/api.ts';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 const DAY = 86400_000;

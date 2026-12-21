@@ -3,7 +3,7 @@ import { BROWSER_CACHE } from '../lib/browserCache.ts';
 import RSS from 'rss';
 import { getNews } from '../lib/NewsApi.ts';
 import { shortHash } from '../lib/shortHash.ts';
-import type { NewsElement } from '../model/api.ts';
+import type { NewsElement } from '@spluseins/shared/api.ts';
 
 const router = express.Router();
 

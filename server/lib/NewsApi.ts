@@ -3,7 +3,7 @@ import * as cheerio from 'cheerio';
 import { config } from '../config.ts';
 import dayjs from './dayjs.ts';
 import { cached } from './cache.ts';
-import type { NewsElement } from '../model/api.ts';
+import type { NewsElement } from '@spluseins/shared/api.ts';
 import { isRecord } from './isRecord.ts';
 
 const CACHE_SECONDS = config.newsCacheSeconds;

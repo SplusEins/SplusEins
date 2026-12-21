@@ -1,5 +1,5 @@
 import dayjs from './dayjs.ts';
-import type { Change, Event } from '../model/api.ts';
+import type { Change, Event } from '@spluseins/shared/api.ts';
 
 const AHEAD_DAYS = 14;
 const DAY = 86400_000;
