@@ -15,7 +15,8 @@
     "skipLibCheck": true,
     "types": ["vite/client", "vite-plugin-pwa/client"],
     "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true
   },
   "include": ["src/**/*", "tests/**/*"],
   "vueCompilerOptions": {

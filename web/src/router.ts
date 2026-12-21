@@ -48,6 +48,8 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition;
     if (to.path !== from.path) return { top: 0 };
+    // keep the position within a page
+    return false;
   },
 });
 
