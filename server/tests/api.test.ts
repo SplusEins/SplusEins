@@ -22,10 +22,9 @@ afterEach(() => {
 
 describe('splus', () => {
   const titleIdOf = async (title: string) => {
-    const response = await request(app).get(
-      `/api/splus/${timetable.id}/lectures`,
-    );
-    return response.body.find((event: Event) => event.title === title).id;
+    const response = await request(app).get(`/api/splus/${timetable.id}`);
+    return response.body.events.find((event: Event) => event.title === title)
+      .id;
   };
 
   beforeEach(() => {
@@ -50,18 +49,7 @@ describe('splus', () => {
       .expect(304);
   });
 
-  it('should return the lectures of a timetable', async () => {
-    const response = await request(app)
-      .get(`/api/splus/${timetable.id}/lectures`)
-      .expect(200);
-    expect(response.body.map(({ title }: Event) => title)).toContain(
-      'Mathematik 1',
-    );
-    // the fixture has only one week, so no course takes place weekly
-    expect(response.body[0].slots).toEqual([]);
-  });
-
-  it('should return a personal timetable with selected lectures', async () => {
+  it('should return a personal timetable with selected courses', async () => {
     const titleId = await titleIdOf('Mathematik 1');
     const response = await request(app)
       .get(`/api/splus/${timetable.id},${otherTimetable.id}/${titleId}`)
@@ -123,7 +111,7 @@ describe('splus', () => {
       expect(response.headers['cache-control']).toBe('public, max-age=300');
     });
 
-    it('should return a calendar of selected lectures', async () => {
+    it('should return a calendar of selected courses', async () => {
       const titleId = await titleIdOf('Mathematik 1');
       const response = await request(app)
         .get(`/api/ics/v1/${timetable.id},${otherTimetable.id}/${titleId}`)

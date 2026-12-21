@@ -96,13 +96,6 @@ describe('events', () => {
     ]);
   });
 
-  it('should return one event per course', async () => {
-    const events = await lib.getUniqueEvents(timetable('a'));
-    const ids = events.map(({ id }) => id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(events.filter(({ title }) => title === 'X')).toHaveLength(1);
-  });
-
   describe('with cache', () => {
     let cachePath: string;
 

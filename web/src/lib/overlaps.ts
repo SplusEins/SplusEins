@@ -1,4 +1,4 @@
-import type { Lecture, Slot } from '../types';
+import type { Course, Slot } from './courses';
 
 // times like '08:00' compare correctly as text
 const sameTime = (x: Slot, y: Slot) =>
@@ -19,24 +19,24 @@ export function overlaps(
 }
 
 /**
- * @param lectures all lectures (events of the API)
+ * @param courses all courses
  * @param selectedIds ids of the courses the user selected
  * @returns for each selected course which takes place at the same time as
  * another selected course, the title of that other course: { id: title }
  */
 export function overlappingCourses(
-  lectures: Lecture[],
+  courses: Course[],
   selectedIds: string[],
 ): Map<string, string> {
   const selected = new Set(selectedIds);
-  const chosen = lectures.filter((lecture) => selected.has(lecture.id));
+  const chosen = courses.filter((course) => selected.has(course.id));
   const result = new Map<string, string>();
-  chosen.forEach((lecture) => {
+  chosen.forEach((course) => {
     // a course in two timetables is not compared with itself
     const other = chosen.find(
-      (other) => other.id !== lecture.id && overlaps(lecture, other),
+      (other) => other.id !== course.id && overlaps(course, other),
     );
-    if (other && !result.has(lecture.id)) result.set(lecture.id, other.title);
+    if (other && !result.has(course.id)) result.set(course.id, other.title);
   });
   return result;
 }

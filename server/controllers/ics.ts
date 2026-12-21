@@ -23,9 +23,9 @@ function eventToICSEvent(event: Event) {
     status:
       event.change === 'cancelled' ? ICalEventStatus.CANCELLED : undefined,
     description:
-      event.meta.organiserName +
-      (event.meta.description !== '' ? ' - ' : '') +
-      stripHtml(event.meta.description),
+      event.organiserName +
+      (event.description !== '' ? ' - ' : '') +
+      stripHtml(event.description),
     location: roomsToText(event.rooms),
   };
 }
@@ -36,10 +36,10 @@ function eventToICSEvent(event: Event) {
  *
  * @param version Reserved for later use, should be 'v1'
  * @param timetables Comma-separated list of timetable IDs
- * @param lectures Comma-separated list of lecture title IDs
+ * @param courses Comma-separated list of course IDs
  * @return An ICS calendar
  */
-router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
+router.get('/:version/:timetables{/:courses}', async (req, res, next) => {
   const timetables = findTimetables(req.params.timetables);
 
   if (timetables.length === 0) {
@@ -51,7 +51,7 @@ router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
   try {
     const { events } = await getEvents(
       timetables,
-      splitList(req.params.lectures),
+      splitList(req.params.courses),
     );
     const cal = ical({ events: events.map(eventToICSEvent) });
 

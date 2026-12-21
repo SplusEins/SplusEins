@@ -71,12 +71,6 @@ export interface TimetableEntry {
   degree: string;
 }
 
-export interface EventMetadata {
-  organiserShortname: string;
-  organiserName: string;
-  description: string;
-}
-
 export interface PlanEvents {
   events: Event[];
   /* number of entries of the timetables that could not be read */
@@ -96,12 +90,13 @@ export interface Event {
   /* ISO dates, e.g. '2026-11-20T07:15:00.000Z' */
   start: string;
   end: string;
-  duration: number;
   /* the rooms as in the timetable, e.g. 'A209, B107' */
   location: string;
   rooms: Room[];
-  meta: EventMetadata;
-  colorIndex?: number;
+  organiserName: string;
+  organiserShortname: string;
+  description: string;
+  colorIndex: number;
   /* ids of the requested timetables which contain the event */
   sources?: string[];
   /* set until the event starts if it changed in the last version of the plan */
@@ -109,18 +104,6 @@ export interface Event {
 }
 
 export type Change = 'new' | 'time' | 'room' | 'cancelled';
-
-/* a weekly time: ISO weekday (1 is monday) and times like '08:00' */
-export interface Slot {
-  day: number;
-  start: string;
-  end: string;
-}
-
-/* the first event of a course, with the weekly times of all its events */
-export interface Lecture extends Event {
-  slots: Slot[];
-}
 
 export interface BusDeparture {
   /* ISO date, including the delay */

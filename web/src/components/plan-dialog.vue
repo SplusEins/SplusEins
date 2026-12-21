@@ -37,7 +37,7 @@
             v-model="selectedCourses"
             v-model:opened="openedTimetables"
             :timetables="selectedTimetables"
-            :lectures="lectures"
+            :courses="courses"
             @remove="removeTimetable"
           />
           <div class="px-4 pb-4">
@@ -97,11 +97,14 @@ import { useRouter } from 'vue-router';
 import { mdiArrowLeft, mdiClose, mdiPlus } from '@mdi/js';
 import { courseCount, customTimetableToRoute, uniq } from '../lib/util';
 import { usePlansStore } from '../stores/plans';
-import { TIMETABLES_BY_ID, loadUniqueLectures } from '../lib/timetables';
+import { TIMETABLES_BY_ID } from '../lib/timetables';
+import { loadEvents } from '../lib/events';
+import { coursesOf } from '../lib/courses';
+import type { Course } from '../lib/courses';
 import { useAppStore } from '../stores/app';
 import { TIMETABLE_PICKER } from '../lib/timetablePicker';
 import TimetableSearch from './timetable-search.vue';
-import type { CustomTimetable, Lecture, TimetableEntry } from '../types';
+import type { CustomTimetable, TimetableEntry } from '../types';
 
 // loaded when the dialog is opened for the first time
 // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- ESLint has no types for .vue imports
@@ -129,19 +132,19 @@ const selectedCourses = ref<string[]>([]);
 const query = ref('');
 const addingPlan = ref(false);
 const openedTimetables = ref<string[]>([]);
-/* lectures (events) of the selected timetables: { timetable id: [lecture] } */
-const lectures = ref<Partial<Record<string, Lecture[]>>>({});
+/* courses of the selected timetables: { timetable id: [course] } */
+const courses = ref<Partial<Record<string, Course[]>>>({});
 const valid = ref(false);
 
 const isNew = computed(() => !props.customSchedule?.label);
 const saveable = computed(
   () => valid.value && selectedCourses.value.length > 0,
 );
-const allLectures = computed(() =>
-  Object.values(lectures.value).flatMap((list) => list ?? []),
+const allCourses = computed(() =>
+  Object.values(courses.value).flatMap((list) => list ?? []),
 );
 const loading = computed(() =>
-  selectedTimetables.value.some(({ id }) => !lectures.value[id]),
+  selectedTimetables.value.some(({ id }) => !courses.value[id]),
 );
 const adding = computed(
   () => addingPlan.value || selectedTimetables.value.length === 0,
@@ -176,17 +179,15 @@ function defaultName() {
 /* adds the timetable and loads its courses */
 async function addTimetable(timetable: TimetableEntry) {
   selectedTimetables.value.push(timetable);
-  let loaded: Lecture[] = [];
+  let loaded: Course[] = [];
   try {
-    loaded = await loadUniqueLectures(timetable);
+    loaded = coursesOf((await loadEvents(timetable)).events);
   } catch (error) {
     useAppStore().reportLoadError('Stundenplan', error);
   }
   // the timetable may have been removed in the meantime
   if (selectedTimetables.value.includes(timetable)) {
-    lectures.value[timetable.id] = loaded.sort((a, b) =>
-      a.title.localeCompare(b.title),
-    );
+    courses.value[timetable.id] = loaded;
   }
 }
 
@@ -198,7 +199,7 @@ async function pickTimetable(timetable: TimetableEntry) {
 
   openedTimetables.value = [timetable.id];
   await addTimetable(timetable);
-  const ids = (lectures.value[timetable.id] ?? []).map(({ id }) => id);
+  const ids = (courses.value[timetable.id] ?? []).map(({ id }) => id);
   selectedCourses.value = uniq([...selectedCourses.value, ...ids]);
 }
 provide(TIMETABLE_PICKER, { selectedIds, add: pickTimetable });
@@ -207,10 +208,10 @@ function removeTimetable(timetable: TimetableEntry) {
   selectedTimetables.value = selectedTimetables.value.filter(
     (selected) => selected !== timetable,
   );
-  delete lectures.value[timetable.id];
+  delete courses.value[timetable.id];
   // courses which are also in another timetable stay selected
   selectedCourses.value = selectedCourses.value.filter((id) =>
-    allLectures.value.some((lecture) => lecture.id === id),
+    allCourses.value.some((course) => course.id === id),
   );
 }
 
@@ -249,7 +250,7 @@ async function load(customSchedule: CustomTimetable) {
       .map(addTimetable),
   );
 
-  const loadedIds = allLectures.value.map(({ id }) => id);
+  const loadedIds = allCourses.value.map(({ id }) => id);
   if (isNew.value) {
     // started from a plan: all of its courses, shown
     selectedCourses.value = uniq(loadedIds);
@@ -269,7 +270,7 @@ function reset() {
   selectedName.value = '';
   selectedTimetables.value = [];
   selectedCourses.value = [];
-  lectures.value = {};
+  courses.value = {};
   query.value = '';
   addingPlan.value = false;
   openedTimetables.value = [];

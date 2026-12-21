@@ -27,15 +27,15 @@ Bei der API handelt es sich um eine REST-Schnittstelle welche mit dem JSON-Forma
 
 Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/splus.ts` definiert.
 
-### GET `/splus/:timetables{/:lectures}`
+### GET `/splus/:timetables{/:courses}`
 
 **Parameter:**
 
 - timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
-- lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
+- courses (optional): Eine oder mehrere durch Komma getrennte Kurs-IDs (`id` der Events)
 
 **Rückgabe:**
-Liefert `events`, alle Events (Veranstaltungen) des Semesters in diesen Plänen oder falls übergeben, nur die angeforderten Veranstaltungen (lectures).
+Liefert `events`, alle Events (Veranstaltungen) des Semesters in diesen Plänen oder falls übergeben, nur die angeforderten Veranstaltungen.
 Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; `sources` nennt die Pläne, in denen sie steht.
 
 `skippedEntries` zählt die Einträge der Pläne, die nicht gelesen werden konnten.
@@ -45,34 +45,20 @@ Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/cha
 **Beispiel:**
 `/splus/informatik-wpf,informatik-1/D123A,GA31R`
 
-### GET `/splus/:timetable/lectures`
-
-**Parameter:**
-
-- timetable: Stundenplan-ID wie in `shared/timetables.json`
-
-**Rückgabe:**
-Liefert ein `Event`-Array (siehe `shared/api.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
-
-Jede Vorlesung enthält zusätzlich `slots`, die Zeiten, zu denen sie in mindestens zwei Wochen stattfindet, z. B. `{ "day": 1, "start": "08:00", "end": "09:30" }` für montags (Wochentag nach ISO, Uhrzeit in deutscher Zeit). Blockveranstaltungen haben keine. Das Frontend erkennt daran Überschneidungen.
-
-**Beispiel:**
-`/splus/informatik-wpf/lectures`
-
 ## ICS
 
 Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.org/wiki/ICalendar) Format für Kalender-Apps wie Outlook befindet sich in der Datei `controller/ics.ts`.
 
-### GET `/ics/:version/:timetables/:lectures`
+### GET `/ics/:version/:timetables{/:courses}`
 
 **Parameter:**
 
 - version: Versionierung der API, aktuell noch nicht benötigt (zum Beispiel `v1`) verwenden
 - timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
-- lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
+- courses (optional): Eine oder mehrere durch Komma getrennte Kurs-IDs (`id` der Events)
 
 **Rückgabe:**
-Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
+Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen enthält.
 Gestrichene Termine haben den Status `CANCELLED` und „Entfällt: “ vor dem Titel.
 
 **Beispiel:**
