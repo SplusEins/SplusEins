@@ -9,7 +9,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html']] : 'html',
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: 'http://localhost:3000',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
     trace: 'retain-on-failure',
@@ -28,9 +28,9 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'npm start',
+      command: 'npm run preview',
       cwd: '../web',
-      url: 'http://127.0.0.1:3000',
+      url: 'http://localhost:3000',
       env: { API_URL: 'http://127.0.0.1:3001' },
       reuseExistingServer: !process.env.CI,
     },

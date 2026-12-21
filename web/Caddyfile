@@ -1,0 +1,43 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:5000} {
+	# files in assets/ have a hash in their name, the rest must be checked for updates
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header /docs/assets/* Cache-Control "public, max-age=31536000, immutable"
+	header ?Cache-Control no-cache
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy {$API_URL}
+	}
+
+	redir /docs /docs/
+	handle_path /docs/* {
+		root * /srv/docs
+		file_server
+	}
+
+	handle /assets/* {
+		root * /srv/web
+		file_server
+	}
+
+	# other paths are pages of the single page app
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle_errors {
+		header Cache-Control no-cache
+		handle_path /docs/* {
+			root * /srv/docs
+			rewrite * /404.html
+			file_server
+		}
+	}
+}

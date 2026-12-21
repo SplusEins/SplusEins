@@ -49,7 +49,7 @@ export default withVueTs(
   },
   {
     // these files run in Node.js, not in the browser
-    files: ['*.config.ts', 'server.ts'],
+    files: ['*.config.ts'],
     languageOptions: { globals: globals.node },
   },
   {

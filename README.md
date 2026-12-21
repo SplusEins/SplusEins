@@ -46,7 +46,7 @@ The frontend is a single page app built with [Vue 3](https://vuejs.org), [Vite](
 - `src/lib/`: helper functions, e.g. for API requests
 - `public/`: files which are served as they are
 
-`npm run build` creates the production build in `dist/`, `npm start` serves it.
+`npm run build` creates the production build in `dist/`, `npm run preview` serves it.
 
 ```bash
 # run the tests in tests/unit/
