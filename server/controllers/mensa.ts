@@ -5,10 +5,10 @@ import { config } from '../config.ts';
 import dayjs from '../lib/dayjs.ts';
 import { cached } from '../lib/cache.ts';
 import { filterMensaOpenings } from '../lib/mensaOpenings.ts';
-import type { MensaDayPlan, MensaMeal, Mensa } from '../model/api.ts';
+import type { MensaDayPlan, MensaMeal, Mensa } from '@spluseins/shared/api.ts';
 import type { StwLocation, StwMensaMeal } from '../model/SplusEinsModel.ts';
 import { isRecord } from '../lib/isRecord.ts';
-import LOCATION_OF_FACULTY from '../../shared/locationOfFaculty.json' with { type: 'json' };
+import LOCATION_OF_FACULTY from '@spluseins/shared/locationOfFaculty.json' with { type: 'json' };
 
 // abort requests if the API of the Studentenwerk is too slow to respond
 const TIMEOUT_MILLISECONDS = 3000;

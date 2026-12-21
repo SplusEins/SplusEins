@@ -1,4 +1,4 @@
-import type { MensaOpening } from '../model/api.ts';
+import type { MensaOpening } from '@spluseins/shared/api.ts';
 
 const SUDERBURG = 134;
 const SATURDAY = 6;

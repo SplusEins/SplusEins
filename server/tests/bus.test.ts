@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import App from '../App.ts';
-import type { BusDepartures } from '../model/api.ts';
+import type { BusDepartures } from '@spluseins/shared/api.ts';
 
 const journeys = vi.hoisted(() => vi.fn());
 vi.mock('@motis-project/motis-fptf-client', () => ({

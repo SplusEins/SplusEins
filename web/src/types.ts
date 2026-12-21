@@ -1,8 +1,8 @@
 import type { RouteLocationRaw } from 'vue-router';
-import type { Change, Room } from '../../server/model/api';
+import type { Change, Room } from '@spluseins/shared/api.ts';
 
 // API responses, shared with the server so that they cannot drift apart
-export type * from '../../server/model/api';
+export type * from '@spluseins/shared/api.ts';
 
 /* an entry of shared/timetables.json */
 export interface TimetableEntry {

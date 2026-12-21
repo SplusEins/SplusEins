@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
-import TIMETABLES from '../../../shared/timetables.json';
+import TIMETABLES from '@spluseins/shared/timetables.json';
 import { usePlansStore } from '../../src/stores/plans';
 import {
   before,

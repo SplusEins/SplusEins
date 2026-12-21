@@ -1,7 +1,12 @@
 import type { ParsedLecture } from './SplusModel.ts';
 import { config } from '../config.ts';
 import { shortHash } from '../lib/shortHash.ts';
-import type { Event, MensaAddress, MensaOpening, MensaPrice } from './api.ts';
+import type {
+  Event,
+  MensaAddress,
+  MensaOpening,
+  MensaPrice,
+} from '@spluseins/shared/api.ts';
 
 const CENSOR_DISABLE = config.censorDisable;
 const ACADEMIC_TITLES =

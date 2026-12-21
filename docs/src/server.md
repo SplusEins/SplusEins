@@ -5,11 +5,11 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 
 ## Verzeichnisse und Dateien
 
-- `../shared`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält
+- `../shared`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält, und in `api.ts` die Typen der API-Antworten
 - `/lib`: beinhaltet Implementierung von verschiedenen Tools wie den Parser für die Stundenpläne
 - `/controllers`: beinhaltet die Controller für die einzelnen Endpunkte des Servers
 - `/model`: beinhaltet die Implementierung des Typescript Interfaces und Klassen
-- `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `npm test` führt sie aus
+- `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `pnpm test` führt sie aus
 - `/types`: Typen für Bibliotheken, die selbst keine mitbringen
 - `config.ts`: liest alle Umgebungsvariablen, siehe [Konfiguration](konfiguration.md#backend)
 - `App.ts`: beinhaltet Implementierung der App-Klasse in welcher die verschiedenen Controller integriert werden
@@ -17,7 +17,7 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 - `lib/cache.ts`: speichert Antworten langsamer Anfragen (z.B. an die Ostfalia-Server) als Dateien zwischen
 - `lib/dayjs.ts`: konfiguriert die Datumsbibliothek [Day.js](https://day.js.org)
 
-Node führt die TypeScript-Dateien direkt aus, sowohl im Entwicklungsmodus (`npm run dev`) als auch mit `npm start`. Es gibt keinen Build-Schritt, `npm run typecheck` prüft die Typen.
+Node führt die TypeScript-Dateien direkt aus, sowohl im Entwicklungsmodus (`pnpm dev`) als auch mit `pnpm start`. Es gibt keinen Build-Schritt, `pnpm typecheck` prüft die Typen.
 
 # API
 

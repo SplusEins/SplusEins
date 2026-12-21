@@ -88,9 +88,9 @@ Die Ordner `server/` und `web/` enthalten jeweils ein `Dockerfile`, das Image vo
 
 [Siehe README](https://github.com/SplusEins/SplusEins) zum Ausführen der Module im Development-Modus. Die Dokumentation der einzelnen Umgebungsvariablen befindet sich im [Konfiguration-Abschnitt](konfiguration.md#umgebungsvariablen) bzw. in der vorherigen Anleitung zu Dokku.
 
-Der Server kann mit den folgenden Befehlen in den produktiven Betrieb gebracht werden, `web` und `docs` werden mit `npm run build` gebaut und z.B. mit `web/Caddyfile` ausgeliefert:
+Der Server kann mit den folgenden Befehlen in den produktiven Betrieb gebracht werden, `web` und `docs` werden mit `pnpm build` gebaut und z.B. mit `web/Caddyfile` ausgeliefert:
 
 ```bash
-npm install
-npm start
+pnpm install
+pnpm start
 ```

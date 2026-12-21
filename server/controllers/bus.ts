@@ -1,7 +1,11 @@
 import express from 'express';
 import { config } from '../config.ts';
 import { cached } from '../lib/cache.ts';
-import type { BusDeparture, BusDepartures, BusStop } from '../model/api.ts';
+import type {
+  BusDeparture,
+  BusDepartures,
+  BusStop,
+} from '@spluseins/shared/api.ts';
 import { BUS_LOCATIONS, type Stop } from '../assets/busLocations.ts';
 
 import type { Journey, Leg } from '@motis-project/motis-fptf-client';

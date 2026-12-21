@@ -6,15 +6,15 @@ Sowohl Frontend als auch Backend können bzw. müssen über Umgebungsvariablen k
 
 ### Frontend
 
-Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `npm run build` erzeugt statische Dateien in `web/dist/`. Im Docker-Image liefert [Caddy](https://caddyserver.com) (`web/Caddyfile`) diese Dateien und die gebaute Dokumentation unter `/docs` aus und leitet `/api` weiter.
+Das Frontend ist eine Single-Page-App (Vue 3, gebaut mit Vite). `pnpm build` erzeugt statische Dateien in `web/dist/`. Im Docker-Image liefert [Caddy](https://caddyserver.com) (`web/Caddyfile`) diese Dateien und die gebaute Dokumentation unter `/docs` aus und leitet `/api` weiter.
 
 Zur Laufzeit:
 
 - `PORT`: Port des Servers (Default: `3000` mit Vite, `5000` im Docker-Image)
 - `API_URL`: URL der API ohne `/api` Suffix und ohne Pfad (z.B. `http://localhost:50001`), alle Requests zu `/api` werden zu dieser URL weitergeleitet.
-- `DOCS_URL`: Nur für `npm run dev`: URL der Dokumentation (z.B. `http://localhost:50002/`), alle Requests zu `/docs` werden zu dieser URL weitergeleitet.
+- `DOCS_URL`: Nur für `pnpm dev`: URL der Dokumentation (z.B. `http://localhost:50002/`), alle Requests zu `/docs` werden zu dieser URL weitergeleitet.
 
-Beim Bauen (`npm run build`), da diese Werte fest in die App eingebaut werden:
+Beim Bauen (`pnpm build`), da diese Werte fest in die App eingebaut werden:
 
 - `PROTECTED_INFORMATION`: Namen der Team-Mitglieder für das Impressum und die Datenschutz-Seite
 - `GIT_REV`: Git-Commit des Builds, wird auf dem Staging-Server verlinkt

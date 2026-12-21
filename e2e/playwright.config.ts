@@ -28,7 +28,7 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: 'npm run preview',
+      command: 'pnpm preview',
       cwd: '../web',
       url: 'http://localhost:3000',
       env: { API_URL: 'http://127.0.0.1:3001' },
