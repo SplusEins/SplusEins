@@ -31,11 +31,9 @@ function eventToICSEvent(event: Event) {
 }
 
 /**
- * Get the events of the semester of the given timetables
- *
- * @param version Reserved for later use, should be 'v1'
- * @param sources Timetables and courses like in GET /events/:sources
- * @return An ICS calendar
+ * GET /api/ics/v1/:sources
+ * The same events as /api/events as an ICS calendar for calendar apps. `v1` is not used yet.
+ * Cancelled events have the status CANCELLED and "Entfällt: " before the title.
  */
 router.get('/:version/:sources', async (req, res, next) => {
   const sources = parseSources(req.params.sources);

@@ -6,6 +6,7 @@ export type Source =
 /**
  * @param text e.g. 'se3,inf3!a.b,wpf:c.d': all courses of se3, those of
  * inf3 except a and b, and only c and d of wpf
+ * Timetable ids may only contain letters, digits, `-` and `_`, because `,` `!` `:` `.` are separators.
  */
 export function parseSources(text = ""): Source[] {
   return text

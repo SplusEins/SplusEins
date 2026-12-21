@@ -67,7 +67,7 @@ jobs:
             echo
             echo '</details>'
             echo
-            echo "[Full logs]($LOGS) · [Docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane)"
+            echo "[Full logs]($LOGS) · [Docs](https://github.com/SplusEins/SplusEins/blob/master/docs/betrieb.md#aktualisierung-der-pläne)"
           } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Create Pull Request

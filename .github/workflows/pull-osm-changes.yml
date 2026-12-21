@@ -45,7 +45,7 @@ jobs:
             server/assets/overpass_osm/*.json
           body: |
             Room Data updated via [Overpass Turbo](https://overpass-turbo.eu/).
-            Docs: https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-osm-raumdaten
+            Docs: https://github.com/SplusEins/SplusEins/blob/master/docs/osm.md
 
             Full logs:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

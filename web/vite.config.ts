@@ -12,15 +12,11 @@ const protectedInformation = JSON.parse(
     readFileSync('./src/assets/protected-information.json', 'utf8'),
 ) as { team: Record<string, string> };
 
-// During development, the API and the docs are served by other processes.
+// During development, the API is served by another process.
 // See README.md for how to start them.
 const proxy = {
   '/api': {
     target: process.env.API_URL || 'http://127.0.0.1:3001',
-    changeOrigin: true,
-  },
-  '/docs': {
-    target: process.env.DOCS_URL || 'http://127.0.0.1:8080',
     changeOrigin: true,
   },
 };

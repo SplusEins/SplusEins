@@ -32,7 +32,7 @@ timetable_blacklist: # Optional, timetables whose URL or label contains one of t
   - "klausur"
 ```
 
-Refer to the [SplusEins Documentation](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane) for details on the resulting JSON format.
+The resulting JSON format is described by `TimetableEntry` in [`shared/api.ts`](../shared/api.ts).
 
 ## Semester
 

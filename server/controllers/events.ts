@@ -7,11 +7,12 @@ import { parseSources } from '../lib/timetables.ts';
 const router = express.Router();
 
 /**
- * Get the events of the whole semester of one or more timetables
- *
- * @param sources Comma-separated timetable ids, each optionally with
- * the courses to leave out ('id!a.b') or the only ones to show ('id:a.b')
- * @return Events
+ * GET /api/events/:sources, e.g. /api/events/informatik-1!D123A,informatik-wpf:GA31R.KX7P2
+ * Events of the whole semester of comma-separated timetable ids (shared/timetables.json), each optionally
+ * with the course ids to leave out (`id!a.b`) or the only ones to show (`id:a.b`). Unknown ids are ignored.
+ * An event in several plans is returned once, `sources` lists them.
+ * New or moved events of the next two weeks carry `change` until they start (lib/changes.ts),
+ * cancelled ones stay with `change: 'cancelled'`.
  */
 router.get('/:sources', async (req, res, next) => {
   const sources = parseSources(req.params.sources);

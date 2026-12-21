@@ -7,11 +7,14 @@
           Ostfalia.
         </p>
         <p class="mb-4">
-          Hilfe zu SplusEins findest du in der
-          <a href="https://spluseins.de/docs/benutzer.html#erste-schritte"
-            >Benutzerdokumentation</a
-          >. Solltest du trotzdem Probleme haben, schreib uns doch gerne per
-          Mail: team(at)spluseins(punkt)de.
+          SplusEins entstand 2018 als Studierendenprojekt an der Ostfalia,
+          damals für das alte Stundenplansystem Splus, daher auch der Name. Seit
+          dem Sommersemester 2020 kommen die Pläne aus Sked. Betrieben wird
+          SplusEins auf einem Server der Fakultät Informatik.
+        </p>
+        <p class="mb-4">
+          Bei Fragen oder Problemen schreib uns gerne per Mail:
+          team(at)spluseins(punkt)de.
         </p>
         <p class="mb-4">
           Der <a href="https://github.com/SplusEins/SplusEins">Code</a> ist

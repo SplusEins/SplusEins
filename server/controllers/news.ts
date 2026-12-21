@@ -10,8 +10,10 @@ const router = express.Router();
 const MAX_NEWS_ITEMS = 100;
 
 /**
- * Get ostfalia faculty news
- * @returns NewsElement[]
+ * GET /api/news/:newstypes?limit=N, or /api/news/:newstypes.rss for an RSS feed
+ * Newest first, at most 100. Comma-separated sources: `campus` (central ostfalia.de news),
+ * `campus38`, or a faculty letter (see FACULTIES in lib/NewsApi.ts) for the central news naming it.
+ * Unknown sources answer 404.
  */
 router.get('/:newstypes{.:ext}', async (req, res) => {
   const newstypes = req.params.newstypes.split(',');
