@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { overlappingCourses, overlaps } from '../../src/lib/overlaps';
 import { stub } from '../helpers';
-import type { Lecture, Slot } from '../../src/types';
+import type { Course, Slot } from '../../src/lib/courses';
 
 const course = (...slots: Slot[]) => ({ slots });
 const slot = (day: number, start: string, end: string) => ({ day, start, end });
@@ -56,16 +56,16 @@ describe('overlaps', () => {
 });
 
 describe('overlappingCourses', () => {
-  const lecture = (id: string, ...slots: Slot[]) =>
-    stub<Lecture>({ id, title: `Vorlesung ${id}`, slots });
+  const named = (id: string, ...slots: Slot[]) =>
+    stub<Course>({ id, title: `Vorlesung ${id}`, slots });
 
   it('returns selected courses which overlap', () => {
-    const lectures = [
-      lecture('a', slot(1, '08:15', '09:45')),
-      lecture('b', slot(1, '09:00', '10:30')),
-      lecture('c', slot(2, '09:00', '10:30')),
+    const courses = [
+      named('a', slot(1, '08:15', '09:45')),
+      named('b', slot(1, '09:00', '10:30')),
+      named('c', slot(2, '09:00', '10:30')),
     ];
-    expect(overlappingCourses(lectures, ['a', 'b', 'c'])).toEqual(
+    expect(overlappingCourses(courses, ['a', 'b', 'c'])).toEqual(
       new Map([
         ['a', 'Vorlesung b'],
         ['b', 'Vorlesung a'],
@@ -74,18 +74,18 @@ describe('overlappingCourses', () => {
   });
 
   it('ignores courses which are not selected', () => {
-    const lectures = [
-      lecture('a', slot(1, '08:15', '09:45')),
-      lecture('b', slot(1, '09:00', '10:30')),
+    const courses = [
+      named('a', slot(1, '08:15', '09:45')),
+      named('b', slot(1, '09:00', '10:30')),
     ];
-    expect(overlappingCourses(lectures, ['a'])).toEqual(new Map());
+    expect(overlappingCourses(courses, ['a'])).toEqual(new Map());
   });
 
   it('does not count a lecture which is in two timetables', () => {
-    const lectures = [
-      lecture('a', slot(1, '08:15', '09:45')),
-      lecture('a', slot(1, '08:15', '09:45')),
+    const courses = [
+      named('a', slot(1, '08:15', '09:45')),
+      named('a', slot(1, '08:15', '09:45')),
     ];
-    expect(overlappingCourses(lectures, ['a'])).toEqual(new Map());
+    expect(overlappingCourses(courses, ['a'])).toEqual(new Map());
   });
 });

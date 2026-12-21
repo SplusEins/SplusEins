@@ -58,8 +58,8 @@ export function toCalendarEvent(
     end: dayjs(event.end).format('YYYY-MM-DD HH:mm'),
     location: event.location,
     rooms: event.rooms,
-    lecturer: event.meta.organiserName,
-    info: event.meta.description,
+    lecturer: event.organiserName,
+    info: event.description,
     sources: event.sources ?? [],
     origins:
       isCustomTimetable(timetable) && timetable.id.length > 1
@@ -80,8 +80,6 @@ function courseColor(
   const index = whitelist.length
     ? whitelist.indexOf(event.id)
     : event.colorIndex;
-  // grey for responses cached before the API sent colorIndex
-  if (index === undefined) return '#616161';
   return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
 }
 

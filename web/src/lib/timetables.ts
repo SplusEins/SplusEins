@@ -1,8 +1,7 @@
 import TIMETABLES from '@spluseins/shared/timetables.json';
-import { apiGet } from './api';
 import { locationOfFaculty } from './locations';
 import type { LocationKey } from './locations';
-import type { Lecture, TimetableEntry } from '../types';
+import type { TimetableEntry } from '../types';
 
 /* all timetables of the Ostfalia, they do not change while the app runs */
 export { TIMETABLES };
@@ -78,13 +77,4 @@ export function searchTimetables(
   return TIMETABLES.filter(({ label, faculty, degree, semester }) =>
     queryWords.every(matches(`${label} ${faculty} ${degree} ${semester}`)),
   ).sort((a, b) => atLocation(b) - atLocation(a) || inLabel(b) - inLabel(a));
-}
-
-/**
- * Return all unique lectures for the given timetable.
- */
-export async function loadUniqueLectures(
-  timetable: TimetableEntry,
-): Promise<Lecture[]> {
-  return (await apiGet<Lecture[]>(`/api/splus/${timetable.id}/lectures`)) ?? [];
 }
