@@ -3,8 +3,6 @@ import { BROWSER_CACHE } from '../lib/browserCache.ts';
 import ical, { ICalEventStatus } from 'ical-generator';
 import { createHash } from 'crypto';
 
-import { config } from '../config.ts';
-import { upcomingIsoWeeks } from '../lib/dayjs.ts';
 import type { Event } from '@spluseins/shared/api.ts';
 import { eventKey, getEvents } from '../lib/SplusApi.ts';
 import { stripHtml } from '../lib/sanitize.ts';
@@ -38,8 +36,8 @@ function eventToICSEvent(lecture: Event) {
 }
 
 /**
- * Get all lectures for the given timetables in the
- * upcoming weeks, then filter for the given titles.
+ * Get all lectures of the semester for the given timetables,
+ * then filter for the given titles.
  *
  * @param version Reserved for later use, should be 'v1'
  * @param timetables Comma-separated list of timetable IDs
@@ -55,13 +53,9 @@ router.get('/:version/:timetables{/:lectures}', async (req, res, next) => {
     return;
   }
 
-  // the timetables cover one semester, so a week number is never ambiguous
-  const weeks = upcomingIsoWeeks(config.icsPreloadWeeks);
-
   try {
     const { events } = await getEvents(
       timetables,
-      weeks,
       splitList(req.params.lectures),
     );
     const cal = ical({ events: events.map(eventToICSEvent) });

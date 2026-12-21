@@ -48,7 +48,7 @@ window.addEventListener('online', () => {
   const mensa = useMensaStore();
   const bus = useBusStore();
   if (plans.agendaFailed) void plans.loadAgendaEvents();
-  if (calendar.weekFailed) void calendar.showWeek(calendar.week);
+  if (calendar.loadFailed) void calendar.load();
   if (mensa.plans?.length === 0) void mensa.load();
   if (bus.failed) void bus.load();
 });

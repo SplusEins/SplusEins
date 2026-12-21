@@ -11,14 +11,13 @@ import {
 } from '../lib/util';
 import {
   defaultWeek,
-  firstDayFrom,
   formatDayjs,
   loadEvents,
   toCalendarEvent,
 } from '../lib/events';
 import { TIMETABLES_BY_ID } from '../lib/timetables';
 import type { LocationQuery, RouteParams } from 'vue-router';
-import type { AnyTimetable, Event } from '../types';
+import type { AnyTimetable, CalendarEvent, Event } from '../types';
 
 /* the values of a query parameter, which may be given several times */
 function strings(value: LocationQuery[string] | undefined): string[] {
@@ -28,7 +27,7 @@ function strings(value: LocationQuery[string] | undefined): string[] {
 }
 
 /* the running request, a newer one aborts it */
-let weekRequest: AbortController | undefined;
+let planRequest: AbortController | undefined;
 
 /* the open timetable and its shown week */
 export const useCalendarStore = defineStore('calendar', {
@@ -38,48 +37,62 @@ export const useCalendarStore = defineStore('calendar', {
      */
     currentPlan: undefined as AnyTimetable | undefined,
     /**
-     * Events
+     * Events of the whole semester, undefined until they are loaded
      */
-    events: [] as Event[],
+    events: undefined as Event[] | undefined,
     /**
      * Currently viewed week as a date string. The date string specifies the first day of that week.
      */
     week: defaultWeek(),
     /**
-     * Day of the first lecture after the viewed week, e.g. '2026-09-21'
-     */
-    nextLectureDay: undefined as string | undefined,
-    /**
-     * Whether the viewed plan has any lectures, undefined until it is loaded
-     */
-    planHasLectures: undefined as boolean | undefined,
-    /**
      * Number of entries of the viewed plan that could not be read
      */
     skippedEntries: 0,
-    /* whether the shown week could not be loaded */
-    weekFailed: false,
+    /* whether the plan could not be loaded */
+    loadFailed: false,
   }),
   getters: {
+    /** Events of the shown week */
+    weekEvents: (state) => {
+      const week = dayjs(state.week);
+      return (state.events ?? []).filter(({ start }) =>
+        dayjs(start).isSame(week, 'isoWeek'),
+      );
+    },
+    /** Day of the first lecture after the shown week, e.g. '2026-09-21' */
+    nextLectureDay: (state) => {
+      // ISO timestamps in UTC compare as strings
+      const next = dayjs(state.week).add(1, 'week').toISOString();
+      const first = (state.events ?? [])
+        .filter(({ change, start }) => change !== 'cancelled' && start >= next)
+        .reduce<string | undefined>(
+          (min, { start }) => (min === undefined || start < min ? start : min),
+          undefined,
+        );
+      return first && formatDayjs(dayjs(first));
+    },
+    /** Whether the plan has any lectures, undefined until it is loaded */
+    planHasLectures: (state) =>
+      state.events?.some(({ change }) => change !== 'cancelled'),
     /** Whether the week of today (or the next one on weekends) is shown */
     showsCurrentWeek: (state) => state.week === defaultWeek(),
     /**
      * Last day of the week to show: Friday, or the last day with events on the weekend
      * (1: Monday, 7: Sunday)
      */
-    lastWeekday: (state) => {
+    lastWeekday(): number {
       return Math.max(
         5,
-        ...state.events.map(({ start }) => dayjs(start).isoWeekday()),
+        ...this.weekEvents.map(({ start }) => dayjs(start).isoWeekday()),
       );
     },
     /**
      * @return The events as timestamp-aware dayspan calendar event inputs.
      * @see https://clickermonkey.github.io/dayspan/docs/interfaces/eventinput.html
      */
-    getCalendarEvents: (state) => {
-      return state.events.map((event) =>
-        toCalendarEvent(event, state.currentPlan),
+    getCalendarEvents(): CalendarEvent[] {
+      return this.weekEvents.map((event) =>
+        toCalendarEvent(event, this.currentPlan),
       );
     },
     isCustomTimetable: (state) => {
@@ -97,44 +110,28 @@ export const useCalendarStore = defineStore('calendar', {
   },
   actions: {
     /**
-     * Show the given week right away and its events once they are loaded.
-     * @param week first day of the week, e.g. '2026-11-16'
+     * Load the events of the semester of the current plan.
      */
-    async showWeek(week = defaultWeek()) {
-      if (week !== this.week) {
-        this.week = week;
-        this.events = [];
-        this.planHasLectures = undefined;
-      }
-      weekRequest?.abort();
-      weekRequest = new AbortController();
-      const { signal } = weekRequest;
+    async load() {
+      planRequest?.abort();
+      planRequest = new AbortController();
+      const { signal } = planRequest;
       try {
         if (!this.currentPlan) throw new Error('no timetable selected');
-        const { events, weeksWithLectures, skippedEntries } = await loadEvents(
+        const { events, skippedEntries } = await loadEvents(
           this.currentPlan,
-          dayjs(week).isoWeek(),
           signal,
         );
-        // e.g. the user switched to the next week before the response arrived
+        // e.g. the user opened another plan before the response arrived
         if (signal.aborted) return;
         this.events = events;
-        this.nextLectureDay = firstDayFrom(
-          weeksWithLectures,
-          dayjs(week).add(1, 'week'),
-        );
-        this.planHasLectures = weeksWithLectures.length > 0;
         this.skippedEntries = skippedEntries;
-        this.weekFailed = false;
+        this.loadFailed = false;
       } catch (error) {
         if (signal.aborted) return;
-        this.events = [];
-        this.nextLectureDay = undefined;
-        this.planHasLectures = undefined;
-        this.skippedEntries = 0;
         const notFound = error instanceof ApiError && error.status === 404;
         // a missing plan does not come back when loading again
-        this.weekFailed = !notFound;
+        this.loadFailed = !notFound;
         if (notFound) {
           useAppStore().enqueueError('Dieser Plan existiert nicht (mehr).');
         } else {
@@ -147,7 +144,7 @@ export const useCalendarStore = defineStore('calendar', {
      */
     moveWeek(weeks: number) {
       const week = dayjs(this.week).add(weeks, 'week');
-      return this.showWeek(formatDayjs(week));
+      this.week = formatDayjs(week);
     },
     /**
      * Import timetable from route and set as current timetable.
@@ -160,10 +157,8 @@ export const useCalendarStore = defineStore('calendar', {
       query: LocationQuery;
     }) {
       // never show events of the timetable opened before
-      weekRequest?.abort();
-      this.events = [];
-      this.nextLectureDay = undefined;
-      this.planHasLectures = undefined;
+      planRequest?.abort();
+      this.events = undefined;
       this.skippedEntries = 0;
 
       switch (parseFloat(String(query.v))) {

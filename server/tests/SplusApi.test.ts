@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import type { TimetableRequest } from '../model/SplusEinsModel.ts';
-import { fixture, FIXTURE_WEEK, mockFetch } from './helpers.ts';
+import { fixture, mockFetch } from './helpers.ts';
 
 import type * as SplusApi from '../lib/SplusApi.ts';
 
@@ -25,12 +25,8 @@ describe('Test SplusApi', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('should return the events of the requested week', async () => {
-    const { events, weeksWithLectures } = await splusApi.getEvents(
-      [request('a')],
-      [FIXTURE_WEEK],
-    );
-    expect(weeksWithLectures).toEqual(['2026-11-09', '2027-03-29']);
+  it('should return the events of the semester', async () => {
+    const { events } = await splusApi.getEvents([request('a')]);
     expect(events.map(({ title }) => title)).toEqual([
       'Zeile B & Co',
       'S-Modul 3',
@@ -38,15 +34,13 @@ describe('Test SplusApi', () => {
       'X',
       'Mathematik 1',
       'X',
+      'Sommerzeit',
     ]);
   });
 
   it('should remove events which are in several timetables', async () => {
-    const { events } = await splusApi.getEvents(
-      [request('a'), request('b')],
-      [FIXTURE_WEEK],
-    );
-    expect(events).toHaveLength(6);
+    const { events } = await splusApi.getEvents([request('a'), request('b')]);
+    expect(events).toHaveLength(7);
   });
 
   it('should add up the entries of all timetables that cannot be read', async () => {
@@ -60,10 +54,10 @@ describe('Test SplusApi', () => {
         ),
     );
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { skippedEntries } = await splusApi.getEvents(
-      [request('a'), request('b')],
-      [FIXTURE_WEEK],
-    );
+    const { skippedEntries } = await splusApi.getEvents([
+      request('a'),
+      request('b'),
+    ]);
     expect(skippedEntries).toBe(2);
     expect(console.warn).toHaveBeenCalledWith(
       'Skipped 1 entries of a: kaputt<br>Nur Titel<br>B7',
@@ -80,7 +74,7 @@ describe('Test SplusApi', () => {
           ),
         ),
     );
-    const { events } = await splusApi.getEvents([request('a')], [FIXTURE_WEEK]);
+    const { events } = await splusApi.getEvents([request('a')]);
     expect(events[0]?.title).toBe('Zeile B & C & D');
   });
 
@@ -91,7 +85,7 @@ describe('Test SplusApi', () => {
     );
     const {
       events: [event],
-    } = await splusApi.getEvents([request('a')], [FIXTURE_WEEK]);
+    } = await splusApi.getEvents([request('a')]);
     expect(event?.location).toBe('A012, X1');
     expect(event?.rooms).toEqual([
       { name: 'A012', url: expect.stringContaining('indoorequal.org') },
@@ -123,12 +117,9 @@ describe('Test SplusApi', () => {
     });
 
     it('should remove duplicates of cached and freshly loaded timetables', async () => {
-      await splusApi.getEvents([request('a')], [FIXTURE_WEEK]);
-      const { events } = await splusApi.getEvents(
-        [request('a'), request('b')],
-        [FIXTURE_WEEK],
-      );
-      expect(events).toHaveLength(6);
+      await splusApi.getEvents([request('a')]);
+      const { events } = await splusApi.getEvents([request('a'), request('b')]);
+      expect(events).toHaveLength(7);
       expect(events[0]?.sources).toEqual(['a', 'b']);
     });
   });

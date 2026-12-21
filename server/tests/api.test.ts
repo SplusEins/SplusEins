@@ -2,12 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import App from '../App.ts';
 import type { Event, Mensa, MensaDayPlan } from '@spluseins/shared/api.ts';
-import {
-  fixture,
-  FIXTURE_WEEK,
-  graphicalTimetables,
-  mockFetch,
-} from './helpers.ts';
+import { fixture, graphicalTimetables, mockFetch } from './helpers.ts';
 
 const app = new App('/api').app;
 const [timetable, otherTimetable] = graphicalTimetables;
@@ -37,17 +32,16 @@ describe('splus', () => {
     mockFetch(async () => new Response(fixture('graphical.html')));
   });
 
-  it('should return the timetable of a week', async () => {
+  it('should return the events of the semester', async () => {
     const response = await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
+      .get(`/api/splus/${timetable.id}`)
       .expect(200);
-    expect(response.body.events).toHaveLength(6);
-    expect(response.body.meta.id).toBe(timetable.id);
+    expect(response.body.events).toHaveLength(7);
     expect(response.body.skippedEntries).toBe(0);
   });
 
   it('should let the browser keep a timetable for 5 minutes', async () => {
-    const url = `/api/splus/${timetable.id}/${FIXTURE_WEEK}`;
+    const url = `/api/splus/${timetable.id}`;
     const response = await request(app).get(url).expect(200);
     expect(response.headers['cache-control']).toBe('public, max-age=300');
     await request(app)
@@ -70,42 +64,27 @@ describe('splus', () => {
   it('should return a personal timetable with selected lectures', async () => {
     const titleId = await titleIdOf('Mathematik 1');
     const response = await request(app)
-      .get(
-        `/api/splus/${timetable.id},${otherTimetable.id}/${FIXTURE_WEEK}/${titleId}/Mein%20Plan`,
-      )
+      .get(`/api/splus/${timetable.id},${otherTimetable.id}/${titleId}`)
       .expect(200);
-    expect(response.body.name).toBe('Mein Plan');
     expect(response.body.events.map(({ title }: Event) => title)).toEqual([
       'Mathematik 1',
     ]);
   });
 
-  it('should return a personal timetable without selected lectures', async () => {
-    const response = await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}/Mein%20Plan`)
-      .expect(200);
-    expect(response.body.name).toBe('Mein Plan');
-    expect(response.body.events).toHaveLength(6);
-  });
-
   it('should answer 404 for unknown timetables', async () => {
-    await request(app).get(`/api/splus/unknown/${FIXTURE_WEEK}`).expect(404);
+    await request(app).get('/api/splus/unknown').expect(404);
   });
 
   it('should answer 404 if the Ostfalia does not have the timetable', async () => {
     mockFetch(async () => new Response('', { status: 404 }));
-    await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
-      .expect(404);
+    await request(app).get(`/api/splus/${timetable.id}`).expect(404);
   });
 
   it('should answer 502 if the Ostfalia server does not answer', async () => {
     mockFetch(async () => {
       throw new DOMException('timed out', 'TimeoutError');
     });
-    await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
-      .expect(502);
+    await request(app).get(`/api/splus/${timetable.id}`).expect(502);
   });
 
   it('should answer 502 if the Ostfalia server sends the plan too slowly', async () => {
@@ -119,9 +98,7 @@ describe('splus', () => {
           }),
         ),
     );
-    await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
-      .expect(502);
+    await request(app).get(`/api/splus/${timetable.id}`).expect(502);
     expect(error).toHaveBeenCalledWith(expect.stringContaining('timed out'));
   });
 
@@ -130,13 +107,13 @@ describe('splus', () => {
       throw new Error('internal detail');
     });
     const response = await request(app)
-      .get(`/api/splus/${timetable.id}/${FIXTURE_WEEK}`)
+      .get(`/api/splus/${timetable.id}`)
       .expect(500);
     expect(response.text).not.toContain('internal detail');
   });
 
   describe('ics', () => {
-    it('should return a calendar of the next weeks', async () => {
+    it('should return a calendar of the semester', async () => {
       const response = await request(app)
         .get(`/api/ics/v1/${timetable.id}`)
         .expect(200);

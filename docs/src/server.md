@@ -28,41 +28,23 @@ Bei der API handelt es sich um eine REST-Schnittstelle welche mit dem JSON-Forma
 
 Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/splus.ts` definiert.
 
-### GET `/splus/:timetable/:weeks`
-
-**Parameter:**
-
-- timetable: Stundenplan-ID wie in `shared/timetables.json`
-- weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
-
-**Rückgabe:**
-Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) in diesem Plan in den angeforderten Wochen enthält.
-`weeksWithLectures` enthält für jede Woche des Semesters mit Vorlesungen den Tag der ersten Vorlesung, damit das Frontend bei einer leeren Woche auf die nächsten Vorlesungen hinweisen kann.
-
-`skippedEntries` zählt die Einträge des Plans, die nicht gelesen werden konnten.
-
-Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/changes.ts`). Neue oder verschobene Termine der nächsten zwei Wochen haben bis zu ihrem Beginn `change` (`new`, `time` oder `room`), gestrichene bleiben bis dahin mit `change: 'cancelled'` enthalten.
-
-**Beispiel:**
-`/splus/informatik-wpf/33,34`
-
-### GET `/splus/:timetables/:weeks{/:lectures}/:name`
+### GET `/splus/:timetables{/:lectures}`
 
 **Parameter:**
 
 - timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`
-- weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
 - lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
-- name: frei wählbarer Name für einen Stundenplan (für personalierte Pläne)
 
 **Rückgabe:**
-Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
-Der Stundenplan hat den übergebenen Namen.
-`weeksWithLectures` berücksichtigt nur die übergebenen Veranstaltungen. `skippedEntries` zählt die nicht lesbaren Einträge aller übergebenen Pläne.
+Liefert `events`, alle Events (Veranstaltungen) des Semesters in diesen Plänen oder falls übergeben, nur die angeforderten Veranstaltungen (lectures).
 Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; `sources` nennt die Pläne, in denen sie steht.
 
+`skippedEntries` zählt die Einträge der Pläne, die nicht gelesen werden konnten.
+
+Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/changes.ts`). Neue oder verschobene Termine der nächsten zwei Wochen haben bis zu ihrem Beginn `change` (`new`, `time` oder `room`), gestrichene bleiben bis dahin mit `change: 'cancelled'` enthalten.
+
 **Beispiel:**
-`/splus/informatik-wpf,informatik-1/33,34/D123A,GA31R/MeinPlan`
+`/splus/informatik-wpf,informatik-1/D123A,GA31R`
 
 ### GET `/splus/:timetable/lectures`
 
@@ -92,7 +74,6 @@ Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.
 
 **Rückgabe:**
 Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
-Die Anzahl der Wochen wird über die Umgebungsvariable `ICS_PRELOAD_WEEKS` bestimmt. Der Standardwert liegt bei 4 Wochen.
 Gestrichene Termine haben den Status `CANCELLED` und „Entfällt: “ vor dem Titel.
 
 **Beispiel:**

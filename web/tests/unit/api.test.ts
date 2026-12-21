@@ -9,7 +9,7 @@ describe('apiGet', () => {
 
   it('returns the JSON data', async () => {
     respond(Response.json({ events: [] }));
-    await expect(apiGet('/api/splus/x/46')).resolves.toEqual({ events: [] });
+    await expect(apiGet('/api/splus/x')).resolves.toEqual({ events: [] });
     expect(pendingRequests.value).toBe(0);
   });
 
@@ -20,7 +20,7 @@ describe('apiGet', () => {
 
   it('throws an error with the status code', async () => {
     respond(new Response('', { status: 404 }));
-    const error: unknown = await apiGet('/api/splus/x/46').catch(
+    const error: unknown = await apiGet('/api/splus/x').catch(
       (error: unknown) => error,
     );
     expect(error).toMatchObject({ status: 404 });

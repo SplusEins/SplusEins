@@ -26,13 +26,13 @@
           v-if="mobile"
           :icon="mdiCalendarTodayOutline"
           aria-label="Heute"
-          @click="calendar.showWeek()"
+          @click="week = defaultWeek()"
         />
         <v-btn
           v-else
           variant="outlined"
           class="mx-2"
-          @click="calendar.showWeek()"
+          @click="week = defaultWeek()"
         >
           Heute
         </v-btn>
@@ -164,11 +164,7 @@
           variant="flat"
           :append-icon="mdiArrowRight"
           text="Zur nächsten Vorlesung"
-          @click="
-            calendar.showWeek(
-              nextLecture.startOf('isoWeek').format('YYYY-MM-DD'),
-            )
-          "
+          @click="week = formatDayjs(nextLecture.startOf('isoWeek'))"
         />
       </v-card>
     </v-overlay>
@@ -202,7 +198,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useDisplay } from 'vuetify';
 import {
@@ -216,7 +212,7 @@ import {
 import dayjs from '../lib/dayjs';
 import { useCalendarStore } from '../stores/calendar';
 import { isCustomTimetable } from '../lib/util';
-import { changeLabels } from '../lib/events';
+import { changeLabels, defaultWeek, formatDayjs } from '../lib/events';
 import type { CalendarEvent, Change } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
@@ -260,7 +256,15 @@ const timetablePath = computed(() =>
     : currentPlan.value?.timetablePath,
 );
 
-onMounted(() => calendar.showWeek(calendar.week));
+// a tab can stay open for days, so get changes when it is shown again
+function reload() {
+  if (document.visibilityState === 'visible') void calendar.load();
+}
+onMounted(() => {
+  void calendar.load();
+  document.addEventListener('visibilitychange', reload);
+});
+onUnmounted(() => document.removeEventListener('visibilitychange', reload));
 
 function formatInterval(interval: { hour: number; time: string }) {
   if (mobile.value) {

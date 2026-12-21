@@ -166,15 +166,19 @@ export const usePlansStore = defineStore('plans', {
       agendaRequest = new AbortController();
       const { signal } = agendaRequest;
       const week = dayjs(defaultWeek());
-      const weeks = [week.isoWeek(), week.add(1, 'week').isoWeek()].join(',');
+      const inTwoWeeks = (start: string) =>
+        !dayjs(start).isBefore(week) &&
+        dayjs(start).isBefore(week.add(2, 'week'));
       const perTimetable = await Promise.allSettled(
         this.savedTimetables.map(async (timetable, i) => {
-          const { events } = await loadEvents(timetable, weeks, signal);
-          return events.map((event) => ({
-            ...toCalendarEvent(event, timetable),
-            color: planColor(i),
-            plan: timetablePlan(timetable),
-          }));
+          const { events } = await loadEvents(timetable, signal);
+          return events
+            .filter(({ start }) => inTwoWeeks(start))
+            .map((event) => ({
+              ...toCalendarEvent(event, timetable),
+              color: planColor(i),
+              plan: timetablePlan(timetable),
+            }));
         }),
       );
       // e.g. a timetable was removed before the response arrived
