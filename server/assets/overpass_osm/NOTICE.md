@@ -6,5 +6,5 @@ data (room indoor mapping: id, level, bounding box), extracted via the
 
 © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. This data is made available under the [Open Database License](http://opendatacommons.org/licenses/odbl/1.0/).
 
-See [`docs/src/osm_anbindung.md`](../../../docs/src/osm_anbindung.md) for how this data is
+See [`docs/osm.md`](../../../docs/osm.md) for how this data is
 generated and used.

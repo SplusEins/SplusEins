@@ -158,7 +158,9 @@ function getMensa({
 }
 
 /**
- * Get all mensas of the Ostfalia. Mensas which could not be loaded are left out.
+ * GET /api/mensa
+ * All mensas of the Ostfalia with up to 6 days of menus. Mensas which could not be loaded are left out,
+ * if none could be loaded the answer is 504 (STW-ON timed out) or 500.
  */
 router.get('/', async (req, res, next) => {
   const results = await Promise.allSettled(MENSAS.map(getMensa));

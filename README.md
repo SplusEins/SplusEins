@@ -3,15 +3,13 @@
 ![GitHub Deploy Workflow Status](https://img.shields.io/github/actions/workflow/status/SplusEins/SplusEins/deploy.yml?branch=master&label=deploy)
 ![Uptime Robot ratio (30 days)](https://img.shields.io/uptimerobot/ratio/m795347002-a5e4975288ba00e8715fe00b?label=uptime)
 
-[SplusEins documentation](https://spluseins.de/docs/benutzer.html)
-
 ## Issues
 
 Please report any bugs or feature requests to the [GitHub issue tracker](https://github.com/SplusEins/SplusEins/issues) or write us a mail.
 
 ## Contributing
 
-Contributions very much welcome! Feel free to write us a mail if you have any questions or just open a new issue. Don't forget to check out the [project documentation](https://spluseins.de/docs).
+Contributions very much welcome! Feel free to write us a mail if you have any questions or just open a new issue. The developer docs (German) are in [`docs/`](docs): [operations and maintenance](docs/betrieb.md) and [rooms in OpenStreetMap](docs/osm.md). The API endpoints are described in `server/controllers/`.
 
 ## Installation
 
@@ -56,7 +54,7 @@ pnpm test
 cd server/
 ```
 
-Add your ostfalia credentials to `server/.env`. `pnpm dev` loads this file, all settings are listed in the [configuration docs](https://spluseins.de/docs/konfiguration.html).
+Add your ostfalia credentials to `server/.env`. `pnpm dev` loads this file.
 
 ```bash
 # ./server/.env
@@ -75,11 +73,14 @@ pnpm dev
 pnpm test
 ```
 
-### Setup documentation
+All settings are environment variables, read in `server/config.ts`:
 
-`cd docs/`
+- `HOST`: host of the server (default `127.0.0.1`)
+- `PORT`: port of the server (default `3001`)
+- `SKED_USER`, `SKED_PASSWORD`: login for stundenplan.ostfalia.de
+- `CENSOR_DISABLE`: if set, lecturer names are not shortened
+- `CACHE_PATH`: where cached data is stored (default `/tmp/spluseins-cache`)
+- `CACHE_DISABLE`: if set, nothing is cached
+- `SPLUS_CACHE_SECONDS`, `MENSA_CACHE_SECONDS`, `NEWS_CACHE_SECONDS`, `BUS_CACHE_SECONDS`: cache durations (defaults `10800`, `7200`, `10800`, `60`)
 
-```bash
-# serve docs at http://localhost:8080/docs/
-pnpm dev
-```
+The server does not start if a number is invalid.

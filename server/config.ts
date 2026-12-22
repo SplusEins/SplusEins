@@ -1,5 +1,5 @@
 // All settings of the API server, read from environment variables.
-// See docs/src/konfiguration.md for a description of each variable.
+// See README.md for a description of each variable.
 
 function text(name: string): string | undefined {
   const value = process.env[name];

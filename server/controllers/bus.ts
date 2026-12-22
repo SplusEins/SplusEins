@@ -112,6 +112,11 @@ async function loadStop(from: Stop, destinations: Stop[]): Promise<BusStop> {
   return { name: from.name, departures: departures.sort(byDate) };
 }
 
+/**
+ * GET /api/bus/:location (wf, wob, sz, sud)
+ * Next direct rides from the campus to each destination and back (assets/busLocations.ts).
+ * Find the id of a stop with https://api.transitous.org/api/v1/geocode?text=NAME&type=STOP
+ */
 router.get('/:location', async (req, res, next) => {
   const location = BUS_LOCATIONS.find(({ key }) => key === req.params.location);
   if (!location) {

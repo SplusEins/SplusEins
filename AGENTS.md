@@ -10,7 +10,7 @@ One pnpm workspace on Node 26:
 - `web/`: Vue 3, Vuetify and Pinia PWA, with `pages/`, `components/`, `stores/` and `lib/`.
 - `shared/`: `@spluseins/shared`, the API types (`api.ts`) and the data used by both (`timetables.json`, `locationOfFaculty.json`).
 - `sked_parser/` with `timetable-config.yaml`: Python tool that finds all timetables on stundenplan.ostfalia.de. A daily workflow opens a PR that regenerates `shared/timetables.json`, never edit it by hand.
-- `docs/`: VitePress docs in German at `/docs`, for users (`benutzer.md`) and developers.
+- `docs/`: developer docs in German (operations, OSM rooms). API endpoints are documented in the controllers.
 - `e2e/`: Playwright tests against the real server and the built web, with faked upstreams.
 - `app/`: generated Android TWA wrapper.
 
@@ -35,11 +35,11 @@ cd web && pnpm build && cd ../e2e && pnpm test
 ## Conventions
 
 - Code and comments in English, UI text and docs in German. Keep comments minimal.
-- Node runs `.ts` files directly (no build outside `web/` and `docs/`): import with `.ts` extensions, use only erasable syntax (no enums, namespaces, parameter properties).
+- Node runs `.ts` files directly (no build outside `web/`): import with `.ts` extensions, use only erasable syntax (no enums, namespaces, parameter properties).
 - Dependencies used by several packages go in the `catalog` of `pnpm-workspace.yaml`.
 - Strict TypeScript: narrow instead of `!` or `as`, validate external JSON with type guards.
-- Env vars are read only in `server/config.ts` and documented in `docs/src/konfiguration.md`.
+- Env vars are read only in `server/config.ts` and documented in `README.md`.
 - Tests use fixtures (`server/tests/fixtures/`), never live upstreams or the synced `timetables.json`.
 - Vuetify: prefer props and defaults over custom CSS, never override internal classes.
-- Docs: keep developer docs correct with minimal edits, never edit the user docs.
+- Docs: keep developer docs correct with minimal edits.
 - Be gentle with stundenplan.ostfalia.de: no bulk fetching.

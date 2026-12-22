@@ -1,5 +1,4 @@
 **/node_modules
 **/dist
-docs/src/.vitepress/cache
 server/tests
 server/e2e
