@@ -16,7 +16,7 @@ One pnpm workspace on Node 26:
 
 ## Domain
 
-- Timetables come from stundenplan.ostfalia.de in several formats per faculty (graphical HTML, list, CSV, intranet) and are parsed in `server/lib/SkedParser.ts`. Lecturer names are censored unless `CENSOR_DISABLE` is set.
+- Timetables come from stundenplan.ostfalia.de in several formats per faculty (graphical HTML, list, CSV, intranet) and are parsed in `server/lib/SkedParser.ts`.
 - Timetable ids contain the semester (e.g. `b_stgrp_ai_1_ws26`). Saved plans, links and ICS feeds of an old semester simply stop working, which is intended: no migrations.
 - Users pick one campus once, pages use it.
 - Other upstreams: Studentenwerk OstNiedersachsen (mensa), ostfalia.de (news), Transitous (bus).

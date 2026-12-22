@@ -94,8 +94,6 @@ export interface Event {
   /* the rooms as in the timetable, e.g. 'A209, B107' */
   location: string;
   rooms: Room[];
-  organiserName: string;
-  organiserShortname: string;
   description: string;
   colorIndex: number;
   /* set until the event starts if it changed in the last version of the plan */

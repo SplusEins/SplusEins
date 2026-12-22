@@ -3,17 +3,13 @@ import type { ParsedEvent } from '../lib/SkedParser.ts';
 import { createEvent } from '../lib/events.ts';
 
 describe('createEvent', () => {
-  function testEvent(
-    title = 'Test - VL',
-    lecturer = 'Prof. Dr. tst. S. Eins',
-  ): ParsedEvent {
+  function testEvent(title = 'Test - VL'): ParsedEvent {
     return {
       title,
       start: new Date('2019-03-19T07:15:00.000Z'),
       end: new Date('2019-03-19T08:45:00.000Z'),
       info: 'Nur für Unit-Tests',
       room: 'R404',
-      lecturer,
     };
   }
 
@@ -21,7 +17,6 @@ describe('createEvent', () => {
     const event = createEvent(testEvent());
     expect(event).toBeDefined();
     expect(event.id).toBeDefined();
-    expect(event.organiserShortname).toBeDefined();
     expect(event.start).toBe('2019-03-19T07:15:00.000Z');
   });
 
@@ -63,34 +58,8 @@ describe('createEvent', () => {
     ]);
   });
 
-  it('should generate a unique lecturer id', () => {
-    function expectAllEventsHaveDifferentOrganiserShortnames(
-      lecturerVariations: string[],
-    ) {
-      const events = lecturerVariations.map((lecturer) =>
-        createEvent(testEvent('', lecturer)),
-      );
-      events.forEach((event1, index) =>
-        events
-          .slice(index + 1)
-          .forEach((event2) =>
-            expect(event1.organiserShortname).not.toBe(
-              event2.organiserShortname,
-            ),
-          ),
-      );
-    }
-
-    expectAllEventsHaveDifferentOrganiserShortnames([
-      'Prof. Dr. P. Riegler',
-      'Prof. Dr. F. Seutter',
-      'Herr Brodowski',
-      'Prof. Dr. M. Huhn',
-    ]);
-  });
-
-  it('should generate ids for an empty title and lecturer', () => {
-    const event = createEvent(testEvent('', ''));
+  it('should generate ids for an empty title', () => {
+    const event = createEvent(testEvent(''));
     expect(event.id).toMatch(/^\w{5}$/);
   });
 });
