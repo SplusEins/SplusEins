@@ -1,7 +1,5 @@
 # SplusEins
 
-![GitHub API Workflow Status](https://img.shields.io/github/actions/workflow/status/SplusEins/SplusEins/build-server.yml?branch=master&label=api%20build)
-![GitHub Web Workflow Status](https://img.shields.io/github/actions/workflow/status/SplusEins/SplusEins/build-web.yml?branch=master&label=web%20build)
 ![GitHub Deploy Workflow Status](https://img.shields.io/github/actions/workflow/status/SplusEins/SplusEins/deploy.yml?branch=master&label=deploy)
 ![Uptime Robot ratio (30 days)](https://img.shields.io/uptimerobot/ratio/m795347002-a5e4975288ba00e8715fe00b?label=uptime)
 
@@ -19,6 +17,8 @@ Contributions very much welcome! Feel free to write us a mail if you have any qu
 
 Follow the next steps if you want to develop/build locally.
 
+The repository is one [pnpm](https://pnpm.io) workspace. Install pnpm (`npm install -g pnpm`), then run `pnpm install` once in the repository to install the dependencies of all packages.
+
 ### Setup frontend
 
 ```bash
@@ -27,13 +27,10 @@ cd web/
 # install correct node version (might be optional)
 nvm install
 
-# install dependencies
-npm install
-
 # Either run with the remote API (at spluseins.de/api)
-npm run dev:remote
+pnpm dev:remote
 # Or use the local API, when developing the backend (see below)
-npm run dev:local
+pnpm dev:local
 
 # Then open http://localhost:3000
 ```
@@ -46,11 +43,11 @@ The frontend is a single page app built with [Vue 3](https://vuejs.org), [Vite](
 - `src/lib/`: helper functions, e.g. for API requests
 - `public/`: files which are served as they are
 
-`npm run build` creates the production build in `dist/`, `npm start` serves it.
+`pnpm build` creates the production build in `dist/`, `pnpm preview` serves it.
 
 ```bash
 # run the tests in tests/unit/
-npm test
+pnpm test
 ```
 
 ### Setup backend
@@ -59,7 +56,7 @@ npm test
 cd server/
 ```
 
-Add your ostfalia credentials to `server/.env`. `npm run dev` loads this file, all settings are listed in the [configuration docs](https://spluseins.de/docs/konfiguration.html).
+Add your ostfalia credentials to `server/.env`. `pnpm dev` loads this file, all settings are listed in the [configuration docs](https://spluseins.de/docs/konfiguration.html).
 
 ```bash
 # ./server/.env
@@ -68,17 +65,14 @@ SKED_PASSWORD=your_ostfalia_pw
 ```
 
 ```bash
-# install dependencies
-npm install
-
 # install correct node version (might be optional)
 nvm install
 
 # start dev api at localhost:3001/api
-npm run dev
+pnpm dev
 
 # run the tests
-npm test
+pnpm test
 ```
 
 ### Setup documentation
@@ -86,9 +80,6 @@ npm test
 `cd docs/`
 
 ```bash
-# install dependencies
-npm install
-
 # serve docs at http://localhost:8080/docs/
-npm run dev
+pnpm dev
 ```

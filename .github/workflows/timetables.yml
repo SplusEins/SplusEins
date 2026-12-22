@@ -11,17 +11,12 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ssh-key: ${{ secrets.SSH_GITHUB_PRIVATE_KEY }}
           fetch-depth: 0
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.x"
-
-      - name: Install sked-parser
-        run: python -m pip install git+https://github.com/SplusEins/sked_parser.git
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Run sked-parser
         shell: bash
@@ -30,17 +25,50 @@ jobs:
           OSTFALIA_PASS: ${{ secrets.OSTFALIA_PASS }}
         run: |
           set -o pipefail
-          sked-parser -o web/src/assets/timetables.json -o server/assets/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
+          cp shared/timetables.json "$RUNNER_TEMP/previous.json"
+          uv run -q --project sked_parser --frozen --no-dev sked-parser -o shared/timetables.json -c timetable-config.yaml 2>&1 | tee sked-parser-full.log
 
-      - name: Extract WARN lines
-        id: warns
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Skip new timetables without events
         shell: bash
+        working-directory: server
+        env:
+          SKED_USER: ${{ secrets.OSTFALIA_USER }}
+          SKED_PASSWORD: ${{ secrets.OSTFALIA_PASS }}
+          CACHE_DISABLE: "1"
         run: |
-          touch warn.txt
-          grep '^WARN' sked-parser-full.log > warn.txt || true
-          echo "warns<<EOF" >> $GITHUB_OUTPUT
-          cat warn.txt >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          set -o pipefail
+          pnpm install --frozen-lockfile --filter .
+          node scripts/checkNewTimetables.ts "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/summary.md" ../shared/timetables.json 2>&1 | tee -a ../sked-parser-full.log
+
+      - name: Write PR description
+        shell: bash
+        env:
+          LOGS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if grep -q '^ERROR' sked-parser-full.log; then
+              echo '> [!CAUTION]'
+              echo '> Ostfalia did not answer for some pages:'
+              grep '^ERROR' sked-parser-full.log | sed 's/^ERROR: /> - /'
+              echo
+            fi
+            cat "$RUNNER_TEMP/summary.md"
+            echo "<details><summary>Warnings of sked-parser ($(grep -c '^WARN' sked-parser-full.log))</summary>"
+            echo
+            echo '```'
+            grep '^WARN' sked-parser-full.log || true
+            echo '```'
+            echo
+            echo '</details>'
+            echo
+            echo "[Full logs]($LOGS) · [Docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane)"
+          } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
@@ -54,14 +82,4 @@ jobs:
           labels: automated
           add-paths: |
             **/timetables.json
-          body: |
-            Timetables updated via [sked-parser](https://github.com/SplusEins/sked_parser).
-            Docs: https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane
-
-            Full logs:
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-            Warnings:
-            ```
-            ${{ steps.warns.outputs.warns }}
-            ```
+          body-path: ${{ runner.temp }}/pr-body.md

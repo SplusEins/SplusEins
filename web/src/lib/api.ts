@@ -6,6 +6,9 @@ import { ref } from 'vue';
  */
 export const pendingRequests = ref(0);
 
+/* time of the last API answer, from the service worker cache when offline */
+export const answeredAt = ref<Date | null>(null);
+
 /* thrown by apiGet */
 export class ApiError extends Error {
   constructor(
@@ -37,6 +40,8 @@ export async function apiGet<T>(
         response.status,
       );
     }
+    const date = response.headers.get('date');
+    if (date) answeredAt.value = new Date(date);
     if (response.status === 204) {
       return null;
     }

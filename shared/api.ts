@@ -1,0 +1,143 @@
+// Shapes of the JSON the API sends. The web app imports them with
+// `import type`, so this file must not import anything.
+
+export interface NewsElement {
+  title: string;
+  link: string;
+  text: string;
+  /* ISO date, e.g. '2026-11-20T09:00:00.000Z' */
+  date?: string;
+  source?: string;
+  /* who published the news, e.g. 'Fakultät Recht' or 'Sprachenzentrum' */
+  departments?: string[];
+}
+
+export interface MensaPrice {
+  student: string;
+  employee: string;
+  guest: string;
+}
+
+export interface MensaMeal {
+  name: string;
+  date: string;
+  price: MensaPrice;
+  lane: string;
+  categories: string[];
+}
+
+export interface MensaDayPlan {
+  date: string;
+  meals: MensaMeal[];
+}
+
+export interface MensaAddress {
+  line1: string;
+  line2: string;
+  street: string;
+  zip: number;
+  city: string;
+}
+
+export interface MensaOpening {
+  time: 'morning' | 'noon' | 'evening';
+  start_day: number;
+  end_day: number;
+  start_time: string;
+  end_time: string;
+}
+
+export interface Mensa {
+  name: string;
+  id: number;
+  key: string;
+  opening_hours: MensaOpening[];
+  address: MensaAddress;
+  dayPlans: MensaDayPlan[];
+  url: string;
+  /* faculties on the campus of the mensa */
+  faculties: string[];
+}
+
+/* an entry of shared/timetables.json */
+export interface TimetableEntry {
+  id: string;
+  label: string;
+  faculty: string;
+  type: string;
+  timetablePath: string;
+  /* a number, or e.g. 'WPF' */
+  semester: number | string;
+  degree: string;
+}
+
+/* the events of a plan, see GET /events/:sources */
+export interface PlanEvents {
+  events: PlanEvent[];
+  /* number of entries of the timetables that could not be read */
+  skippedEntries: number;
+}
+
+export interface Room {
+  name: string;
+  address?: string;
+  /* a map centered on the room */
+  url?: string;
+}
+
+export interface Event {
+  id: string;
+  title: string;
+  /* ISO dates, e.g. '2026-11-20T07:15:00.000Z' */
+  start: string;
+  end: string;
+  /* the rooms as in the timetable, e.g. 'A209, B107' */
+  location: string;
+  rooms: Room[];
+  organiserName: string;
+  organiserShortname: string;
+  description: string;
+  colorIndex: number;
+  /* set until the event starts if it changed in the last version of the plan */
+  change?: Change;
+}
+
+export type Change = 'new' | 'time' | 'room' | 'cancelled';
+
+/* an event of a plan */
+export interface PlanEvent extends Event {
+  /* ids of the requested timetables which contain the event */
+  sources: string[];
+}
+
+export interface BusDeparture {
+  /* ISO date, including the delay */
+  date: string;
+  /* minutes, null without real-time data */
+  delay: number | null;
+  /* ISO date of the arrival at the destination */
+  arrival: string;
+  /* e.g. '420' or 'RE2' */
+  line: string;
+  /* e.g. 'bus' or 'train' */
+  mode: string;
+  /* name of the destination */
+  to: string;
+  /* name of the stop if the ride starts at one nearby */
+  stop?: string;
+  /* name of the stop to get off if the ride ends at one nearby */
+  exitStop?: string;
+}
+
+/* departures from one stop to every destination */
+export interface BusStop {
+  name: string;
+  departures: BusDeparture[];
+}
+
+export interface BusDepartures {
+  /* the campus first */
+  stops: BusStop[];
+  /* timestamp in milliseconds */
+  lastUpdated: number;
+}

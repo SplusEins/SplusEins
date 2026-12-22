@@ -47,3 +47,9 @@ export function sortMeals(meals: MensaMeal[]) {
     (a, b) => Number(isSide(a.lane)) - Number(isSide(b.lane)),
   );
 }
+
+const EURO = new Intl.NumberFormat('de-DE', {
+  style: 'currency',
+  currency: 'EUR',
+});
+export const formatPrice = (price: string) => EURO.format(Number(price));

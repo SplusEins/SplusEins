@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { FacultyLocation } from '../../../lib/Room/RoomLocationApi';
+import type { FacultyLocation } from '../../../lib/Room/RoomLocationApi.ts';
 import {
-  getLectureRoomLocations,
+  getRoomLocations,
   getRoomLocation,
   roomsToText,
-} from '../../../lib/Room/RoomLocationApi';
+} from '../../../lib/Room/RoomLocationApi.ts';
 
 // Mock location of faculty data
-vi.mock('../../../assets/locationOfFaculty.json', () => ({
+vi.mock('@spluseins/shared/locationOfFaculty.json', () => ({
   default: {
     'Fakultät in Wolfenbüttel': 'WF',
     'Fakultät in Wolfsburg': 'WOB',
@@ -17,7 +17,7 @@ vi.mock('../../../assets/locationOfFaculty.json', () => ({
 }));
 
 // Mock OSM link creator
-vi.mock('../../../lib/Room/RoomOSMLinkCreator', () => ({
+vi.mock('../../../lib/Room/RoomOSMLinkCreator.ts', () => ({
   createOSMLink: vi.fn((room: string, facultyLocation: FacultyLocation) => {
     if (room === 'WF-EX-2/252' && facultyLocation === 'WF') {
       return 'https://osmapp.org/way/123456789';
@@ -33,7 +33,7 @@ vi.mock('../../../lib/Room/RoomOSMLinkCreator', () => ({
 }));
 
 // Mock Room address creator
-vi.mock('../../../lib/Room/RoomAddressCreator', () => ({
+vi.mock('../../../lib/Room/RoomAddressCreator.ts', () => ({
   createRoomAddress: vi.fn((room: string, facultyLocation: FacultyLocation) => {
     if (room === 'WF-EX-2/252' && facultyLocation === 'WF') {
       return 'Am Exer 2, 38302 Wolfenbüttel';
@@ -92,9 +92,9 @@ describe('RoomLocationApi', () => {
     });
   });
 
-  it('should split the rooms of a lecture', () => {
+  it('should split the rooms of an event', () => {
     expect(
-      getLectureRoomLocations('A068, Online,', 'Fakultät in Wolfenbüttel'),
+      getRoomLocations('A068, Online,', 'Fakultät in Wolfenbüttel'),
     ).toEqual([
       {
         name: 'A068',

@@ -4,10 +4,10 @@ import IndexPage from './pages/index.vue';
 const routes = [
   { path: '/', component: IndexPage, meta: { title: 'Startseite' } },
   {
-    // name and parameter are stored in the browser of users (favorites), do not rename
-    name: 'plan-timetable',
-    path: '/plan/:timetable?',
-    component: () => import('./pages/timetable.vue'),
+    // e.g. /plan/se3,wpf:a.b?name=Mein%20Plan, see lib/plans.ts
+    name: 'plan',
+    path: '/plan/:sources?',
+    component: () => import('./pages/plan.vue'),
   },
   {
     path: '/plaene',
@@ -22,7 +22,7 @@ const routes = [
   {
     path: '/bus',
     component: () => import('./pages/bus.vue'),
-    meta: { title: 'Busplan' },
+    meta: { title: 'Bus & Bahn' },
   },
   {
     path: '/impressum',
@@ -44,6 +44,13 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the replacement is still experimental
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition;
+    if (to.path !== from.path) return { top: 0 };
+    // keep the position within a page
+    return false;
+  },
 });
 
 export function setPageTitle(title?: string) {

@@ -1,8 +1,8 @@
-import LOCATION_OF_FACULTY_JSON from '../../assets/locationOfFaculty.json';
+import LOCATION_OF_FACULTY_JSON from '@spluseins/shared/locationOfFaculty.json' with { type: 'json' };
 
-import { createRoomAddress } from './RoomAddressCreator';
-import { createOSMLink } from './RoomOSMLinkCreator';
-import type { Room } from '../../model/api';
+import { createRoomAddress } from './RoomAddressCreator.ts';
+import { createOSMLink } from './RoomOSMLinkCreator.ts';
+import type { Room } from '@spluseins/shared/api.ts';
 
 /**
  * Make sure in the locationOfFaculty.json the values are only of the following types:
@@ -32,10 +32,7 @@ export function getRoomLocation(room: string, faculty: string): Room {
 /**
  * @param rooms the rooms as in the timetable, e.g. 'A209, B107'
  */
-export function getLectureRoomLocations(
-  rooms: string,
-  faculty: string,
-): Room[] {
+export function getRoomLocations(rooms: string, faculty: string): Room[] {
   return rooms
     .split(',')
     .map((room) => room.trim())

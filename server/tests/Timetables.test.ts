@@ -1,5 +1,13 @@
+import { readFileSync } from 'fs';
 import { describe, it, expect } from 'vitest';
-import TIMETABLES from '../assets/timetables.json';
+
+// read directly, the import is aliased to a fixture in tests
+const TIMETABLES: { id: string; timetablePath: string }[] = JSON.parse(
+  readFileSync(
+    new URL('../../shared/timetables.json', import.meta.url),
+    'utf8',
+  ),
+);
 
 describe('Test Timetables JSON', () => {
   const duplicates = (values: string[]) =>

@@ -1,5 +1,6 @@
 // Preloaded by the e2e tests (`node --import`): answers the server's requests
-// to Ostfalia, STW-ON and campus38 with fixtures, so the real parsers run offline.
+// to Ostfalia, STW-ON, campus38 and Transitous with fixtures, so the real
+// parsers run offline.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -40,6 +41,37 @@ function stwOn(url: URL): Response {
   return Response.json(startDate ? menu(startDate) : mensa(Number(id)));
 }
 
+// one direct bus ride per route, ten minutes from the requested time
+function transitous(url: URL): Response {
+  const start = new Date(url.searchParams.get('time') ?? Date.now());
+  start.setMinutes(start.getMinutes() + 10);
+  const end = new Date(start.getTime() + 10 * 60 * 1000);
+  const stop = (id: string | null) => ({
+    name: id,
+    stopId: id,
+    lat: 52,
+    lon: 10.5,
+  });
+  return Response.json({
+    itineraries: [
+      {
+        legs: [
+          {
+            mode: 'BUS',
+            from: stop(url.searchParams.get('fromPlace')),
+            to: stop(url.searchParams.get('toPlace')),
+            scheduledStartTime: start.toISOString(),
+            scheduledEndTime: end.toISOString(),
+            realTime: false,
+            tripId: 'e2e_trip_1',
+            displayName: 'Bus 420',
+          },
+        ],
+      },
+    ],
+  });
+}
+
 globalThis.fetch = async (input) => {
   const url = new URL(input instanceof Request ? input.url : input);
   switch (url.hostname) {
@@ -51,6 +83,8 @@ globalThis.fetch = async (input) => {
       return new Response(fixture('campus38-news.json'));
     case 'sls.api.stw-on.de':
       return stwOn(url);
+    case 'api.transitous.org':
+      return transitous(url);
   }
   throw new Error(`e2e: no fake for ${url.href}`);
 };

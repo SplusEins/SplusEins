@@ -6,13 +6,12 @@ export default defineConfig({
   description: 'Dokumentation von spluseins.de',
   base: '/docs',
   lang: 'de-DE',
-  lastUpdated: true,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     search: {
       provider: 'local',
     },
-    logo: '/logo.png',
+    logo: '/logo.svg',
 
     sidebar: [
       {

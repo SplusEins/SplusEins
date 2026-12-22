@@ -8,7 +8,7 @@ More information about the usage of this directory in [the documentation](https:
 
 **Base Endpoints**:
 
-- /api/splus
+- /api/events
 - /api/ics
 - /api/mensa
 - /api/news

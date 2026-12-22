@@ -1,14 +1,20 @@
 import express from 'express';
-import { BROWSER_CACHE } from '../lib/browserCache';
+import { BROWSER_CACHE } from '../lib/browserCache.ts';
 
-import { config } from '../config';
-import dayjs from '../lib/dayjs';
-import { cached } from '../lib/cache';
-import { filterMensaOpenings } from '../lib/mensaOpenings';
-import type { MensaDayPlan, MensaMeal, Mensa } from '../model/api';
-import type { StwLocation, StwMensaMeal } from '../model/SplusEinsModel';
-import { isRecord } from '../lib/isRecord';
-import LOCATION_OF_FACULTY from '../assets/locationOfFaculty.json';
+import { config } from '../config.ts';
+import dayjs from '../lib/dayjs.ts';
+import { cached } from '../lib/cache.ts';
+import { filterMensaOpenings } from '../lib/mensaOpenings.ts';
+import type {
+  MensaAddress,
+  MensaDayPlan,
+  MensaMeal,
+  MensaOpening,
+  MensaPrice,
+  Mensa,
+} from '@spluseins/shared/api.ts';
+import { isRecord } from '../lib/isRecord.ts';
+import LOCATION_OF_FACULTY from '@spluseins/shared/locationOfFaculty.json' with { type: 'json' };
 
 // abort requests if the API of the Studentenwerk is too slow to respond
 const TIMEOUT_MILLISECONDS = 3000;
@@ -25,6 +31,26 @@ const BISTRO_4U = 112;
 const AMOUNT_OF_RETURNED_DAYS = 6;
 
 const router = express.Router();
+
+interface StwLocation {
+  id: number;
+  name: string;
+  address: MensaAddress;
+  opening_hours: MensaOpening[];
+}
+
+interface StwMensaMeal {
+  id: number;
+  date: string;
+  name: string;
+  price: MensaPrice;
+  time: string;
+  lane: { name: string };
+  tags: {
+    categories: { name: string }[];
+    allergens: { name: string }[];
+  };
+}
 
 async function fetchStw(path: string): Promise<unknown> {
   const response = await fetch(`${STW_API}/${path}`, {
@@ -102,7 +128,7 @@ function getMensa({
   id,
   key: mensaKey,
 }: (typeof MENSAS)[number]): Promise<Mensa> {
-  const key = `mensa-v3-${id}-${dayjs().format('YYYY-MM-DD')}`;
+  const key = `mensa-v4-${id}-${dayjs().format('YYYY-MM-DD')}`;
   return cached(key, CACHE_SECONDS, async () => {
     console.log(`mensa cache miss for key ${key}`);
 

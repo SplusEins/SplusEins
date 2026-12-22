@@ -122,6 +122,7 @@ import { useNow } from '../lib/now';
 import EmptyHint from './empty-hint.vue';
 import {
   DIET_ICONS,
+  formatPrice,
   isSide,
   matchesDiet,
   sortMeals,
@@ -162,11 +163,6 @@ const now = useNow();
 const dayName = computed(() => relativeDay(day.value, now.value));
 const isToday = computed(() => dayName.value === 'Heute');
 
-const EURO = new Intl.NumberFormat('de-DE', {
-  style: 'currency',
-  currency: 'EUR',
-});
-
 function labelClass(lane: string) {
   if (isSide(lane)) return 'text-body-medium';
   return 'text-label-medium text-medium-emphasis';
@@ -191,8 +187,8 @@ const meals = computed(() =>
           !HIDDEN_CATEGORIES.includes(c) &&
           c !== meal.lane,
       ),
-      student: EURO.format(Number(meal.price.student)),
-      employee: EURO.format(Number(meal.price.employee)),
+      student: formatPrice(meal.price.student),
+      employee: formatPrice(meal.price.employee),
     };
   }),
 );

@@ -1,90 +1,110 @@
 <template>
   <v-card>
-    <v-card-title class="text-headline-small">Als Nächstes</v-card-title>
+    <v-card-title>Als Nächstes</v-card-title>
 
-    <template v-if="!splus.hasSubscribableTimetables">
+    <template v-if="!plans.hasPlans">
       <v-card-text class="pb-0">
         Such deinen Stundenplan und merke ihn dir mit
         <v-icon :icon="mdiHeartOutline" size="small" aria-label="Herz" />, dann
         stehen hier deine nächsten Vorlesungen.
       </v-card-text>
-      <timetable-search />
+      <timetable-search class="pb-2" />
     </template>
 
-    <v-skeleton-loader v-else-if="loading" type="list-item-two-line@3" />
+    <v-fade-transition v-else mode="out-in">
+      <v-skeleton-loader v-if="loading" type="list-item-two-line@3" />
 
-    <v-card-text v-else-if="events.length === 0">
-      Keine Vorlesungen in den nächsten zwei Wochen.
-    </v-card-text>
+      <v-card-text v-else-if="events.length === 0 && plans.agendaFailed">
+        <empty-hint :icon="mdiCloudOffOutline">
+          Vorlesungen konnten nicht geladen werden.
+        </empty-hint>
+      </v-card-text>
 
-    <v-list v-else class="agenda pt-0">
-      <template v-for="(event, i) in events" :key="event.key">
-        <template v-if="i === 0 || event.day !== events[i - 1]?.day">
-          <v-divider v-if="i > 0" class="mx-4 my-3" />
-          <div class="text-body-large font-weight-bold px-4 py-1">
-            {{ event.day }}
-          </div>
-        </template>
-        <v-list-item @click="showEvent(event.agendaEvent)">
-          <div class="d-flex align-start">
-            <div class="d-flex flex-column mr-4 text-body-medium">
-              <span class="font-weight-medium">
-                {{ event.start.format('HH:mm') }}
-              </span>
-              <span class="text-medium-emphasis">
-                {{ event.end.format('HH:mm') }}
-              </span>
+      <v-card-text v-else-if="events.length === 0">
+        <empty-hint :icon="mdiCalendarCheckOutline">
+          Keine Vorlesungen in den nächsten zwei Wochen.
+        </empty-hint>
+      </v-card-text>
+
+      <v-list v-else class="agenda pt-0">
+        <template v-for="(event, i) in events" :key="event.key">
+          <template v-if="i === 0 || event.day !== events[i - 1]?.day">
+            <v-divider v-if="i > 0" class="mx-4 my-3" />
+            <div class="text-body-large font-weight-semibold px-4 py-1">
+              {{ event.day }}
             </div>
-            <div
-              class="rounded-pill align-self-stretch mr-3"
-              :style="{ width: '3px', background: event.color }"
-            />
-            <div>
+          </template>
+          <v-list-item
+            :class="{ 'opacity-60': event.cancelled }"
+            @click="showEvent(event.agendaEvent)"
+          >
+            <div class="d-flex align-start">
               <div
-                v-if="event.running"
-                class="text-label-medium font-weight-bold text-primary"
+                class="d-flex flex-column mr-4 text-body-medium tabular-nums"
+                :class="{ 'text-decoration-line-through': event.cancelled }"
               >
-                Jetzt · noch {{ event.end.diff(now, 'minute') }} min
+                <span class="font-weight-medium">
+                  {{ event.start.format('HH:mm') }}
+                </span>
+                <span class="text-medium-emphasis">
+                  {{ event.end.format('HH:mm') }}
+                </span>
               </div>
-              <v-list-item-title
-                class="text-wrap text-body-large font-weight-medium"
-              >
-                {{ event.name }}
-              </v-list-item-title>
-              <v-list-item-subtitle v-if="event.location">
-                <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
-                {{ event.location }}
-              </v-list-item-subtitle>
+              <div
+                class="rounded-pill align-self-stretch mr-3"
+                :style="{ width: '3px', background: event.color }"
+              />
+              <div>
+                <v-chip
+                  v-if="event.running"
+                  color="accent"
+                  variant="flat"
+                  size="small"
+                  :label="false"
+                  class="tabular-nums font-weight-bold my-1"
+                >
+                  Jetzt · noch {{ event.end.diff(now, 'minute') }} min
+                </v-chip>
+                <v-list-item-title
+                  class="text-wrap text-body-large font-weight-medium"
+                  :class="{ 'text-decoration-line-through': event.cancelled }"
+                >
+                  {{ event.title }}
+                </v-list-item-title>
+                <div
+                  v-if="event.change"
+                  class="text-label-medium font-weight-bold"
+                  :class="event.cancelled ? 'text-error' : 'text-warning'"
+                >
+                  {{ changeLabels[event.change] }}
+                </div>
+                <v-list-item-subtitle v-if="event.location">
+                  <v-icon :icon="mdiMapMarkerOutline" size="14" class="mb-1" />
+                  {{ event.location }}
+                </v-list-item-subtitle>
+              </div>
             </div>
-          </div>
-        </v-list-item>
-      </template>
-    </v-list>
+          </v-list-item>
+        </template>
+      </v-list>
+    </v-fade-transition>
 
     <calendar-event-popover v-model="selectedOpen" :event="selected" />
 
-    <v-card-actions
-      v-if="mobile && splus.hasSubscribableTimetables"
-      class="flex-wrap ga-2 px-4"
-    >
-      <v-chip
-        v-for="plan in plans"
+    <v-card-actions v-if="mobile && plans.hasPlans" class="flex-wrap ga-2 px-4">
+      <v-btn
+        v-for="plan in chips"
         :key="plan.name"
         :to="plan.route"
         :append-icon="mdiChevronRight"
-        variant="outlined"
-        label
+        variant="tonal"
+        color="primary"
       >
         <template #prepend>
-          <v-icon
-            :icon="mdiCircle"
-            :color="plan.color"
-            size="10"
-            class="mr-2"
-          />
+          <v-icon :icon="mdiCircle" :color="plan.color" size="10" />
         </template>
         {{ plan.name }}
-      </v-chip>
+      </v-btn>
     </v-card-actions>
   </v-card>
 </template>
@@ -93,37 +113,41 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import {
+  mdiCalendarCheckOutline,
   mdiChevronRight,
   mdiCircle,
+  mdiCloudOffOutline,
   mdiHeartOutline,
   mdiMapMarkerOutline,
 } from '@mdi/js';
 import dayjs from '../lib/dayjs';
-import { planColor, useSplusStore } from '../stores/splus';
-import { relativeDay, timetableDisplayName, timetablePlan } from '../lib/util';
+import { usePlansStore } from '../stores/plans';
+import { changeLabels, planColor } from '../lib/events';
+import { relativeDay } from '../lib/util';
+import { planLink } from '../lib/plans';
 import { useNow } from '../lib/now';
 import CalendarEventPopover from './calendar-event-popover.vue';
 import TimetableSearch from './timetable-search.vue';
-import type { AgendaEvent } from '../types';
+import EmptyHint from './empty-hint.vue';
+import type { CalendarEvent } from '../types';
 
 const MAX_EVENTS = 5;
 const MAX_DAYS = 2;
 const CHIP_LABEL_LENGTH = 24;
 
-const splus = useSplusStore();
+const plans = usePlansStore();
 const { mobile } = useDisplay();
-const loading = ref(false);
-const selected = ref<AgendaEvent>();
+const loading = ref(plans.agendaEvents.length === 0);
+const selected = ref<CalendarEvent>();
 const selectedOpen = ref(false);
 
-function showEvent(event: AgendaEvent) {
+function showEvent(event: CalendarEvent) {
   selected.value = event;
   selectedOpen.value = true;
 }
-const plans = computed(() =>
-  splus.subscribableTimetables.map((timetable, i) => ({
-    ...timetablePlan(timetable),
-    name: timetableDisplayName(timetable, CHIP_LABEL_LENGTH),
+const chips = computed(() =>
+  plans.plans.map((plan, i) => ({
+    ...planLink(plan, CHIP_LABEL_LENGTH),
     color: planColor(i),
   })),
 );
@@ -132,23 +156,29 @@ const now = useNow();
 
 const events = computed(() => {
   const seen = new Set();
-  const upcoming = splus.agendaEvents
+  const upcoming = plans.agendaEvents
     .map((event) => {
       const start = dayjs(event.start);
       const end = dayjs(event.end);
+      const cancelled = event.change === 'cancelled';
       return {
         ...event,
         agendaEvent: event,
-        key: `${event.name}|${event.start}|${event.location}`,
+        key: `${event.title}|${event.start}|${event.location}`,
         day: relativeDay(start, now.value) ?? start.format('dddd, DD.MM.'),
         start,
         end,
-        running: start.valueOf() <= now.value,
+        cancelled,
+        running: !cancelled && start.valueOf() <= now.value,
       };
     })
     .filter((event) => event.end.valueOf() > now.value)
-    .filter((event) => !seen.has(event.key) && seen.add(event.key))
-    .sort((a, b) => a.start.valueOf() - b.start.valueOf());
+    .sort(
+      (a, b) =>
+        a.start.valueOf() - b.start.valueOf() ||
+        Number(a.cancelled) - Number(b.cancelled),
+    )
+    .filter((event) => !seen.has(event.key) && seen.add(event.key));
   const days = [...new Set(upcoming.map((event) => event.day))].slice(
     0,
     MAX_DAYS,
@@ -159,11 +189,11 @@ const events = computed(() => {
 });
 
 async function load() {
-  if (!splus.hasSubscribableTimetables) return;
-  loading.value = splus.agendaEvents.length === 0;
-  await splus.loadAgendaEvents();
+  if (!plans.hasPlans) return;
+  loading.value = plans.agendaEvents.length === 0;
+  await plans.loadAgendaEvents();
   loading.value = false;
 }
 onMounted(load);
-watch(() => splus.subscribableTimetables, load);
+watch(() => plans.plans, load);
 </script>

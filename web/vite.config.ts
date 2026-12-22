@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Names for the Impressum. The real ones are passed as environment variable
 // so they do not have to be committed to the repository.
 const protectedInformation = JSON.parse(
-  process.env.PROTECTED_INFORMATION ??
+  process.env.PROTECTED_INFORMATION ||
     readFileSync('./src/assets/protected-information.json', 'utf8'),
 ) as { team: Record<string, string> };
 
@@ -45,7 +45,7 @@ export default defineConfig({
         lang: 'de',
         display: 'standalone',
         start_url: '/?standalone=true',
-        theme_color: '#212121',
+        theme_color: '#00234A',
         background_color: '#ffffff',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -54,9 +54,9 @@ export default defineConfig({
       },
       workbox: {
         // files of the app itself: download once, then always load from cache
-        globPatterns: ['**/*.{js,css,html,png,ico,woff2,otf}'],
+        globPatterns: ['**/*.{js,css,html,png,ico,woff2}'],
         // big images which are rarely needed
-        globIgnores: ['logo.png', 'icon.png', '404.png'],
+        globIgnores: ['logo.png', '404.png'],
         // all pages are rendered by index.html - except these paths
         navigateFallbackDenylist: [/^\/api\//, /^\/docs/],
         // API responses: prefer fresh data, but fall back to the last
@@ -81,7 +81,6 @@ export default defineConfig({
   // constants which are replaced in the code during the build, see src/lib/config.ts
   define: {
     __TEAM__: JSON.stringify(protectedInformation.team),
-    __STAGING__: JSON.stringify(process.env.STAGING === 'true'),
     __VERSION__: JSON.stringify(process.env.GIT_REV || ''),
   },
   server: {
@@ -91,5 +90,17 @@ export default defineConfig({
   },
   preview: { port: 3000, proxy },
   // https://vitest.dev/config/
-  test: { include: ['tests/unit/**/*.test.{js,ts}'] },
+  test: {
+    include: ['tests/unit/**/*.test.ts'],
+    // tests must not depend on the synced timetables
+    alias: [
+      {
+        find: /^.*\/shared\/timetables\.json$/,
+        replacement: new URL(
+          '../server/tests/fixtures/timetables.json',
+          import.meta.url,
+        ).pathname,
+      },
+    ],
+  },
 });

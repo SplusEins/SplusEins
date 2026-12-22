@@ -5,19 +5,18 @@ Als Spracherweiterung zu JS wurde [Typescript](https://www.typescriptlang.org) g
 
 ## Verzeichnisse und Dateien
 
-- `/assets`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält
+- `../shared`: beinhaltet die `timetables.json`, eine JSON-Datei welche alle zur Verfügung stehende Pläne enthält, und in `api.ts` die Typen der API-Antworten
 - `/lib`: beinhaltet Implementierung von verschiedenen Tools wie den Parser für die Stundenpläne
 - `/controllers`: beinhaltet die Controller für die einzelnen Endpunkte des Servers
-- `/model`: beinhaltet die Implementierung des Typescript Interfaces und Klassen
-- `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `npm test` führt sie aus
+- `/tests`: beinhaltet Unit- und Integrationstests ([Vitest](https://vitest.dev)), `pnpm test` führt sie aus
 - `/types`: Typen für Bibliotheken, die selbst keine mitbringen
 - `config.ts`: liest alle Umgebungsvariablen, siehe [Konfiguration](konfiguration.md#backend)
-- `App.ts`: beinhaltet Implementierung der App-Klasse in welcher die verschiedenen Controller integriert werden
-- `server.ts`: Skript welcher eine Instanz der App-Klasse erstellt und startet
+- `App.ts`: `createApp()` erstellt die Express-App, in welcher die verschiedenen Controller integriert werden
+- `server.ts`: Skript welches die App erstellt und startet
 - `lib/cache.ts`: speichert Antworten langsamer Anfragen (z.B. an die Ostfalia-Server) als Dateien zwischen
 - `lib/dayjs.ts`: konfiguriert die Datumsbibliothek [Day.js](https://day.js.org)
 
-Im Entwicklungsmodus (`npm run dev`) wird der Server mit [tsx](https://tsx.is) direkt aus den TypeScript-Dateien gestartet. Für den produktiven Betrieb übersetzt `npm run build` den Code mit dem TypeScript-Compiler nach `dist/`, `npm start` startet ihn.
+Node führt die TypeScript-Dateien direkt aus, sowohl im Entwicklungsmodus (`pnpm dev`) als auch mit `pnpm start`. Es gibt keinen Build-Schritt, `pnpm typecheck` prüft die Typen.
 
 # API
 
@@ -26,73 +25,49 @@ Bei der API handelt es sich um eine REST-Schnittstelle welche mit dem JSON-Forma
 
 ## Stundenplan
 
-Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/splus.ts` definiert.
+Die Endpunkte zum Abfragen der Stundenpläne durch das Frontend sind in der Datei `controller/events.ts` definiert.
 
-### GET `/splus/:timetable/:weeks`
-
-**Parameter:**
-
-- timetable: Stundenplan-ID wie in `assets/timetables.json`
-- weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
-
-**Rückgabe:**
-Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) in diesem Plan in den angeforderten Wochen enthält.
-`weeksWithLectures` enthält für jede Woche des Semesters mit Vorlesungen den Tag der ersten Vorlesung, damit das Frontend bei einer leeren Woche auf die nächsten Vorlesungen hinweisen kann.
-
-`skippedEntries` zählt die Einträge des Plans, die nicht gelesen werden konnten.
-
-**Beispiel:**
-`/splus/informatik-wpf/33,34`
-
-### GET `/splus/:timetables/:weeks{/:lectures}/:name`
+### GET `/events/:sources`
 
 **Parameter:**
 
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `assets/timetables.json`
-- weeks: Eine oder mehrere durch Komma getrennte Kalenderwochen
-- lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
-- name: frei wählbarer Name für einen Stundenplan (für personalierte Pläne)
+- sources: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `shared/timetables.json`. Hinter einer ID kann stehen, welche Veranstaltungen (`id` eines Events) gezeigt werden, mehrere durch Punkt getrennt:
+  - `se3`: alle Veranstaltungen
+  - `se3!a.b`: alle außer `a` und `b`
+  - `wpf:a.b`: nur `a` und `b`
+
+  Unbekannte Stundenplan-IDs werden ignoriert.
 
 **Rückgabe:**
-Liefert ein Timetable-Objekt (siehe `model/SplusEinsModel.ts`), welche alle Events (Veranstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
-Der Stundenplan hat den übergebenen Namen.
-`weeksWithLectures` berücksichtigt nur die übergebenen Veranstaltungen. `skippedEntries` zählt die nicht lesbaren Einträge aller übergebenen Pläne.
+Liefert ein Objekt mit
 
-**Beispiel:**
-`/splus/informatik-wpf,informatik-1/33,34/D123A,GA31R/MeinPlan`
+- `events`: ein `PlanEvent`-Array (siehe `shared/api.ts`) mit den gewählten Veranstaltungen dieser Pläne im ganzen Semester. Eine Veranstaltung, die in mehreren der Pläne steht, ist nur einmal enthalten; `sources` nennt die Pläne, in denen sie steht. `colorIndex` ist über alle Veranstaltungen der Pläne im ganzen Semester vergeben, damit eine Veranstaltung jede Woche dieselbe Farbe hat.
+- `skippedEntries`: die Zahl der Einträge der Pläne, die nicht gelesen werden konnten.
 
-### GET `/splus/:timetable/lectures`
+Der Server vergleicht jeden neu abgerufenen Plan mit dem vorigen Stand (`lib/changes.ts`). Neue oder verschobene Termine der nächsten zwei Wochen haben bis zu ihrem Beginn `change` (`new`, `time` oder `room`), gestrichene bleiben bis dahin mit `change: 'cancelled'` enthalten.
 
-**Parameter:**
+**Beispiele:**
 
-- timetable: Stundenplan-ID wie in `assets/timetables.json`
-
-**Rückgabe:**
-Liefert ein `Event`-Array (siehe `model/SplusEinsModel.ts`) mit dem ersten Termin jeder Vorlesung dieses Stundenplans. Damit kann herausgefunden werden, welches und wie viele Module es in diesem Plan gibt. Wird im Frontend genutzt, um die Liste zum Personalisieren eines Plans bereitzustellen.
-
-Jede Vorlesung enthält zusätzlich `slots`, die Zeiten, zu denen sie in mindestens zwei Wochen stattfindet, z. B. `{ "day": 1, "start": "08:00", "end": "09:30" }` für montags (Wochentag nach ISO, Uhrzeit in deutscher Zeit). Blockveranstaltungen haben keine. Das Frontend erkennt daran Überschneidungen.
-
-**Beispiel:**
-`/splus/informatik-wpf/lectures`
+- `/events/informatik-wpf`
+- `/events/informatik-1!D123A,informatik-wpf:GA31R.KX7P2`
 
 ## ICS
 
 Der Endpunkt zum Abfragen der Stundenpläne im [iCalendar](https://de.wikipedia.org/wiki/ICalendar) Format für Kalender-Apps wie Outlook befindet sich in der Datei `controller/ics.ts`.
 
-### GET `/ics/:version/:timetables/:lectures`
+### GET `/ics/:version/:sources`
 
 **Parameter:**
 
 - version: Versionierung der API, aktuell noch nicht benötigt (zum Beispiel `v1`) verwenden
-- timetables: Eine oder mehrere durch Komma getrennte Stundenplan-IDs wie in `assets/timetables.json`
-- lectures (optional): Eine oder mehrere durch Komma getrennte Liste von Lecture-IDs wie sie in einem Timetable-Objekt verwendet werden
+- sources: Pläne und Veranstaltungen wie bei `GET /events/:sources`
 
 **Rückgabe:**
-Liefert eine ICS-Datei aus, welche alle Events (Verstanstaltungen) oder falls übergeben, nur die angeforderten Veranstaltungen (lectures) enthält.
-Die Anzahl der Wochen wird über die Umgebungsvariable `ICS_PRELOAD_WEEKS` bestimmt. Der Standardwert liegt bei 4 Wochen.
+Liefert eine ICS-Datei aus, welche die gewählten Events (Veranstaltungen) des Semesters enthält.
+Gestrichene Termine haben den Status `CANCELLED` und „Entfällt: “ vor dem Titel.
 
 **Beispiel:**
-`/ics/v1/informatik-wpf,informatik-1/D123A,GA31R`
+`/ics/v1/informatik-1!D123A,informatik-wpf:GA31R`
 
 ## Mensa
 
@@ -103,19 +78,22 @@ Der Endpunkt zum Abfragen der Mensa-Plan Daten befindet sich in der Datei `contr
 **Parameter:** keine
 
 **Rückgabe:**
-Liefert ein Array von Mensa-Objekten mit jeweils bis zu 6 Tagesplänen (siehe `model/SplusEinsModel.ts`), für alle eingetragenen Mensen. Die Daten kommen von der API des Studentenwerks (STW-ON), die Mensa in Wolfenbüttel besitzt dort die ID `130`. Jede Mensa hat zusätzlich einen festen `key` (`wf`, `wob`, `sz`, `sud`), über den das Frontend die gewählte Mensa speichert, und in `url` den Link zur Seite beim Studentenwerk.
+Liefert ein Array von Mensa-Objekten mit jeweils bis zu 6 Tagesplänen (siehe `shared/api.ts`), für alle eingetragenen Mensen. Die Daten kommen von der API des Studentenwerks (STW-ON), die Mensa in Wolfenbüttel besitzt dort die ID `130`. Jede Mensa hat zusätzlich einen festen `key` (`wf`, `wob`, `sz`, `sud`), über den das Frontend die gewählte Mensa speichert, und in `url` den Link zur Seite beim Studentenwerk.
 Mensen, die nicht geladen werden konnten, fehlen in der Antwort. Konnte keine Mensa geladen werden, antwortet der Server mit `504` (Zeitüberschreitung bei STW-ON) bzw. `500`.
 
 ## Bus
 
-Der Endpunkt zum Abfragen des Bus-Plans befindet sich in der Datei `controller/bus.ts`.
+Der Endpunkt zum Abfragen der Abfahrten von Bus und Bahn befindet sich in der Datei `controller/bus.ts`, die Haltestellen in `assets/busLocations.ts`: je Standort der Campus und die Ziele. Die Daten werden mit Hilfe des Motis-Clients und der Transitous-API abgerufen.
 
-### GET `/bus`
+### GET `/bus/:location`
 
-**Parameter:** keine
+**Parameter:**
+
+- `location`: Key des Standorts (`wf`, `wob`, `sz`, `sud`)
 
 **Rückgabe:**
-Liefert einen Plan zurück der die 5 nächsten Abfahrten des Nahverkehrs in Wolfenbüttel zwischen den Standorten Exer (ID `de-DELFI_de:03158:599:0:1`) und Salzdahlumer Straße (ID `de-DELFI_de:03158:598:0:1`) enthält. Die Daten werden mit Hilfe des Motis-Clients und der Transitous-API abgerufen.
+Liefert die Abfahrten je Haltestelle, den Campus zuerst: vom Campus zu jedem Ziel und von jedem Ziel zum Campus, je Strecke bis zu 5 nächste Fahrten ohne Umstieg mit Abfahrt (inklusive Verspätung), Verspätung in Minuten (`null` ohne Echtzeitdaten), Ankunft, Linie, Verkehrsmittel und Ziel. Fußwege zu einer Haltestelle in der Nähe sind erlaubt, solange sie nicht länger dauern als die Fahrt, deren Name steht dann in `stop`. Endet die Fahrt an einer Haltestelle in der Nähe des Ziels, steht deren Name in `exitStop`. Rufbusse (Flexo) werden ausgelassen. Unbekannte Standorte liefern `404`.
+Die ID einer Haltestelle findet man über `https://api.transitous.org/api/v1/geocode?text=NAME&type=STOP`.
 
 ## News
 
@@ -129,7 +107,7 @@ Die Endpunkte zum Abfragen der News-Daten befinden sich in der Datei `controller
 - limit: Optional, limitiert die zurückgegebenen News auf diese Anzahl. Maximal zurückgegeben werden die 100 letzten News.
 
 **Rückgabe:**
-Liefert ein NewsElement-Array (siehe `model/SplusEinsModel.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert, die neuesten zuerst. `departments` enthält, wer eine Ostfalia-News veröffentlicht hat, z. B. `Fakultät Recht` oder `Sprachenzentrum`.
+Liefert ein NewsElement-Array (siehe `shared/api.ts`) mit den ausgewählten News zurück. Die Beschreibungen werden auf 130 Zeichen gekürzt und die News nach Datum sortiert, die neuesten zuerst. `departments` enthält, wer eine Ostfalia-News veröffentlicht hat, z. B. `Fakultät Recht` oder `Sprachenzentrum`, sonst `Ostfalia`.
 
 ### GET `/news/:newstypes.rss?limit=NUMBER`
 
@@ -146,24 +124,24 @@ Der Parser für die Stundenpläne von sked befindet sich im Verzeichnis des Serv
 In Sked gibt es grundsätzlich drei verschiedene Arten von Stundenplänen. `Listenpläne` als Auflistung der Module, `grafische Pläne` als anschauliche Darstellung (einem Stundenplan nachempfunden) und `CSV-Pläne` (der Fakultät Informatik).
 Für alle Versionen hat der Parser eine Implementierung, da es für manche Studiengänge nicht alle Formen gibt.
 
-Die HTML-Parser Funktionen sind `parseSkedList` und `parseSkedGraphical`. Diese erhalten als Übergabeparameter das HTML der Stundenplanseite als String.
+Die HTML-Parser Funktionen sind `parseSkedList` und `parseSkedGraphical`. `parseSkedGraphical` liest die Tabelle mit `lib/parseTable.ts` in Spalten von Zellen ein. Diese erhalten als Übergabeparameter das HTML der Stundenplanseite als String.
 Mithilfe der Bibliothek [cheerio](https://cheerio.js.org/) kann auf die einzelnen Tags des HTML zugegriffen werden. Sie bildet die Grundlage des HTML-Parsers.
 
 In beiden Implementierung wird so der Quelltext der Pläne nach den nötigen Informationen durchsucht.
 Leider sind nicht alle Pläne gleich aufgebaut:
 
-- Die Listenpläne haben teilweise eine unterschiedliche Anzahl von Spalten, deshalb gibt es im entsprechenden Parser eine Fallunterscheidung.
+- Die Listenpläne haben teilweise eine unterschiedliche Anzahl von Spalten, deshalb legt `LIST_LAYOUTS` je Spaltenanzahl fest, welche Spalte welches Feld enthält.
 - Die Texte der Module, welche im grafischen Plan eingetragen sind abhängig von der Fakultät unterschiedlich aufgebaut. So wird als Beispiel manchmal erst der Raum oder erst der Dozent genannt.
 
 Beschäftigt man sich mit dem Parser muss man diese Punkte **zwangsläufig** beachten.
 
 `parseSkedCSV` ist die Funktion für das CSV, hier wird lediglich das CSV eingelesen und anhand der Spaltenüberschriften zugeordnet. Diese Methode ist bevorzugt, da sie am wenigstens Fehler erzeugt.
 
-Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedLecture_ zurück, wie es in `/model/SplusModel.ts` definiert ist.
+Alle Implementierung der Parser liefern eine Liste vom Interface _ParsedEvent_ zurück, wie es in `lib/SkedParser.ts` definiert ist.
 
 ## Struktur der Stundenpläne
 
-Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/server/assets/timetables.json` sowie `/web/src/assets/timetables.json` abgelegt werden.
+Für jeden Plan muss ein JSON-Objekt in der Datei definiert werden und in `/shared/timetables.json` abgelegt werden.
 Diese müssen folgende Struktur besitzen:
 
 ```json
@@ -179,7 +157,7 @@ Diese müssen folgende Struktur besitzen:
 }
 ```
 
-- `id` ist eine selbstgewählter, lesbarer Identifier welcher im Pfad einer SplusEins URL enthalten ist z.B. `https://spluseins.de/plan/informatik-1`
+- `id` ist eine selbstgewählter, lesbarer Identifier welcher im Pfad einer SplusEins URL enthalten ist z.B. `https://spluseins.de/plan/informatik-1`. Er darf nur Buchstaben, Ziffern, `-` und `_` enthalten, weil `,`, `!`, `:` und `.` die Pläne und Veranstaltungen in der URL trennen.
 - `label` ist ein Bezeichner welcher zum Beispiel die Vertiefungsrichtung bzw. Studienrichtung kennzeichnet
 - `faculty` gibt die Fakultät an
 - `degree` gibt den angestrebten Studienabschluss an

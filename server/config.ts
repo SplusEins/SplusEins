@@ -25,18 +25,15 @@ function number(name: string, defaultValue: number): number {
 export const config = {
   host: text('HOST') ?? '127.0.0.1',
   port: number('PORT', 3001),
-  apiPrefix: text('API_PREFIX') ?? '/api',
 
   skedUser: text('SKED_USER'),
   skedPassword: text('SKED_PASSWORD'),
   censorDisable: flag('CENSOR_DISABLE'),
 
-  // default must be in /tmp because the rest is RO on AWS Lambda
   cachePath: text('CACHE_PATH') ?? '/tmp/spluseins-cache',
   cacheDisable: flag('CACHE_DISABLE'),
-  splusCacheSeconds: number('SPLUS_CACHE_SECONDS', 10800),
+  timetableCacheSeconds: number('SPLUS_CACHE_SECONDS', 10800),
   mensaCacheSeconds: number('MENSA_CACHE_SECONDS', 7200),
   newsCacheSeconds: number('NEWS_CACHE_SECONDS', 10800),
   busCacheSeconds: number('BUS_CACHE_SECONDS', 60),
-  icsPreloadWeeks: number('ICS_PRELOAD_WEEKS', 4),
 };

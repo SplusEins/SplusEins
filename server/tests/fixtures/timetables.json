@@ -1,0 +1,56 @@
+[
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_1.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_2.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_2_ws26",
+    "semester": 2,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/b/wp/ws26_b_stgrp_bau_3.html",
+    "label": "Bauingenieurwesen",
+    "faculty": "Bau-Wasser-Boden",
+    "type": "graphical",
+    "id": "b_stgrp_bau_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/r/studentenset/26-09-r-b-rfs-1.html",
+    "label": "RFS (PO 2025)",
+    "faculty": "Recht",
+    "type": "graphical",
+    "id": "r_26_09_r_b_rfs_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_1.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_1_ws26",
+    "semester": 1,
+    "degree": "Bachelor"
+  },
+  {
+    "timetablePath": "https://stundenplan.ostfalia.de/h/lvp/wp/h_stdgrp_bwm_3.html",
+    "label": "Betriebswirtschaft und Management",
+    "faculty": "Handel und Soziale Arbeit",
+    "type": "graphical",
+    "id": "h_bwm_3_ws26",
+    "semester": 3,
+    "degree": "Bachelor"
+  }
+]

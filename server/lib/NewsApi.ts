@@ -1,10 +1,10 @@
 import * as cheerio from 'cheerio';
 
-import { config } from '../config';
-import dayjs from './dayjs';
-import { cached } from './cache';
-import type { NewsElement } from '../model/api';
-import { isRecord } from './isRecord';
+import { config } from '../config.ts';
+import dayjs from './dayjs.ts';
+import { cached } from './cache.ts';
+import type { NewsElement } from '@spluseins/shared/api.ts';
+import { isRecord } from './isRecord.ts';
 
 const CACHE_SECONDS = config.newsCacheSeconds;
 
@@ -54,7 +54,11 @@ async function centralNewsRequest(): Promise<NewsElement[]> {
   const elements = $('.teaser-wall__item')
     .map((_, item): NewsElement => {
       // "Aktuelles | 20.11.2026 | Fakultät Maschinenbau, Fakultät Wirtschaft"
-      const [, , departments = ''] = $('.teaser__meta', item).text().split('|');
+      const [, , meta = ''] = $('.teaser__meta', item).text().split('|');
+      const departments = meta
+        .split(',')
+        .map((department) => department.trim())
+        .filter(Boolean);
       const href = $('.teaser__title-link', item).attr('href');
       const date = $('time.teaser__date', item).attr('datetime');
       return {
@@ -62,10 +66,7 @@ async function centralNewsRequest(): Promise<NewsElement[]> {
         link: href ? new URL(href, OSTFALIA_URL).href : CENTRAL_NEWS_URL,
         text: $('.teaser__snippet', item).text().trim(),
         date: date ? dayjs(date).toISOString() : undefined,
-        departments: departments
-          .split(',')
-          .map((department) => department.trim())
-          .filter(Boolean),
+        departments: departments.length > 0 ? departments : ['Ostfalia'],
       };
     })
     .get()
@@ -163,9 +164,13 @@ function truncateAndSortNews(
 
 async function loadNews(newsSelector: string): Promise<NewsElement[]> {
   if (newsSelector === 'campus38') {
-    return cached('news-campus38', CACHE_SECONDS, campus38NewsRequest);
+    return cached('news-campus38-v2', CACHE_SECONDS, campus38NewsRequest);
   }
-  const news = await cached('news-campus', CACHE_SECONDS, centralNewsRequest);
+  const news = await cached(
+    'news-campus-v2',
+    CACHE_SECONDS,
+    centralNewsRequest,
+  );
   const faculty = FACULTIES[newsSelector];
   return faculty
     ? news.filter(({ departments }) =>

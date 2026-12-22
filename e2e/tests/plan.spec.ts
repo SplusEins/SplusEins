@@ -1,32 +1,35 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// the week of the lectures in server/tests/fixtures/graphical.html
+// the week of the events in server/tests/fixtures/graphical.html
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime('2026-11-10T08:00:00+01:00');
 });
 
 async function openPlan(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Verstanden' }).click();
+  await page.getByRole('radio', { name: 'Suderburg' }).check();
+  await page.getByRole('button', { name: 'Weiter' }).click();
   await page
     .getByRole('main')
     .getByRole('textbox', { name: 'Plan suchen' })
-    .fill('Bauingenieur');
+    .fill('Betriebswirtschaft und');
   await page
-    .getByRole('link', { name: /^Bauingenieurwesen 1. Semester/ })
+    .getByRole('link', {
+      name: /^Betriebswirtschaft und Management 1. Semester/,
+    })
     .click();
-  await expect(page).toHaveURL('/plan/b_stgrp_bau_1_ws26');
+  await expect(page).toHaveURL('/plan/h_bwm_1_ws26');
 }
 
-test('shows the lectures of a plan', async ({ page }) => {
+test('shows the events of a plan', async ({ page }) => {
   await openPlan(page);
   await expect(page.getByRole('banner')).toContainText(
-    'Bauingenieurwesen 1. Sem.',
+    'Betriebswirtschaft und Management 1. Sem.',
   );
   await expect(page.getByRole('grid')).toContainText('Mathematik 1');
 });
 
-test('shows the next lectures of a saved plan', async ({ page }) => {
+test('shows the next events of a saved plan', async ({ page }) => {
   await openPlan(page);
   const save = page.getByRole('button', { name: 'Merken', exact: true });
   await save.click();

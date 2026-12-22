@@ -1,5 +1,5 @@
 <template>
-  <v-container class="container">
+  <v-container max-width="800">
     <div>
       <h1>Datenschutzerklärung</h1>
       <p>
@@ -7,7 +7,6 @@
         EU-Datenschutzgrundverordnung (DSGVO), ist:
       </p>
       <h4>SplusEins Team</h4>
-      <br />
       <p><b>Vertreten durch:</b></p>
 
       <p>{{ team.member1 }}</p>
@@ -210,9 +209,9 @@
       <p>Für folgende Anwendungen benötigen wir Cookies:</p>
       <p>
         Welches Design verwendet wird (hell oder dunkel)
-        <br />Welche Pläne gemerkt wurden <br />Eigene Pläne: Name des Plans,
-        gespeicherte Kurse und dafür verwendete Stundenpläne <br />Welcher
-        Stundenplan auf der Startseite angezeigt werden soll
+        <br />Welche Pläne gemerkt wurden und welche Kurse darin ausgeblendet
+        sind <br />Eigene Pläne: Name des Plans, dafür verwendete Stundenpläne
+        und deren ausgewählte oder ausgeblendete Kurse
       </p>
       <h3>Rechtsgrundlage und berechtigtes Interesse:</h3>
       <p>
@@ -304,18 +303,3 @@
 <script setup lang="ts">
 import { team } from '../lib/config';
 </script>
-
-<style scoped>
-.container {
-  margin: auto;
-  max-width: 1100px;
-}
-/* spacing between paragraphs of the legal texts */
-.container p,
-.container ul {
-  margin-bottom: 16px;
-}
-.container ul {
-  padding-left: 24px;
-}
-</style>

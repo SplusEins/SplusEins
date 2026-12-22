@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createOSMLink } from '../../../lib/Room/RoomOSMLinkCreator';
+import { createOSMLink } from '../../../lib/Room/RoomOSMLinkCreator.ts';
 // Mock OSM data
 vi.mock('../../../assets/overpass_osm/WF.json', () => ({
   default: {

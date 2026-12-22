@@ -4,10 +4,9 @@
       <v-text-field
         v-model="query"
         :prepend-inner-icon="mdiMagnify"
-        placeholder="Plan suchen"
+        :placeholder="`Pläne im ${CURRENT_TERM} suchen`"
         aria-label="Plan suchen"
-        variant="solo-filled"
-        flat
+        density="comfortable"
         clearable
         hide-details
       />
@@ -20,10 +19,7 @@
         :timetable="timetable"
         subtitle
       />
-      <div
-        v-if="hits.length === 0"
-        class="px-4 text-body-medium text-medium-emphasis"
-      >
+      <empty-hint v-if="hits.length === 0" :icon="mdiMagnifyClose" class="px-4">
         Kein Plan gefunden. Fehlt deiner, hilft
         <a
           href="https://stundenplan.ostfalia.de/"
@@ -32,7 +28,7 @@
         >
           stundenplan.ostfalia.de</a
         >.
-      </div>
+      </empty-hint>
     </v-list>
     <!-- shown while nothing is searched -->
     <slot v-else />
@@ -41,14 +37,16 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { mdiMagnify } from '@mdi/js';
-import { useSplusStore } from '../stores/splus';
+import { mdiMagnify, mdiMagnifyClose } from '@mdi/js';
+import { CURRENT_TERM, searchTimetables } from '../lib/timetables';
+import { useUiStore } from '../stores/ui';
 import TimetableListItem from './timetable-list-item.vue';
+import EmptyHint from './empty-hint.vue';
 
 /* v-model: the search input */
 const query = defineModel<string>({ default: '' });
 
-const splus = useSplusStore();
+const ui = useUiStore();
 
-const hits = computed(() => splus.searchTimetables(query.value));
+const hits = computed(() => searchTimetables(query.value, ui.location));
 </script>

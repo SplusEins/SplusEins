@@ -1,19 +1,26 @@
-import TIMETABLES from '../assets/timetables.json';
+import type { TimetableEntry } from '@spluseins/shared/api.ts';
+import TIMETABLES from '@spluseins/shared/timetables.json' with { type: 'json' };
+import { parseSources as parseSourceIds } from '@spluseins/shared/sources.ts';
 
 /**
- * @param csv comma-separated values from a URL, e.g. 'a,b,'
- * @returns the non-empty values, e.g. ['a', 'b']
+ * A timetable with all its courses, all except some or only some.
  */
-export function splitList(csv = ''): string[] {
-  return csv.split(',').filter((value) => value.length > 0);
+export interface Source {
+  timetable: TimetableEntry;
+  except?: string[];
+  only?: string[];
+}
+
+export function findTimetable(id: string): TimetableEntry | undefined {
+  return TIMETABLES.find((t) => t.id === id);
 }
 
 /**
- * @param idsCsv comma-separated timetable ids
- * @returns the known timetables of these ids
+ * @returns the sources of known timetables, see shared/sources.ts
  */
-export function findTimetables(idsCsv: string) {
-  return splitList(idsCsv)
-    .map((timetableId) => TIMETABLES.find(({ id }) => id === timetableId))
-    .filter((timetable) => timetable !== undefined);
+export function parseSources(text = ''): Source[] {
+  return parseSourceIds(text).flatMap(({ id, ...courses }) => {
+    const timetable = findTimetable(id);
+    return timetable ? [{ timetable, ...courses }] : [];
+  });
 }
