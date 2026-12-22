@@ -8,6 +8,7 @@
     class="px-0 py-2 pa-md-3 position-relative"
     :class="{ 'bg-surface': mobile }"
   >
+    <plan-save-bar />
     <v-toolbar flat density="compact" color="transparent" class="mb-2">
       <v-btn
         v-tooltip:bottom="'Vorherige Woche'"
@@ -221,6 +222,7 @@ import { TIMETABLES_BY_ID } from '../lib/timetables';
 import { changeLabels, defaultWeek, formatDayjs } from '../lib/events';
 import type { CalendarEvent, Change } from '../types';
 import CalendarActionBar from './calendar-action-bar.vue';
+import PlanSaveBar from './plan-save-bar.vue';
 import CalendarEventPopover from './calendar-event-popover.vue';
 
 const calendar = useCalendarStore();
