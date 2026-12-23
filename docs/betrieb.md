@@ -20,76 +20,14 @@ Die Variablen der API stehen in der [README](../README.md#setup-backend).
 
 ### Aufsetzen des Dokku-Servers
 
-1. Dokku [nach Anleitung](https://dokku.com/docs/getting-started/installation/) installieren.
-2. Apps anlegen: `dokku apps:create api`, ebenso für `web`, `api-staging` und `web-staging`.
-3. In GitHub die Secrets `PRIVATE_KEY` (SSH-Key für den `dokku`-Benutzer) und `PROTECTED_INFORMATION` setzen. Die Packages in der GitHub Container Registry müssen öffentlich sein, damit Dokku sie ohne Login laden kann.
-4. Netzwerk anlegen, damit die Container untereinander kommunizieren können:
+[`setup.sh`](../setup.sh) richtet auf einem leeren Ubuntu Dokku mit Production und Staging ein und kann jederzeit erneut laufen.
+
+1. Die Domains müssen auf den Server zeigen und die Ports 80 und 443 offen sein, sonst gibt es keine SSL-Zertifikate.
+2. In GitHub die Secrets `PRIVATE_KEY` (SSH-Key für den `dokku`-Benutzer) und `PROTECTED_INFORMATION` setzen. Die Packages in der GitHub Container Registry müssen öffentlich sein, damit Dokku sie ohne Login laden kann.
+3. Als root ausführen, `DEPLOY_KEY` ist der öffentliche Teil von `PRIVATE_KEY` und `COMMIT` ein Commit von `master`, dessen Images schon gebaut sind:
    ```bash
-   dokku network:create spluseins
-   dokku network:set web attach-post-deploy spluseins
-   dokku network:set api attach-post-deploy spluseins
-   dokku network:rebuildall
-   dokku ps:restart web
-   dokku ps:restart api
-   ```
-5. Domains und Umgebungsvariablen setzen. Port 5000 ist der Standard **innerhalb** des Containers, der mit `APP_NAME.web` erreichbar ist.
-   ```bash
-   dokku domains:add web spluseins.de spluseins-i.ostfalia.de
-   dokku config:set web API_URL=http://api.web:5000
-   ```
-   Der Cache der API enthält auch den vorigen Stand jedes Plans für die Änderungsmarkierungen und muss Deployments überstehen:
-   ```bash
-   dokku storage:ensure-directory spluseins-cache
-   chown 1000:1000 /var/lib/dokku/data/storage/spluseins-cache
-   dokku storage:mount api /var/lib/dokku/data/storage/spluseins-cache:/tmp/spluseins-cache
-   ```
-   Für `api-staging` genauso mit `spluseins-staging-cache`.
-6. SSL-Zertifikat anlegen:
-   ```bash
-   dokku domains:add web www.spluseins.de # wichtig für den Redirect im nächsten Schritt
-   dokku letsencrypt:enable web
-   dokku domains:remove web www.spluseins.de
-   dokku letsencrypt:cron-job --add
-   ```
-7. Nginx: Weiterleitung von www auf non-www und Catch-All in `/etc/nginx/conf.d/00-default-vhost.conf`:
-
-   ```nginx
-   server {
-       listen 80 default_server;
-       listen [::]:80 default_server;
-
-       server_name _;
-       access_log off;
-       return 410;
-   }
-
-   server {
-       listen 443 ssl;
-       listen [::]:443 ssl;
-
-       server_name _;
-       ssl_certificate /home/dokku/web/letsencrypt/certs/current/certificates/spluseins.de.crt;
-       ssl_certificate_key /home/dokku/web/letsencrypt/certs/current/certificates/spluseins.de.key;
-       return 410;
-   }
-
-   server {
-       listen 80;
-       listen [::]:80;
-
-       server_name www.spluseins.de;
-       return 301 https://spluseins.de$request_uri;
-   }
-
-   server {
-       listen 443 ssl;
-       listen [::]:443 ssl;
-
-       server_name www.spluseins.de;
-       ssl_certificate /home/dokku/web/letsencrypt/certs/current/certificates/spluseins.de.crt;
-       ssl_certificate_key /home/dokku/web/letsencrypt/certs/current/certificates/spluseins.de.key;
-       return 301 https://spluseins.de$request_uri;
-   }
+   export SKED_USER=... SKED_PASSWORD=... LETSENCRYPT_EMAIL=... DEPLOY_KEY="ssh-ed25519 ..." COMMIT=...
+   ./setup.sh
    ```
 
 ## Wartung
