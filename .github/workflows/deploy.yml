@@ -13,6 +13,7 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    secrets: inherit
   e2e:
     uses: ./.github/workflows/e2e.yml
   deploy:
@@ -22,11 +23,14 @@ jobs:
         include:
           - { app: api, directory: server }
           - { app: web, directory: web }
-    uses: ./.github/workflows/deploy-app.yml
-    with:
-      app: ${{ matrix.app }}
-      directory: ${{ matrix.directory }}
-    secrets: inherit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy with dokku
+        uses: dokku/github-action@a38b28b1f65617ee2b12e0ca96315fd5f889292f # master
+        with:
+          git_remote_url: "ssh://dokku@spluseins-i.ostfalia.de:8080/${{ matrix.app }}"
+          ssh_private_key: ${{ secrets.PRIVATE_KEY }}
+          deploy_docker_image: ghcr.io/spluseins/${{ matrix.directory }}:${{ github.sha }}
   record-deployment:
     needs: deploy
     runs-on: ubuntu-latest

@@ -81,7 +81,6 @@ export default defineConfig({
   // constants which are replaced in the code during the build, see src/lib/config.ts
   define: {
     __TEAM__: JSON.stringify(protectedInformation.team),
-    __VERSION__: JSON.stringify(process.env.GIT_REV || ''),
   },
   server: {
     port: 3000,

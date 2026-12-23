@@ -15,7 +15,7 @@
       :class="{ 'position-absolute header-title--center': !mobile }"
     >
       <img src="../assets/img/logo.svg" alt="" height="32" class="mx-4" />
-      <a v-if="staging" :href="commitUrl"> STAGING </a>
+      <span v-if="staging">STAGING</span>
       <router-link
         v-else-if="showPlanTitle"
         to="/"
@@ -74,7 +74,7 @@ import { useUiStore } from '../stores/ui';
 import { useCalendarStore } from '../stores/calendar';
 import { planDisplayName } from '../lib/plans';
 import { pendingRequests } from '../lib/api';
-import { staging, version } from '../lib/config';
+import { staging } from '../lib/config';
 import InstallButtonList from './install-button-list.vue';
 import LocationPicker from './location-picker.vue';
 import SpluseinsFooter from './spluseins-footer.vue';
@@ -84,8 +84,6 @@ const calendar = useCalendarStore();
 const ui = useUiStore();
 const { isDark } = storeToRefs(ui);
 const { mobile } = useDisplay();
-
-const commitUrl = 'https://github.com/SplusEins/SplusEins/commit/' + version;
 
 const planTitle = computed(() => planDisplayName(calendar.currentPlan, 40));
 const showPlanTitle = computed(
