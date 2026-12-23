@@ -17,7 +17,6 @@ Zur Laufzeit:
 Beim Bauen (`pnpm build`), da diese Werte fest in die App eingebaut werden:
 
 - `PROTECTED_INFORMATION`: Namen der Team-Mitglieder für das Impressum und die Datenschutz-Seite
-- `GIT_REV`: Git-Commit des Builds, wird auf dem Staging-Server verlinkt
 
 ### Backend
 

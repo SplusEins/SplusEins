@@ -25,7 +25,7 @@ Die Ordner `server/` und `web/` enthalten jeweils ein `Dockerfile`, das Image vo
    dokku domains:add web spluseins.de spluseins-i.ostfalia.de
    dokku config:set web API_URL=http://api.web:5000
    ```
-   Die Variablen `PROTECTED_INFORMATION` und `GIT_REV` werden beim Bauen in GitHub Actions fest in das Frontend eingebaut. Nach einer Änderung muss der Deploy-Workflow erneut laufen.
+   Die Variable `PROTECTED_INFORMATION` wird beim Bauen in GitHub Actions fest in das Frontend eingebaut. Nach einer Änderung muss der Deploy-Workflow erneut laufen.
    Der Cache der API enthält auch den vorigen Stand jedes Plans für die Änderungsmarkierungen und muss Deployments überstehen:
    ```bash
    dokku storage:ensure-directory spluseins-cache
