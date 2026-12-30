@@ -4,6 +4,7 @@
 // Writes the changes and suspected parse errors as Markdown for the PR.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseTimetable, type TimetableEvent } from '../lib/events.ts';
+import { SkedError } from '../lib/SkedApi.ts';
 import type { TimetableEntry } from '@spluseins/shared/api.ts';
 
 const readJson = (file = '') =>
@@ -91,11 +92,15 @@ async function main() {
         skipped.push(timetable);
       }
     } catch (error) {
-      console.log(
-        `ERROR: Could not load ${timetable.timetablePath}: ${String(error)}`,
-      );
-      // keep it, so an outage can't empty the list
-      kept.push(timetable);
+      if (error instanceof SkedError && error.status === 404) {
+        skipped.push(timetable);
+      } else {
+        console.log(
+          `ERROR: Could not load ${timetable.timetablePath}: ${String(error)}`,
+        );
+        // keep it, so an outage can't empty the list
+        kept.push(timetable);
+      }
     }
     await sleep(1000);
   }
@@ -112,7 +117,7 @@ async function main() {
         '\n') +
       addedTable(added) +
       list('Removed', removed) +
-      list('Skipped, no upcoming events yet', skipped),
+      list('Skipped, not found or no upcoming events yet', skipped),
   );
   writeFileSync(file, JSON.stringify(kept, null, 2) + '\n');
 }

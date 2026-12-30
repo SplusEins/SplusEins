@@ -10,7 +10,7 @@ Danach sollte von jeder Fakultät mindestens ein Stundenplan in der UI angeschau
 
 Ändern sich die Pläne oder deren URLs, erstellt eine tägliche GitHub Action mit [sked_parser](https://github.com/SplusEins/SplusEins/tree/master/sked_parser) einen PR, der `shared/timetables.json` aktualisiert. Er sollte grob überprüft und zeitnah gemerged werden. Der Aufbau der `timetables.json` ist [hier](./server.md#struktur-der-stundenplane) beschrieben.
 
-Neue Pläne ohne anstehende Termine überspringt die Action und nimmt sie erst auf, sobald die Fakultät sie füllt.
+Neue Pläne ohne anstehende Termine oder mit 404 überspringt die Action und nimmt sie erst auf, sobald die Fakultät sie füllt.
 
 Zu Semesterbeginn kann der PR noch alte Pläne von Fakultäten enthalten, die ihre neuen noch nicht veröffentlicht haben. Die ersetzt der Bot nach und nach.
 
