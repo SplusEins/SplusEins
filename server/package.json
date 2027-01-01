@@ -22,10 +22,10 @@
     "csv-string": "4.1.1",
     "dayjs": "catalog:",
     "express": "catalog:",
-    "ical-generator": "11.1.4",
+    "ical-generator": "11.1.5",
     "iconv-lite": "0.7.3",
     "rss": "1.2.2",
-    "sanitize-html": "2.18.2"
+    "sanitize-html": "2.19.0"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

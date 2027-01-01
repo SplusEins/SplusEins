@@ -19,19 +19,19 @@
     "lintfix": "eslint --fix ."
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/inter": "5.3.2",
     "@mdi/js": "7.4.47",
     "@spluseins/shared": "workspace:*",
     "dayjs": "catalog:",
-    "pinia": "4.1.0",
-    "vue": "3.5.46",
-    "vue-router": "5.5.3",
-    "vuetify": "4.3.5"
+    "pinia": "4.1.1",
+    "vue": "3.5.48",
+    "vue-router": "5.7.7",
+    "vuetify": "4.4.2"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
     "@types/node": "catalog:",
-    "@vitejs/plugin-vue": "6.0.11",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vue/eslint-config-typescript": "14.9.0",
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
@@ -40,11 +40,11 @@
     "jiti": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
-    "vite": "8.4.0",
+    "vite": "8.4.6",
     "vite-plugin-pwa": "2.0.0",
     "vite-plugin-vuetify": "2.1.3",
     "vitest": "catalog:",
-    "vue-tsc": "3.3.14",
+    "vue-tsc": "3.4.4",
     "workbox-window": "7.4.1"
   }
 }
