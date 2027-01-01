@@ -52,6 +52,8 @@ jobs:
           LOGS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
+            echo "[Full logs]($LOGS) · [Docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane)"
+            echo
             if grep -q '^ERROR' sked-parser-full.log; then
               echo '> [!CAUTION]'
               echo '> Ostfalia did not answer for some pages:'
@@ -66,8 +68,6 @@ jobs:
             echo '```'
             echo
             echo '</details>'
-            echo
-            echo "[Full logs]($LOGS) · [Docs](https://spluseins-i.ostfalia.de/docs/semesterbeginn.html#aktualisierung-der-plane)"
           } > "$RUNNER_TEMP/pr-body.md"
 
       - name: Create Pull Request

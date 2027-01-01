@@ -155,6 +155,9 @@ def test_optimize_label():
     # WiSe/SoSe year token is stripped (faculty M)
     assert optimize_label("BM-WiSe2026 (PO2018) - BM4a", False) == "BM (PO2018) - BM4a"
     assert optimize_label("Handel - WiSe 21/22", False) == "Handel"
+    assert optimize_label("Handel und Logistik - 6. Semester - Sommersemester 2027", False, 6) == "Handel und Logistik"
+    assert optimize_label("Online-BA-Studiengang BWL - Wintersemester 2026/27", False) == "Online-BA-Studiengang BWL"
+    assert optimize_label("FTC (PO 2022) - nur im Wintersemester", False) == "FTC (PO 2022) - nur im Wintersemester"
 
 
 def test_optimize_label_shorthand_strip():

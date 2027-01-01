@@ -202,7 +202,8 @@ def optimize_label(desc, uses_shorthand_syntax, semester=None):
     desc = desc.replace("Bachelor", "")
     desc = desc.replace("Master of Science", "")
     desc = desc.replace("Master", "")
-    desc = re.sub(r"[-\s]*(?:WiSe|SoSe)\s*[\d/]+", "", desc, flags=re.IGNORECASE)  # e.g. "- WiSe 21/22", "BM-WiSe2026"
+    # e.g. "- WiSe 21/22", "BM-WiSe2026", "- Sommersemester 2027"
+    desc = re.sub(r"[-\s]*(?:WiSe|SoSe|(?:Winter|Sommer)semester)\s*[\d/]+", "", desc, flags=re.IGNORECASE)
     desc = desc.replace(".csv", "")
     desc = re.sub(r"\s+", " ", desc)  # replace all (even duplicated) whitespaces by single space
     if uses_shorthand_syntax:
