@@ -15,8 +15,12 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const link = (t: TimetableEntry, text: string) =>
   `[${text}](${t.timetablePath})`;
 
-/* one line per faculty, e.g. "- Informatik: Informatik - DS [4](…), [6](…)" */
-const list = (title: string, timetables: TimetableEntry[]) =>
+/* one line per faculty, e.g. "- Informatik: Informatik - DS (4, 6)" */
+const list = (
+  title: string,
+  timetables: TimetableEntry[],
+  format = (t: TimetableEntry) => String(t.semester),
+) =>
   timetables.length === 0
     ? ''
     : `### ${title} (${timetables.length})\n\n` +
@@ -24,7 +28,7 @@ const list = (title: string, timetables: TimetableEntry[]) =>
         .map(([faculty, plans]) => {
           const courses = [...Map.groupBy(plans, ({ label }) => label)].map(
             ([label, entries]) =>
-              `${label} ${entries.map((t) => link(t, String(t.semester))).join(', ')}`,
+              `${label} (${entries.map(format).join(', ')})`,
           );
           return `- **${faculty}:** ${courses.join(' · ')}`;
         })
@@ -74,18 +78,18 @@ async function main() {
       if (skippedEntries > 0) {
         warnings.push(`${name}: unreadable entries: ${skippedEntries}`);
       }
-      const noRoom = events.filter(({ location }) => !location).length;
-      if (noRoom > 0 && noRoom >= events.length / 2) {
-        warnings.push(
-          `${name}: ${noRoom} of ${events.length} events have no room`,
-        );
-      }
 
       const now = new Date();
       const [example] = events
         .filter(({ end }) => new Date(end) > now)
         .sort((a, b) => a.start.localeCompare(b.start));
       if (example) {
+        const noRoom = events.filter(({ location }) => !location).length;
+        if (noRoom >= events.length / 2) {
+          warnings.push(
+            `${name}: ${noRoom} of ${events.length} events have no room`,
+          );
+        }
         added.push({ timetable, example });
         kept.push(timetable);
       } else {
@@ -116,8 +120,11 @@ async function main() {
         warnings.map((warning) => `> - ${warning}\n`).join('') +
         '\n') +
       addedTable(added) +
+      // without links, a PR description is limited to 65536 characters
       list('Removed', removed) +
-      list('Skipped, not found or no upcoming events yet', skipped),
+      list('Skipped, not found or no upcoming events yet', skipped, (t) =>
+        link(t, String(t.semester)),
+      ),
   );
   writeFileSync(file, JSON.stringify(kept, null, 2) + '\n');
 }
