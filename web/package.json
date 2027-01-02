@@ -35,7 +35,7 @@
     "@vue/eslint-config-typescript": "14.9.0",
     "eslint": "catalog:",
     "eslint-config-prettier": "catalog:",
-    "eslint-plugin-vue": "10.12.1",
+    "eslint-plugin-vue": "10.14.0",
     "globals": "catalog:",
     "jiti": "catalog:",
     "typescript": "catalog:",

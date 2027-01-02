@@ -27,4 +27,4 @@ include = ["sked_parser"]
 line-length = 140
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "requests-cache==1.4.0", "ruff==0.17.6"]
+dev = ["pytest==9.2.0", "requests-cache==1.4.0", "ruff==0.17.8"]
