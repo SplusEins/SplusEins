@@ -156,6 +156,10 @@ describe('plans store', () => {
   });
 
   describe('loadAgendaEvents', () => {
+    // on weekends the agenda starts with the next week
+    beforeEach(() => vi.setSystemTime(new Date('2026-11-10T12:00:00Z')));
+    afterEach(() => vi.useRealTimers());
+
     it('keeps only the response of the last request', async () => {
       const { respond } = stubPendingFetch();
       plans.toggleRemembered({ id: timetable.id });

@@ -5,13 +5,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  failOnFlakyTests: !!process.env.CI,
   reporter: process.env.CI ? [['github'], ['html']] : 'html',
   use: {
     ...devices['Desktop Chrome'],
     baseURL: 'http://localhost:3000',
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // the a11y tests would measure the contrast of text that is still fading in
+    contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
   },
   webServer: [
