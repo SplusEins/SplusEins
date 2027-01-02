@@ -37,15 +37,19 @@ const COURSE_COLORS = [
   '#0A7E84',
 ];
 
-// colours courses in the week view, and plans in the agenda and its chips
-export function planColor(index: number): string {
+function courseColor(index: number): string {
   return COURSE_COLORS[index % COURSE_COLORS.length] ?? '#616161';
+}
+
+// agenda and its plan chips colour by plan, skipping the blue close to primary
+export function planColor(index: number): string {
+  return courseColor(index + 1);
 }
 
 export function toCalendarEvent(event: PlanEvent, plan?: Plan): CalendarEvent {
   return {
     ...event,
-    color: planColor(event.colorIndex),
+    color: courseColor(event.colorIndex),
     origins:
       plan && (plan.name || plan.sources.length > 1)
         ? timetablesOf(event.sources)
