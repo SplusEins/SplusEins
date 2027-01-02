@@ -10,7 +10,7 @@ import {
   loadEvents,
   toCalendarEvent,
 } from '../lib/events';
-import { parseSources, planKey } from '../lib/plans';
+import { parseSources, planKey, sourcesToString } from '../lib/plans';
 import { TIMETABLES_BY_ID } from '../lib/timetables';
 import type { Plan } from '../lib/plans';
 import type { LocationQuery, RouteParams } from 'vue-router';
@@ -88,6 +88,23 @@ export const useCalendarStore = defineStore('calendar', {
         this.currentPlan && usePlansStore().planByKey(planKey(this.currentPlan))
       );
     },
+    /**
+     * 'changed' if the open plan differs from the saved one with its key,
+     * 'unsaved' if it has a name or selected courses and is not saved
+     */
+    unsavedState(): 'changed' | 'unsaved' | undefined {
+      if (!this.currentPlan) return undefined;
+      const { name, sources } = this.currentPlan;
+      if (!this.savedPlan) {
+        const selected =
+          sources.length === 1 && (sources[0]?.except ?? sources[0]?.only);
+        return name || selected ? 'unsaved' : undefined;
+      }
+      return sourcesToString(this.savedPlan.sources) ===
+        sourcesToString(sources)
+        ? undefined
+        : 'changed';
+    },
   },
   actions: {
     /**
@@ -145,10 +162,6 @@ export const useCalendarStore = defineStore('calendar', {
       }
       const name = typeof query.name === 'string' ? query.name : '';
       this.currentPlan = name ? { name, sources } : { sources };
-      // a shared plan with a name is saved when it is opened
-      if (name && !this.savedPlan) {
-        usePlansStore().savePlan(undefined, this.currentPlan);
-      }
     },
   },
 });

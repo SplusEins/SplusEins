@@ -9,6 +9,8 @@ export const useAppStore = defineStore('app', {
     errorQueue: [] as string[],
     /* other messages, e.g. about the new semester */
     messageQueue: [] as string[],
+    /* the last change that can be undone, e.g. a hidden course */
+    undoable: undefined as { text: string; undo: () => void } | undefined,
   }),
   actions: {
     enqueueError(message: string) {

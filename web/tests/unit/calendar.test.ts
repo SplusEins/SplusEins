@@ -42,16 +42,10 @@ describe('calendar store', () => {
       expect(usePlansStore().plans).toEqual([]);
     });
 
-    it('opens and saves a shared plan with a name', () => {
+    it('opens a shared plan with a name without saving it', () => {
       open(`${timetable.id}:x,unknown`, 'Mein Plan');
       expect(calendar.currentPlan).toEqual(named('Mein Plan'));
-      expect(usePlansStore().plans).toEqual([named('Mein Plan')]);
-    });
-
-    it('keeps a saved plan with the name of an opened one', () => {
-      usePlansStore().savePlan(undefined, named('Mein Plan'));
-      open(`${timetable.id}:y`, 'Mein Plan');
-      expect(usePlansStore().plans).toEqual([named('Mein Plan')]);
+      expect(usePlansStore().plans).toEqual([]);
     });
 
     it('opens nothing without known timetables', () => {
@@ -77,6 +71,28 @@ describe('calendar store', () => {
       respond(Response.json({ events: [{ title: 'old' }] }));
       await loading;
       expect(calendar.events).toBeUndefined();
+    });
+  });
+
+  describe('unsavedState', () => {
+    it('is empty for a timetable with all courses', () => {
+      open(timetable.id);
+      expect(calendar.unsavedState).toBeUndefined();
+    });
+
+    it('asks to save a plan with a name or selected courses', () => {
+      open(timetable.id, 'Mein Plan');
+      expect(calendar.unsavedState).toBe('unsaved');
+      open(`${timetable.id}!x`);
+      expect(calendar.unsavedState).toBe('unsaved');
+    });
+
+    it('notices changes of a saved plan', () => {
+      usePlansStore().savePlan(undefined, named('Mein Plan'));
+      open(`${timetable.id}:x`, 'Mein Plan');
+      expect(calendar.unsavedState).toBeUndefined();
+      open(`${timetable.id}:x.y`, 'Mein Plan');
+      expect(calendar.unsavedState).toBe('changed');
     });
   });
 
